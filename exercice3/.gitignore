@@ -17,3 +17,4 @@ visuals/*/webpack.statistics*.html
 # Logs / temp
 *.log
 media/*.mp4
+media/*.wav
