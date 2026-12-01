@@ -22,6 +22,8 @@ What I care about most is honesty in the UI. The AI assistant is rule-based and 
 
 All 29 planned features are delivered. The data is synthetic, built for the exercise.
 
+💬 Want me to share the project with you? Comment "share" and I'll send it over.
+
 What would you add to an executive command center? 👇
 
 #PowerBI #DataAnalytics #BusinessIntelligence #TypeScript #DAX #DataVisualization #DataViz

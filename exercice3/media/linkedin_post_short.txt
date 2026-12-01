@@ -1,0 +1,18 @@
+🚀 A full business intelligence "Mission Control"… inside ONE Power BI page.
+
+No native charts or slicers: the whole experience is a single custom visual I built in TypeScript.
+
+🎛️ KPIs, business health and a drag-and-drop dashboard
+✅ Tasks (Kanban), projects (Gantt), approvals, calendar
+🔎 Anomaly detection, root-cause analysis, forecasts
+🧪 What-if and crisis simulators, time machine
+🏙️ A 3D digital twin of the company
+🌗 Dark and light themes in one click
+
+Under the hood: 31 tables, 62 DAX measures, and every KPI checked against DAX (46/46 match). The data is synthetic, built for the exercise.
+
+🎥 See the walkthrough in the video.
+
+💬 Want me to share the project with you? Comment "share" and I'll send it over.
+
+#PowerBI #DataAnalytics #BusinessIntelligence #TypeScript #DAX #DataViz
