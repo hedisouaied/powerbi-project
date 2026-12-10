@@ -444,6 +444,7 @@ dl.mc-kv { display: grid; grid-template-columns: 170px 1fr; gap: 6px 10px; dt { 
 .mc-composer { position: relative; display: flex; flex-direction: column; gap: 6px; }
 .mc-mentions { position: absolute; bottom: 100%; left: 0; z-index: 30; min-width: 220px; max-height: 200px; overflow: auto; border-radius: 10px; border: 1px solid var(--mc-line2); background: var(--mc-panel); box-shadow: var(--mc-shadow); padding: 4px; animation: mc-pop 0.18s @ease both; }
 .mc-mentions:empty { display: none; }
+.mc-ta-wrap { position: relative; display: flex; flex-direction: column; .mc-textarea { width: 100%; } .mc-mentions { bottom: auto; top: 100%; margin-top: 4px; } }
 .mc-mention { display: block; width: 100%; text-align: left; padding: 6px 8px; border: 0; background: transparent; border-radius: 6px; cursor: pointer; &:hover, &.mc-on { background: var(--mc-panel2); } }
 .mc-mention-tag { color: var(--mc-accent); font-weight: 600; }
 

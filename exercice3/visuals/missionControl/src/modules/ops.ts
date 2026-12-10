@@ -468,7 +468,7 @@ export function collab(c: Ctx, el: HTMLElement): void {
     const mention = h("div", "mc-mentions");
     const refresh = (): void => { const m = /@(\w*)$/.exec(ta.value); mention.replaceChildren(); if (m) { c.d.employees.filter(e => e.employee_name.toLowerCase().replace(/\s/g, "").includes(m[1].toLowerCase())).slice(0, 5).forEach(e => { const b = h("button", { type: "button", class: "mc-mention" }, `@${e.employee_name}`); b.onclick = (): void => { ta.value = ta.value.replace(/@(\w*)$/, `@${e.employee_name.replace(/\s/g, "")} `); draft.text = ta.value; refresh(); ta.focus(); }; mention.appendChild(b); }); } };
     ta.oninput = (): void => { draft.text = ta.value; refresh(); };
-    feed.body.appendChild(h("div", "mc-composer", h("div", "mc-row-gap", select(opts(["Project", "Task", "Risk", "Customer", "Decision", "Incident", "KPI"]), draft.type, v => { draft.type = v; }, "Linked item type"), h("label", "mc-field", h("span", "mc-field-label", "Item reference"), input(draft.ref, v => { draft.ref = v; }, "e.g. PR001, T0010, RSK0003"))), ta, mention,
+    feed.body.appendChild(h("div", "mc-composer", h("div", "mc-row-gap", select(opts(["Project", "Task", "Risk", "Customer", "Decision", "Incident", "KPI"]), draft.type, v => { draft.type = v; }, "Linked item type"), h("label", "mc-field", h("span", "mc-field-label", "Item reference"), input(draft.ref, v => { draft.ref = v; }, "e.g. PR001, T0010, RSK0003"))), h("div", "mc-ta-wrap", ta, mention),
         btn("Post comment", { icon: "Send", kind: "primary", onClick: () => {
             if (!draft.text.trim()) { c.toast("Write something first", "info"); return; }
             const id = nextId(c.d.collaboration_comments, "comment_id", "COM", 4);
