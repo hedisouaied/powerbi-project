@@ -119,7 +119,7 @@ The user asked for French everywhere: interface, API messages and the data.
 ```powershell
 powershell -ExecutionPolicy Bypass -File exercice4\tools\start.ps1 [-Dev] [-Build]
 node exercice4\tools\e2e.js                                   # 17 checks
-node exercice4\tools\e2e-crud.js                              # 21 checks: data management, users, roles
+node exercice4\tools\e2e-crud.js                              # 27 checks: page URLs, data management, users, roles
 ```
 ```bash
 wsl -e bash -lc 'cd /mnt/c/Users/DELL/Downloads/powerBiProject/exercice4/backend && php artisan test'   # 26 tests
