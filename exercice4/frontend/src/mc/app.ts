@@ -135,6 +135,7 @@ export class App {
         const outlet = h("main", { class: `mc-outlet${this.animateNext ? " mc-enter" : ""}`, "aria-label": route.label });
         const issues = this.feedIssues.length ? h("div", { class: "mc-feed-alert", role: "alert" }, icon("TriangleAlert", 15), h("span", null, h("b", null, `${this.feedIssues.length} table(s) n'ont pas été reçues : `), this.feedIssues.join(", "), ". Les chiffres qui en dépendent s'affichent à zéro. Rechargez la page ; si cela persiste, lancez php artisan mc:import --check sur le serveur.")) : null;
         const frame = h("div", "mc-frame", this.header(ctx), this.ribbon(ctx), issues, h("div", "mc-body", this.sidebar(ctx), h("div", { class: "mc-nav-veil", onclick: () => { this.s.m.navOpen = false; this.render(); } }), h("div", "mc-stage", this.crumbs(ctx, route), outlet)), overlay);
+        const restoreScroll = this.keepScroll(this.s.route === this.lastRoute);
         this.root.replaceChildren(frame);
         if (this.toastEl) { this.root.appendChild(this.toastEl); }
         try { (MODULES[route.id] ?? MODULES.command)(ctx, outlet); }
@@ -144,8 +145,29 @@ export class App {
         if (this.s.selection) { inspector(ctx, overlay, this.s.selection); }
         this.ch.flush();
         if (this.animateNext) { countUp(outlet, this.reduced); }
+        restoreScroll();
         this.animateNext = false; this.lastRoute = this.s.route;
         if (focusKey) { const el = this.root.querySelector(`[data-focus="${focusKey}"]`) as HTMLInputElement | null; if (el) { el.focus(); if (caret !== null && el.setSelectionRange) { try { el.setSelectionRange(caret, caret); } catch { /* not a text input */ } } } }
+    }
+
+    /**
+     * render() rebuilds the whole DOM, which would send every scrolled area back to the top on each click (next page,
+     * sort, filter…). Remember the scrolled elements by their classes and position, and put them back after rendering.
+     * On a change of page only the menu keeps its scroll; the new page starts at the top.
+     */
+    private keepScroll(samePage: boolean): () => void {
+        const saved: Array<{ sel: string; i: number; top: number; left: number }> = [];
+        this.root.querySelectorAll<HTMLElement>("[class]").forEach(el => {
+            if (!el.scrollTop && !el.scrollLeft) { return; }
+            if (!samePage && !el.closest(".mc-side")) { return; }
+            const sel = `${el.tagName.toLowerCase()}.${CSS.escape(el.classList[0])}`; // first class only: state classes (mc-enter, mc-on…) come and go
+            saved.push({ sel, i: Array.prototype.indexOf.call(this.root.querySelectorAll(sel), el), top: el.scrollTop, left: el.scrollLeft });
+        });
+        const winY = samePage ? window.scrollY : 0;
+        return (): void => {
+            saved.forEach(s => { const el = this.root.querySelectorAll<HTMLElement>(s.sel)[s.i]; if (el) { el.scrollTop = s.top; el.scrollLeft = s.left; } });
+            if (winY) { window.scrollTo(0, winY); }
+        };
     }
 
     private header(c: Ctx): HTMLElement {

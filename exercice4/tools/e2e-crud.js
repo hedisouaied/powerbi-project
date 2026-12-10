@@ -68,6 +68,11 @@ const results = []; const ok = (name, cond, info = "") => { results.push(`${cond
     // ---- 1. customer CRUD
     await click(byText(".mc-nav", "Gestion des données")); await sleep(500);
     ok("data management opens on Clients", await js("document.querySelector('.mc-dm-bar select').value === 'customers'"));
+    const scrolled = await js(`(async () => { const o = document.querySelector('.mc-outlet'); o.scrollTop = o.scrollHeight; await new Promise(r => setTimeout(r, 100)); const before = o.scrollTop;
+        document.querySelector('.mc-pager button[title="Page suivante"]').click(); await new Promise(r => setTimeout(r, 300));
+        return { before, after: document.querySelector('.mc-outlet').scrollTop, page: document.querySelector('.mc-pager span').textContent }; })()`);
+    ok("next page keeps the scroll position", scrolled.before > 0 && Math.abs(scrolled.after - scrolled.before) < 2 && /^Page 2 /.test(scrolled.page), JSON.stringify(scrolled));
+    await js("document.querySelector('.mc-pager button[title=\"Page précédente\"]')?.click(); document.querySelector('.mc-outlet').scrollTop = 0");
     await click(byText(".mc-btn", "Nouvel enregistrement")); await sleep(400);
     const cid = await js(`${col("customer_id")}.value`);
     ok("a new customer id is proposed in the table's pattern", /^C\d{4}$/.test(cid), cid);
@@ -117,6 +122,7 @@ const results = []; const ok = (name, cond, info = "") => { results.push(`${cond
     await pick("document.querySelector('.mc-dm-bar select')", "tasks"); await sleep(400);
     ok("tasks stay writable for an analyst", await js(`!(${byText(".mc-btn", "Nouvel enregistrement")}).disabled`));
     const forbidden = await apiJs("/tables/customers", `{ method: 'POST', body: JSON.stringify({ customer_id: 'C9999' }) }`);
+    if (forbidden.status === 201) { await apiJs("/tables/customers/C9999", "{ method: 'DELETE' }"); } // never leave the probe row behind
     ok("the API refuses the analyst (403)", forbidden.status === 403, String(forbidden.status));
     await signOut();
 
