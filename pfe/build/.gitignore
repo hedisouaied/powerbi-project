@@ -1,0 +1,11 @@
+# Generated or temporary files (rebuilt by report.js / print.js / mkdocx.js)
+chrome-*/
+profile-*/
+chk*.png
+sheet.png
+*.html
+pass1.pdf
+entries.json
+pages.json
+*.log
+~$*
