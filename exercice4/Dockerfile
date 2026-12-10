@@ -1,5 +1,5 @@
 # Mission Control web app — production image for Railway (build context: exercice4/).
-# Stage 1 builds the React frontend into backend/public/app; stage 2 runs Laravel on PHP 8.5.
+# Stage 1 builds the React frontend into backend/public/spa; stage 2 runs Laravel on PHP 8.5.
 
 FROM node:22-bookworm-slim AS web
 WORKDIR /build/frontend
@@ -17,7 +17,7 @@ WORKDIR /app
 COPY backend/composer.json backend/composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --no-progress
 COPY backend/ ./
-COPY --from=web /build/backend/public/app ./public/app
+COPY --from=web /build/backend/public/spa ./public/spa
 RUN composer dump-autoload --optimize --no-dev --no-scripts \
     && php artisan package:discover --ansi \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \

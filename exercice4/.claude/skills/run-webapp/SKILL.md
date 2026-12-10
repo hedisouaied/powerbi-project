@@ -16,7 +16,7 @@ powershell -ExecutionPolicy Bypass -File exercice4\tools\start.ps1 -Build   # fo
 The script:
 1. checks that MySQL is active in WSL;
 2. starts `php artisan serve --host=0.0.0.0 --port=8000` in WSL with `nohup` (log: `/tmp/mc-serve.log`) if `/api/health` doesn't answer;
-3. builds the frontend into `backend/public/app` if it's missing.
+3. builds the frontend into `backend/public/spa` if it's missing (files served at `/spa/`; the pages themselves are `/app/<page>`, answered by Laravel, so there must be no `public/app` folder).
 
 WSL forwards `localhost:8000` to Windows.
 

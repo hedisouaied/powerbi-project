@@ -68,6 +68,9 @@ export class App {
     /** Web app: table metadata and rights (GET /api/schema) and the API client, for data management and users. */
     public schema: Schema | null = null;
     public api: ApiClient | null = null;
+    /** Web app: the page to open first (from the URL), and a callback on every page change (updates the URL and title). */
+    public initialRoute: string | null = null;
+    public onRoute: ((route: string) => void) | null = null;
     public onLogout: () => void = () => undefined;
     private root: HTMLElement;
     private toastEl: HTMLElement | null = null;
@@ -88,7 +91,7 @@ export class App {
     public setData(d: Dataset): void { this.base = d; this.animateNext = true; }
     public loadState(prefs: string, ws: string): void {
         const first = !this.lastRoute;
-        if (this.store.load(prefs, ws) && first) { this.s.route = this.store.prefs.landing || "command"; }
+        if (this.store.load(prefs, ws) && first) { this.s.route = this.initialRoute ?? (this.store.prefs.landing || "command"); this.onRoute?.(this.s.route); }
     }
     public get reduced(): boolean { return this.store.prefs.motion === "reduced" || (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
 
@@ -96,9 +99,10 @@ export class App {
         if (route === this.s.route) { return; }
         this.s.history.push(this.s.route); this.s.history = this.s.history.slice(-30);
         this.s.route = route; this.s.palette = false; this.s.notifOpen = false; this.animateNext = true;
+        this.onRoute?.(route);
         this.render();
     }
-    public back(): void { const r = this.s.history.pop(); if (r) { this.s.route = r; this.animateNext = true; this.render(); } }
+    public back(): void { const r = this.s.history.pop(); if (r) { this.s.route = r; this.animateNext = true; this.onRoute?.(r); this.render(); } }
     public toast(text: string, tone: "good" | "bad" | "info" = "good"): void {
         this.toastEl?.remove();
         this.toastEl = h("div", { class: `mc-toast mc-tone-${tone}`, role: "status" }, icon(tone === "bad" ? "TriangleAlert" : tone === "info" ? "Info" : "CircleCheck", 16), h("span", null, text));

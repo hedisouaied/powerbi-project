@@ -90,6 +90,11 @@ The user asked for French everywhere: interface, API messages and the data.
 
 **API:** `APP_LOCALE=fr` (local `.env`, `.env.example` and Railway), `backend/lang/fr/validation.php`. Controller messages and audit actions (`Créé`, `Mis à jour`, `Supprimé`) are French.
 
+## Page URLs
+
+- Every page has its own URL: `/app/<route id>` (`/app/tasks`, `/app/datamgmt`…); the home page is `/app/`. Refresh, Back/Forward and direct links work. `Dashboard.tsx` maps URLs to `App.initialRoute` / `App.onRoute` and also sets the tab title.
+- The build goes to `backend/public/spa` (Vite `base: "/spa/"`), **not** `public/app`. With a real `public/app` folder, PHP's built-in server (`php artisan serve`, also on Railway) treats its index.html as the script for `/app/<page>`, and Laravel answers 404. The catch-all in `routes/web.php` serves `public/spa/index.html`.
+
 ## Responsive
 
 - **No scaling any more.** `Dashboard.tsx` lets the stage fill the window and re-renders on width changes. Breakpoints live at the end of `frontend/src/mc/visual.less`: ≤ 1024 px tablet (☰ + drawer sidebar, 2-column grids), ≤ 640 px phone (one column).

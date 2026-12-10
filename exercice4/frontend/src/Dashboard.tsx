@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api, ApiError, User } from "./api";
-import { App } from "./mc/app";
+import { App, ROUTES } from "./mc/app";
 import { decode, emptyDataset, TABLES } from "./mc/core/data";
 import type { Schema } from "./mc/core/web";
 
@@ -8,6 +8,14 @@ interface FeedsResponse { version: number; feeds: Record<string, { c: string[]; 
 interface PrefsResponse { preferences: Record<string, unknown>; workspace: Record<string, unknown> }
 
 const MIN_W = 1280, MIN_H = 720;
+const BASE = "/app/"; // page URLs; the built files live under /spa/ (vite base), so /app/<page> always reaches Laravel
+const TITLE = document.title;
+
+/** The module named in the URL (/app/<route>), if it is a real page. */
+function routeFromUrl(): string | null {
+    const path = window.location.pathname.startsWith(BASE) ? window.location.pathname.slice(BASE.length).replace(/\/+$/, "") : "";
+    return path && ROUTES.some(r => r.id === path) ? path : null;
+}
 
 /**
  * Hosts the Mission Control dashboard (the same engine, modules and design as the Power BI visual of exercice3).
@@ -29,7 +37,17 @@ export function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => vo
             }, 500);
         });
         app.user = { name: user.name, email: user.email, role: ({ analyst: "analyste", admin: "administrateur", manager: "responsable" } as Record<string, string>)[user.role] ?? user.role };
-        app.onLogout = onSignOut;
+        app.onLogout = () => { window.history.replaceState(null, "", BASE); document.title = TITLE; onSignOut(); };
+        // One URL per page (/app/tasks, /app/datamgmt…): refresh keeps the page, links can be shared, Back/Forward work.
+        app.initialRoute = routeFromUrl();
+        app.onRoute = (route: string): void => {
+            const url = BASE + (route === "command" ? "" : route);
+            if (window.location.pathname !== url) { window.history.pushState({ route }, "", url); }
+            const label = ROUTES.find(r => r.id === route)?.label;
+            document.title = label ? `${label} · ${TITLE}` : TITLE;
+        };
+        const onPop = (): void => { const r = routeFromUrl() ?? "command"; if (r !== app.s.route) { app.go(r); } };
+        window.addEventListener("popstate", onPop);
         app.api = api;
         app.exporter = async (fileName: string, text: string): Promise<boolean> => {
             const url = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }));
@@ -77,7 +95,7 @@ export function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => vo
             app.render();
         }).catch((e: Error) => { if (alive) { setError(e.message); } });
 
-        return () => { alive = false; ro.disconnect(); window.removeEventListener("keydown", onKey); app.destroy(); el.replaceChildren(); };
+        return () => { alive = false; ro.disconnect(); window.removeEventListener("keydown", onKey); window.removeEventListener("popstate", onPop); app.destroy(); el.replaceChildren(); };
     }, [user, onSignOut]);
 
     return (
