@@ -68,6 +68,9 @@ export class App {
     /** Web app: table metadata and rights (GET /api/schema) and the API client, for data management and users. */
     public schema: Schema | null = null;
     public api: ApiClient | null = null;
+    /** Web app: the page to open first (from the URL), and a callback on every page change (updates the URL and title). */
+    public initialRoute: string | null = null;
+    public onRoute: ((route: string) => void) | null = null;
     public onLogout: () => void = () => undefined;
     private root: HTMLElement;
     private toastEl: HTMLElement | null = null;
@@ -88,7 +91,7 @@ export class App {
     public setData(d: Dataset): void { this.base = d; this.animateNext = true; }
     public loadState(prefs: string, ws: string): void {
         const first = !this.lastRoute;
-        if (this.store.load(prefs, ws) && first) { this.s.route = this.store.prefs.landing || "command"; }
+        if (this.store.load(prefs, ws) && first) { this.s.route = this.initialRoute ?? (this.store.prefs.landing || "command"); this.onRoute?.(this.s.route); }
     }
     public get reduced(): boolean { return this.store.prefs.motion === "reduced" || (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
 
@@ -96,9 +99,10 @@ export class App {
         if (route === this.s.route) { return; }
         this.s.history.push(this.s.route); this.s.history = this.s.history.slice(-30);
         this.s.route = route; this.s.palette = false; this.s.notifOpen = false; this.animateNext = true;
+        this.onRoute?.(route);
         this.render();
     }
-    public back(): void { const r = this.s.history.pop(); if (r) { this.s.route = r; this.animateNext = true; this.render(); } }
+    public back(): void { const r = this.s.history.pop(); if (r) { this.s.route = r; this.animateNext = true; this.onRoute?.(r); this.render(); } }
     public toast(text: string, tone: "good" | "bad" | "info" = "good"): void {
         this.toastEl?.remove();
         this.toastEl = h("div", { class: `mc-toast mc-tone-${tone}`, role: "status" }, icon(tone === "bad" ? "TriangleAlert" : tone === "info" ? "Info" : "CircleCheck", 16), h("span", null, text));
@@ -131,6 +135,7 @@ export class App {
         const outlet = h("main", { class: `mc-outlet${this.animateNext ? " mc-enter" : ""}`, "aria-label": route.label });
         const issues = this.feedIssues.length ? h("div", { class: "mc-feed-alert", role: "alert" }, icon("TriangleAlert", 15), h("span", null, h("b", null, `${this.feedIssues.length} table(s) n'ont pas été reçues : `), this.feedIssues.join(", "), ". Les chiffres qui en dépendent s'affichent à zéro. Rechargez la page ; si cela persiste, lancez php artisan mc:import --check sur le serveur.")) : null;
         const frame = h("div", "mc-frame", this.header(ctx), this.ribbon(ctx), issues, h("div", "mc-body", this.sidebar(ctx), h("div", { class: "mc-nav-veil", onclick: () => { this.s.m.navOpen = false; this.render(); } }), h("div", "mc-stage", this.crumbs(ctx, route), outlet)), overlay);
+        const restoreScroll = this.keepScroll(this.s.route === this.lastRoute);
         this.root.replaceChildren(frame);
         if (this.toastEl) { this.root.appendChild(this.toastEl); }
         try { (MODULES[route.id] ?? MODULES.command)(ctx, outlet); }
@@ -140,8 +145,29 @@ export class App {
         if (this.s.selection) { inspector(ctx, overlay, this.s.selection); }
         this.ch.flush();
         if (this.animateNext) { countUp(outlet, this.reduced); }
+        restoreScroll();
         this.animateNext = false; this.lastRoute = this.s.route;
         if (focusKey) { const el = this.root.querySelector(`[data-focus="${focusKey}"]`) as HTMLInputElement | null; if (el) { el.focus(); if (caret !== null && el.setSelectionRange) { try { el.setSelectionRange(caret, caret); } catch { /* not a text input */ } } } }
+    }
+
+    /**
+     * render() rebuilds the whole DOM, which would send every scrolled area back to the top on each click (next page,
+     * sort, filter…). Remember the scrolled elements by their classes and position, and put them back after rendering.
+     * On a change of page only the menu keeps its scroll; the new page starts at the top.
+     */
+    private keepScroll(samePage: boolean): () => void {
+        const saved: Array<{ sel: string; i: number; top: number; left: number }> = [];
+        this.root.querySelectorAll<HTMLElement>("[class]").forEach(el => {
+            if (!el.scrollTop && !el.scrollLeft) { return; }
+            if (!samePage && !el.closest(".mc-side")) { return; }
+            const sel = `${el.tagName.toLowerCase()}.${CSS.escape(el.classList[0])}`; // first class only: state classes (mc-enter, mc-on…) come and go
+            saved.push({ sel, i: Array.prototype.indexOf.call(this.root.querySelectorAll(sel), el), top: el.scrollTop, left: el.scrollLeft });
+        });
+        const winY = samePage ? window.scrollY : 0;
+        return (): void => {
+            saved.forEach(s => { const el = this.root.querySelectorAll<HTMLElement>(s.sel)[s.i]; if (el) { el.scrollTop = s.top; el.scrollLeft = s.left; } });
+            if (winY) { window.scrollTo(0, winY); }
+        };
     }
 
     private header(c: Ctx): HTMLElement {

@@ -21,7 +21,7 @@ if (-not (Test-Api)) {
 }
 'API:   http://localhost:8000/api/health OK'
 
-$built = Test-Path (Join-Path $root 'backend\public\app\index.html')
+$built = Test-Path (Join-Path $root 'backend\public\spa\index.html')
 if ($Build -or -not $built) {
     Push-Location (Join-Path $root 'frontend')
     try { & $node node_modules\vite\bin\vite.js build | Select-Object -Last 2 } finally { Pop-Location }
