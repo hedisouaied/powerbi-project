@@ -473,7 +473,21 @@ export function collab(c: Ctx, el: HTMLElement): void {
     const items = c.d.collaboration_comments.filter(r => (!f.type || r.linked_item_type === f.type) && (!f.item || r.linked_item_reference === f.item)).sort((a, b) => b.comment_date.localeCompare(a.comment_date));
     const g = h("div", "mc-grid mc-g-collab"); el.appendChild(g);
     const threads = card("Discussions by item", { icon: "MessagesSquare" });
-    Array.from(groupBy(c.d.collaboration_comments, r => `${r.linked_item_type}|${r.linked_item_reference}`).entries()).sort((a, b) => b[1].length - a[1].length).slice(0, 30).forEach(([k, l]) => { const [t, r] = k.split("|"); const row = h("div", `mc-ins-row mc-click${f.item === r ? " mc-on" : ""}`, h("span", null, `${t} · ${r}`), chip(String(l.length), "muted")); row.onclick = (): void => { f.type = t; f.item = f.item === r ? "" : r; c.rerender(); }; threads.body.appendChild(row); });
+    // Discussions grouped by item type (busiest type first); one group open at a time, the first one by default.
+    const groups = Array.from(groupBy(c.d.collaboration_comments, r => String(r.linked_item_type)).entries()).sort((a, b) => b[1].length - a[1].length);
+    const open = c.m<{ type: string }>("colOpen", () => ({ type: f.type || (groups[0]?.[0] ?? "") }));
+    groups.forEach(([type, comments]) => {
+        const discussions = Array.from(groupBy(comments, r => String(r.linked_item_reference)).entries()).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+        const isOpen = open.type === type;
+        const head = h("button", { type: "button", class: `mc-thread-group${isOpen ? " mc-open" : ""}`, "aria-expanded": String(isOpen) }, icon("ChevronDown", 14), h("span", "mc-grow", type), chip(String(discussions.length), "muted", `${discussions.length} discussions`));
+        head.onclick = (): void => { open.type = isOpen ? "" : type; c.rerender(); };
+        threads.body.appendChild(head);
+        if (isOpen) {
+            const list = h("div", "mc-thread-list");
+            discussions.forEach(([ref, l]) => { const row = h("div", `mc-ins-row mc-click${f.item === ref && f.type === type ? " mc-on" : ""}`, h("span", null, ref), chip(String(l.length), "muted")); row.onclick = (): void => { const same = f.item === ref && f.type === type; f.type = same ? "" : type; f.item = same ? "" : ref; c.rerender(); }; list.appendChild(row); });
+            threads.body.appendChild(list);
+        }
+    });
     g.appendChild(threads.el);
     const feed = card(f.item ? `Discussion · ${f.type} ${f.item}` : "All comments", { icon: "MessageSquare" });
     const ta = h("textarea", { class: "mc-input mc-textarea", placeholder: "Write a comment… type @ to mention someone", "data-focus": "col-text", "aria-label": "Comment" }) as HTMLTextAreaElement;
@@ -495,7 +509,7 @@ export function collab(c: Ctx, el: HTMLElement): void {
             const id = nextId(c.d.collaboration_comments, "comment_id", "COM", 4);
             const mentions = draft.text.match(/@[\p{L}\p{N}_]+/gu) ?? [];
             c.store.add("collaboration_comments", { comment_id: id, comment_date: c.ix.ref, author_employee_id: c.d.employees[0]?.employee_id, linked_item_type: target.type, linked_item_reference: target.ref, comment_text: draft.text.trim(), comment_type: mentions.length ? "Mention" : "Comment" }, "Collaboration", `Comment ${id} on ${target.type} ${target.ref}`);
-            draft.text = ""; f.type = target.type; f.item = target.ref;
+            draft.text = ""; f.type = target.type; f.item = target.ref; open.type = target.type;
             c.toast(mentions.length ? `Comment posted · ${mentions.join(", ")} would be notified (simulated)` : "Comment posted"); c.rerender();
         } })));
     items.slice(0, 40).forEach(r => feed.body.appendChild(h("div", "mc-comment", h("div", "mc-avatar-sm", c.ix.empName(r.author_employee_id).slice(0, 1)), h("div", "mc-grow", h("div", null, h("b", null, c.ix.empName(r.author_employee_id)), h("span", "mc-small mc-muted", ` · ${fmt.date(r.comment_date)} · ${r.comment_type} on ${r.linked_item_type} ${r.linked_item_reference}`)), h("div", null, ...String(r.comment_text).split(/(@[\p{L}\p{N}_]+)/u).map(p2 => p2.startsWith("@") ? h("span", "mc-mention-tag", p2) : p2))))));

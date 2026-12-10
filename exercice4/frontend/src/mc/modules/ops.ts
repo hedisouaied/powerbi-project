@@ -473,7 +473,21 @@ export function collab(c: Ctx, el: HTMLElement): void {
     const items = c.d.collaboration_comments.filter(r => (!f.type || r.linked_item_type === f.type) && (!f.item || r.linked_item_reference === f.item)).sort((a, b) => b.comment_date.localeCompare(a.comment_date));
     const g = h("div", "mc-grid mc-g-collab"); el.appendChild(g);
     const threads = card("Discussions par élément", { icon: "MessagesSquare" });
-    Array.from(groupBy(c.d.collaboration_comments, r => `${r.linked_item_type}|${r.linked_item_reference}`).entries()).sort((a, b) => b[1].length - a[1].length).slice(0, 30).forEach(([k, l]) => { const [t, r] = k.split("|"); const row = h("div", `mc-ins-row mc-click${f.item === r ? " mc-on" : ""}`, h("span", null, `${t} · ${r}`), chip(String(l.length), "muted")); row.onclick = (): void => { f.type = t; f.item = f.item === r ? "" : r; c.rerender(); }; threads.body.appendChild(row); });
+    // Discussions grouped by item type (busiest type first); one group open at a time, the first one by default.
+    const groups = Array.from(groupBy(c.d.collaboration_comments, r => String(r.linked_item_type)).entries()).sort((a, b) => b[1].length - a[1].length);
+    const open = c.m<{ type: string }>("colOpen", () => ({ type: f.type || (groups[0]?.[0] ?? "") }));
+    groups.forEach(([type, comments]) => {
+        const discussions = Array.from(groupBy(comments, r => String(r.linked_item_reference)).entries()).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+        const isOpen = open.type === type;
+        const head = h("button", { type: "button", class: `mc-thread-group${isOpen ? " mc-open" : ""}`, "aria-expanded": String(isOpen) }, icon("ChevronDown", 14), h("span", "mc-grow", type), chip(String(discussions.length), "muted", `${discussions.length} discussions`));
+        head.onclick = (): void => { open.type = isOpen ? "" : type; c.rerender(); };
+        threads.body.appendChild(head);
+        if (isOpen) {
+            const list = h("div", "mc-thread-list");
+            discussions.forEach(([ref, l]) => { const row = h("div", `mc-ins-row mc-click${f.item === ref && f.type === type ? " mc-on" : ""}`, h("span", null, ref), chip(String(l.length), "muted")); row.onclick = (): void => { const same = f.item === ref && f.type === type; f.type = same ? "" : type; f.item = same ? "" : ref; c.rerender(); }; list.appendChild(row); });
+            threads.body.appendChild(list);
+        }
+    });
     g.appendChild(threads.el);
     const feed = card(f.item ? `Discussion · ${f.type} ${f.item}` : "Tous les commentaires", { icon: "MessageSquare" });
     const ta = h("textarea", { class: "mc-input mc-textarea", placeholder: "Écrivez un commentaire… tapez @ pour mentionner quelqu'un", "data-focus": "col-text", "aria-label": "Commentaire" }) as HTMLTextAreaElement;
@@ -495,7 +509,7 @@ export function collab(c: Ctx, el: HTMLElement): void {
             const id = nextId(c.d.collaboration_comments, "comment_id", "COM", 4);
             const mentions = draft.text.match(/@[\p{L}\p{N}_]+/gu) ?? [];
             c.store.add("collaboration_comments", { comment_id: id, comment_date: c.ix.ref, author_employee_id: null, linked_item_type: target.type, linked_item_reference: target.ref, comment_text: draft.text.trim(), comment_type: mentions.length ? "Mention" : "Commentaire" }, "Collaboration", `Commentaire ${id} sur ${target.type} ${target.ref}`);
-            draft.text = ""; f.type = target.type; f.item = target.ref;
+            draft.text = ""; f.type = target.type; f.item = target.ref; open.type = target.type;
             c.toast(mentions.length ? `Commentaire publié · ${mentions.join(", ")} serait notifié (simulé)` : "Commentaire publié"); c.rerender();
         } })));
     // Comments written in the web app have no employee author: the API logs "<id> : Créé par <user> (application web)".
