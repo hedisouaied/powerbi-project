@@ -1,0 +1,444 @@
+{
+    "alerts.alert_type": [
+        "Paiement inhabituel",
+        "Retard de projet",
+        "Stock sous le seuil",
+        "Risque d'attrition client",
+        "Érosion de la marge",
+        "Baisse du chiffre d'affaires",
+        "Défaut de qualité des données"
+    ],
+    "alerts.severity": [
+        "Élevée",
+        "Info",
+        "Avertissement",
+        "Critique"
+    ],
+    "alerts.alert_status": [
+        "En cours",
+        "Pris en compte",
+        "Nouveau",
+        "Clôturé"
+    ],
+    "alerts.affected_area": [
+        "Finance",
+        "Succès client",
+        "Chaîne logistique",
+        "Ventes",
+        "Opérations",
+        "Technologie"
+    ],
+    "approval_requests.request_type": [
+        "Dépense",
+        "Projet",
+        "Exception tarifaire",
+        "Achat",
+        "Budget"
+    ],
+    "approval_requests.priority": [
+        "Faible",
+        "Élevée",
+        "Moyenne",
+        "Critique"
+    ],
+    "approval_requests.approval_status": [
+        "Approuvé",
+        "Rejeté",
+        "Informations requises",
+        "En attente"
+    ],
+    "calendar_events.event_type": [
+        "Formation",
+        "Rappel",
+        "Réunion",
+        "Revue",
+        "Maintenance",
+        "Jalon de projet",
+        "Appel client",
+        "Échéance de tâche"
+    ],
+    "calendar_events.priority": [
+        "Critique",
+        "Moyenne",
+        "Élevée",
+        "Faible"
+    ],
+    "calendar_events.event_status": [
+        "Planifié",
+        "Annulé",
+        "Terminé",
+        "Reprogrammé"
+    ],
+    "calendar_events.recurrence_pattern": [
+        "Hebdomadaire",
+        "Mensuelle",
+        "Quotidienne",
+        "Une fois"
+    ],
+    "calendar_events.reminder_setting": [
+        "Aucun rappel",
+        "1 jour",
+        "15 minutes",
+        "1 heure"
+    ],
+    "collaboration_comments.linked_item_type": [
+        "Risque",
+        "Projet",
+        "Décision",
+        "KPI",
+        "Dossier",
+        "Tâche"
+    ],
+    "collaboration_comments.comment_type": [
+        "Note de revue",
+        "Note de décision",
+        "Commentaire",
+        "Mention"
+    ],
+    "customer_interactions.channel": [
+        "Téléphone",
+        "E-mail",
+        "Réunion",
+        "Portail",
+        "Chat"
+    ],
+    "customer_interactions.interaction_type": [
+        "Renouvellement",
+        "Support technique",
+        "Question",
+        "Vente additionnelle",
+        "Réclamation"
+    ],
+    "customer_interactions.priority": [
+        "Élevée",
+        "Moyenne",
+        "Faible",
+        "Urgente"
+    ],
+    "customer_interactions.interaction_status": [
+        "En attente",
+        "Résolu",
+        "Escaladé",
+        "Ouvert"
+    ],
+    "customers.customer_segment": [
+        "PME",
+        "Secteur public",
+        "Grand compte",
+        "ETI"
+    ],
+    "customers.industry": [
+        "Santé",
+        "Télécoms",
+        "Logistique",
+        "Commerce de détail",
+        "Services financiers",
+        "Éducation",
+        "Industrie",
+        "Technologie"
+    ],
+    "customers.customer_status": [
+        "Actif",
+        "À risque",
+        "Perdu"
+    ],
+    "data_quality_issues.issue_type": [
+        "Intégrité référentielle",
+        "Doublon",
+        "Date invalide",
+        "Valeur aberrante",
+        "Valeur inattendue",
+        "Valeur manquante"
+    ],
+    "data_quality_issues.severity": [
+        "Critique",
+        "Moyenne",
+        "Élevée",
+        "Faible"
+    ],
+    "data_quality_issues.issue_status": [
+        "Corrigé",
+        "Accepté",
+        "En revue",
+        "Ouvert"
+    ],
+    "decisions.decision_type": [
+        "Plan de recrutement",
+        "Campagne de fidélisation",
+        "Ajustement des prix",
+        "Remplacement de fournisseur",
+        "Hausse du marketing",
+        "Réduction des coûts",
+        "Réallocation des stocks"
+    ],
+    "decisions.decision_status": [
+        "Proposé",
+        "Approuvé",
+        "En mesure",
+        "Rejeté",
+        "Mis en œuvre"
+    ],
+    "employees.employment_status": [
+        "Actif",
+        "En congé"
+    ],
+    "expenses.expense_category": [
+        "Masse salariale",
+        "Logistique",
+        "Cloud et logiciels",
+        "Équipement",
+        "Locaux",
+        "Déplacements",
+        "Marketing",
+        "Formation"
+    ],
+    "expenses.approval_status": [
+        "Approuvé",
+        "En attente",
+        "Rejeté"
+    ],
+    "incidents.incident_type": [
+        "Panne système",
+        "Escalade client",
+        "Alerte de sécurité",
+        "Perturbation fournisseur",
+        "Retard de livraison",
+        "Problème de données"
+    ],
+    "incidents.severity": [
+        "Élevée",
+        "Moyenne",
+        "Faible",
+        "Critique"
+    ],
+    "incidents.incident_status": [
+        "Résolu",
+        "Atténué",
+        "Ouvert",
+        "En investigation"
+    ],
+    "incidents.impact_domain": [
+        "Impact client",
+        "Fournisseur",
+        "Interne",
+        "Réglementaire"
+    ],
+    "investigation_cases.case_type": [
+        "Écart de paiement",
+        "Retard de livraison",
+        "Qualité des données",
+        "Anomalie de revenu",
+        "Attrition client",
+        "Revue fournisseur"
+    ],
+    "investigation_cases.severity": [
+        "Faible",
+        "Critique",
+        "Moyenne",
+        "Élevée"
+    ],
+    "investigation_cases.case_status": [
+        "Clôturé",
+        "Nouveau",
+        "En attente de revue",
+        "En investigation"
+    ],
+    "investigation_cases.review_status": [
+        "En revue",
+        "Ouvert",
+        "Résolu"
+    ],
+    "investigation_evidence.evidence_type": [
+        "Fiche fournisseur",
+        "Incident",
+        "Événement d'activité",
+        "Interaction client",
+        "Alerte",
+        "Fiche commande",
+        "Fiche paiement"
+    ],
+    "investigation_evidence.relevance_level": [
+        "Faible",
+        "Moyenne",
+        "Élevée"
+    ],
+    "investigation_evidence.evidence_status": [
+        "Non examiné",
+        "Examiné",
+        "Signalé"
+    ],
+    "missions.mission_category": [
+        "Risque",
+        "Croissance",
+        "Qualité",
+        "Innovation",
+        "Efficacité",
+        "Client"
+    ],
+    "missions.priority": [
+        "Moyenne",
+        "Élevée",
+        "Critique",
+        "Faible"
+    ],
+    "missions.mission_status": [
+        "Bloqué",
+        "Actif",
+        "Non démarré",
+        "Terminé"
+    ],
+    "notifications.notification_category": [
+        "Qualité des données",
+        "Système",
+        "Tâche",
+        "Approbation",
+        "Projet",
+        "Alerte",
+        "Calendrier"
+    ],
+    "notifications.severity": [
+        "Avertissement",
+        "Élevée",
+        "Critique",
+        "Info"
+    ],
+    "notifications.read_status": [
+        "Non lu",
+        "Lu",
+        "Archivé"
+    ],
+    "notifications.action_type": [
+        "Revue",
+        "Aucune action",
+        "Ouvrir l'élément",
+        "Prendre en compte"
+    ],
+    "payments.payment_method": [
+        "Espèces",
+        "Virement bancaire",
+        "Chèque",
+        "Carte"
+    ],
+    "payments.payment_status": [
+        "Payé",
+        "En retard",
+        "En attente",
+        "Annulé",
+        "Partiel",
+        "Remboursé"
+    ],
+    "products.category": [
+        "Matériel",
+        "Services",
+        "Abonnement",
+        "Logiciel",
+        "Conseil"
+    ],
+    "products.product_tier": [
+        "Essentiel",
+        "Professionnel",
+        "Option",
+        "Grand compte"
+    ],
+    "products.product_status": [
+        "Actif",
+        "Retiré"
+    ],
+    "projects.strategic_theme": [
+        "Finance",
+        "Opérations",
+        "Client",
+        "Croissance",
+        "Technologie"
+    ],
+    "projects.project_status": [
+        "À risque",
+        "Non démarré",
+        "Terminé",
+        "En cours",
+        "En pause"
+    ],
+    "risk_register.risk_category": [
+        "Qualité des données",
+        "Opérationnel",
+        "Fournisseur",
+        "Sécurité et processus",
+        "Client",
+        "Financier",
+        "Projet"
+    ],
+    "risk_register.severity": [
+        "Critique",
+        "Élevée",
+        "Moyenne",
+        "Faible"
+    ],
+    "risk_register.mitigation_status": [
+        "Ouvert",
+        "Clôturé",
+        "En atténuation",
+        "Accepté"
+    ],
+    "sales_orders.sales_channel": [
+        "Partenaire",
+        "Ventes grands comptes",
+        "Direct",
+        "En ligne"
+    ],
+    "sales_orders.order_status": [
+        "Terminé",
+        "Annulé",
+        "En traitement",
+        "Retourné"
+    ],
+    "strategic_goals.goal_metric": [
+        "Livraison",
+        "Qualité",
+        "Marge",
+        "Efficacité",
+        "Fidélisation",
+        "Chiffre d'affaires"
+    ],
+    "strategic_goals.goal_status": [
+        "À risque",
+        "Hors trajectoire",
+        "Atteint",
+        "En bonne voie"
+    ],
+    "suppliers.supplier_category": [
+        "Logistique",
+        "Technologie",
+        "Matériel",
+        "Services professionnels",
+        "Fournitures de bureau"
+    ],
+    "suppliers.risk_level": [
+        "Faible",
+        "Élevée",
+        "Moyenne"
+    ],
+    "suppliers.supplier_status": [
+        "Bloqué",
+        "En revue",
+        "Approuvé"
+    ],
+    "tasks.task_status": [
+        "À planifier",
+        "En cours",
+        "Terminé",
+        "Bloqué",
+        "À faire"
+    ],
+    "tasks.priority": [
+        "Critique",
+        "Élevée",
+        "Faible",
+        "Moyenne"
+    ],
+    "tasks.task_type": [
+        "Opérationnel",
+        "Conformité",
+        "Interne",
+        "Client"
+    ]
+}

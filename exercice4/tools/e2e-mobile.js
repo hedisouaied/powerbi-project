@@ -1,5 +1,5 @@
 // Responsive test in a hidden Chrome emulating a phone and a tablet (touch, real taps). Signs in through the API,
-// then checks: ☰ menu, drawer sidebar open/close, no horizontal page overflow in any of the 33 modules, calendar on
+// then checks: ☰ menu, drawer sidebar open/close, no horizontal page overflow in any module, calendar on
 // Agenda on phones, full-screen task form. Saves screenshots. Usage: node tools/e2e-mobile.js [outDir]  (MC_BASE optional)
 "use strict";
 const { spawn } = require("child_process");
@@ -55,7 +55,7 @@ const results = []; const ok = (name, cond, info = "") => { results.push(`${cond
             const o = document.querySelector('.mc-outlet'); const err = document.querySelector('.mc-error-box');
             if (err) out.push(t + ': error'); else if (o.scrollWidth > o.clientWidth + 2) { const R = o.getBoundingClientRect().right; const w = Array.from(o.querySelectorAll('*')).filter(e => e.getBoundingClientRect().right > R + 2 && !e.closest('.mc-table-scroll, .mc-kanban, .mc-gantt, .mc-tabs')); const top = w.find(e => !w.includes(e.parentElement)); out.push(t + ': +' + (o.scrollWidth - o.clientWidth) + 'px ' + (top ? top.tagName.toLowerCase() + '.' + String(top.className.baseVal ?? top.className).trim().split(/s+/).join('.') : '')); }
             if (document.documentElement.scrollWidth > window.innerWidth + 1) out.push(t + ': page scroll'); } return out; })()`);
-        ok(`${d.name}: all 33 modules fit the width`, bad.length === 0, bad.join("; "));
+        ok(`${d.name}: all modules fit the width`, bad.length === 0, bad.join("; "));
         if (d.name === "phone") {
             await js("Array.from(document.querySelectorAll('.mc-nav')).find(b => b.title === 'Calendrier').click()"); await sleep(400);
             ok("phone: calendar opens on Agenda", await js("document.querySelector('.mc-tab-on')?.textContent.trim() === 'Agenda'"));

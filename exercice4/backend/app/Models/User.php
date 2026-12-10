@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'preferences', 'workspace'])]
+#[Fillable(['name', 'email', 'password', 'role', 'preferences', 'workspace'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -28,8 +28,19 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => Role::class,
             'preferences' => 'array',
             'workspace' => 'array',
         ];
+    }
+
+    public function hasRole(Role $role): bool
+    {
+        return ($this->role ?? Role::Analyst)->atLeast($role);
+    }
+
+    public function isProtectedDemoAccount(): bool
+    {
+        return $this->email === (string) config('app.demo_email');
     }
 }

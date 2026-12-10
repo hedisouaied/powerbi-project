@@ -4,6 +4,7 @@ namespace App\Support;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 /**
  * Table metadata (config/mission_control.php) and the columnar feeds {c: columns, r: rows} the dashboard reads —
@@ -104,9 +105,10 @@ class MissionData
     public static function toDb(string $name, array $input): array
     {
         $types = self::types($name);
+        $writable = self::writableColumns($name);
         $out = [];
         foreach ($input as $k => $v) {
-            if (! isset($types[$k]) || $types[$k] === 'G') {
+            if (! in_array($k, $writable, true)) {
                 continue;
             }
             $type = $types[$k];
@@ -130,13 +132,35 @@ class MissionData
         return $out;
     }
 
-    /** Validation rules for a table's columns (type checks; the primary key is required on create). */
+    /**
+     * Columns the API may write: the feed columns plus the primary key, never generated or hidden columns (salary).
+     *
+     * @return list<string>
+     */
+    public static function writableColumns(string $name): array
+    {
+        $t = self::table($name);
+        $types = self::types($name);
+
+        return array_values(array_filter(
+            array_unique([$t['primaryKey'], ...$t['feedColumns']]),
+            fn (string $c): bool => isset($types[$c]) && $types[$c] !== 'G',
+        ));
+    }
+
+    /**
+     * Validation rules for a table's writable columns: type checks, the enum of categorical columns, and the primary
+     * key required on create.
+     *
+     * @return array<string, list<mixed>>
+     */
     public static function rules(string $name, bool $create): array
     {
         $t = self::table($name);
+        $writable = self::writableColumns($name);
         $rules = [];
         foreach ($t['columns'] as $c) {
-            if ($c['type'] === 'G') {
+            if (! in_array($c['name'], $writable, true)) {
                 continue;
             }
             $base = match ($c['type']) {
@@ -147,6 +171,10 @@ class MissionData
                 'B' => ['boolean'],
                 default => ['string', 'max:'.($c['max'] > 190 ? 5000 : self::stringLength($c['name'], $c['max']))],
             };
+            $enum = ColumnEnums::for($name, $c['name']);
+            if ($enum !== null) {
+                $base[] = Rule::enum($enum);
+            }
             $req = $c['name'] === $t['primaryKey'] && $create ? ['required'] : ['sometimes', 'nullable'];
             $rules[$c['name']] = array_merge($req, $base);
         }

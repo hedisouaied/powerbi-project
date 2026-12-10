@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -58,6 +59,6 @@ class AuthController extends Controller
      */
     private function profile(User $user): array
     {
-        return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => $user->role ?? 'analyst'];
+        return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => ($user->role ?? Role::Analyst)->value];
     }
 }

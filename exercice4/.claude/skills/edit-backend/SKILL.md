@@ -21,6 +21,9 @@ First read `backend/CLAUDE.md` (Laravel Boost guidelines) and follow it:
 | `app/Support/MissionData.php` | Metadata helpers; `feeds()` (cached per version, bumped on every write); `value()` (DB → feed JSON value); `toDb()` (input → DB); `rules()` (validation per column type) |
 | `app/Console/Commands/ImportMissionControl.php` | `mc:import` loads `database/data/*.csv` and runs the checks. `--check` checks only. It uses DELETE, not TRUNCATE, so it works inside test transactions. |
 | `app/Http/Controllers/Api/*` | `AuthController`, `FeedController`, `RecordController` (writes plus an `activity_log` entry), `PreferenceController` |
+| `app/Enums/*`, `app/Support/ColumnEnums.php` | **Generated** (`node tools/gen-enums.js`) from `database/data/enum_columns.json`: one PHP enum per list of allowed values, and the column → enum map used by validation, the ENUM migration and `/api/schema` |
+| `app/Enums/Role.php`, `app/Support/TableAccess.php` | Roles (analyst < manager < admin) and which role may write which table; `activity_log` is append-only |
+| `SchemaController`, `UserController`, `UserPolicy`, `Store/UpdateUserRequest` | `GET /api/schema` (columns, enums, references, rights) and admin user management |
 | `routes/api.php`, `routes/web.php` | API routes; `/` → `/app/`, and `/app/{path}` serves the React build |
 
 ## Rules
@@ -40,7 +43,9 @@ After any change to feeds or the importer, re-run the comparison in the `test-we
 3. Write a new migration. Never edit a migration that has already run on the user's database.
 4. Re-import.
 
-**Making a table editable.** Add it to `EDITABLE` in `gen-schema.js` and regenerate.
+**Making a table editable.** Add it to `EDITABLE` in `gen-schema.js`, regenerate, and give it a minimum role in `TableAccess::MINIMUM_ROLE`.
+
+**Changing an enum.** Edit `database/data/enum_columns.json`, run `node tools/gen-enums.js`, then write a new migration that widens the MySQL ENUM. Never edit the conversion migration.
 
 **Foreign keys stay enforced.** `RecordController` returns 422 on a constraint error, and the frontend reverts the change.
 

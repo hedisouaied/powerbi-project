@@ -2,12 +2,14 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Console\Command;
 
 /**
- * Creates the public demo account if it does not exist (used on deploy so visitors can sign in without registering).
- * Credentials come from DEMO_EMAIL / DEMO_PASSWORD, defaulting to the documented demo account.
+ * Creates the public demo account if it does not exist (used on deploy so visitors can sign in without registering),
+ * and makes it an administrator so visitors can try every feature, user management included.
+ * Credentials come from DEMO_EMAIL / DEMO_PASSWORD (config app.demo_email / app.demo_password).
  */
 class EnsureDemoUser extends Command
 {
@@ -17,15 +19,17 @@ class EnsureDemoUser extends Command
 
     public function handle(): int
     {
-        $email = (string) env('DEMO_EMAIL', 'demo@missioncontrol.local');
+        $email = (string) config('app.demo_email');
         User::where('email', $email)->where('name', 'Demo Analyst')->update(['name' => 'Analyste Démo']);
-        if (User::where('email', $email)->exists()) {
-            $this->info("Le compte de démonstration {$email} existe déjà.");
+        $user = User::where('email', $email)->first();
+        if ($user) {
+            $user->forceFill(['role' => Role::Admin])->save();
+            $this->info("Le compte de démonstration {$email} existe déjà (administrateur).");
 
             return self::SUCCESS;
         }
-        User::create(['name' => 'Analyste Démo', 'email' => $email, 'password' => (string) env('DEMO_PASSWORD', 'Demo12345')]);
-        $this->info("Compte de démonstration {$email} créé.");
+        User::create(['name' => 'Analyste Démo', 'email' => $email, 'password' => (string) config('app.demo_password'), 'role' => Role::Admin]);
+        $this->info("Compte de démonstration {$email} créé (administrateur).");
 
         return self::SUCCESS;
     }

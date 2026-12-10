@@ -6,6 +6,7 @@
  * (command palette, notification center, entity inspector, toasts). Modules are plain functions render(ctx, el).
  */
 
+import type { ApiClient, Schema } from "./core/web";
 import { applyWorkspace, Dataset, Index } from "./core/data";
 import { companyHealth, Ctx as ECtx, deptHealth, kpis, period, PERIODS, PeriodKey, previous } from "./core/engine";
 import { Charts } from "./core/charts";
@@ -22,7 +23,7 @@ export interface Ctx {
     m<T>(key: string, init: () => T): T;
 }
 
-export const NAV: Array<{ group: string; items: Array<{ id: string; label: string; icon: string; feature?: string }> }> = [
+export const NAV: Array<{ group: string; items: Array<{ id: string; label: string; icon: string; feature?: string; adminOnly?: boolean }> }> = [
     { group: "Pilotage", items: [
         { id: "command", label: "Centre de commande", icon: "LayoutDashboard", feature: "3" }, { id: "warroom", label: "Salle de crise de direction", icon: "Siren", feature: "28" },
         { id: "terminal", label: "Terminal financier", icon: "ChartCandlestick", feature: "22" }, { id: "story", label: "Récit des données", icon: "BookOpen", feature: "23" },
@@ -45,8 +46,8 @@ export const NAV: Array<{ group: string; items: Array<{ id: string; label: strin
     { group: "Monde", items: [{ id: "twin", label: "Jumeau numérique 2D/3D", icon: "Cuboid", feature: "11·19" }, { id: "geo", label: "Intelligence géographique", icon: "Map", feature: "21" }] },
     { group: "Données", items: [
         { id: "explorer", label: "Explorateur de données", icon: "Table", feature: "5" }, { id: "doctor", label: "Docteur des données", icon: "Stethoscope" },
-        { id: "sources", label: "Sources de données", icon: "Database" }] },
-    { group: "Système", items: [{ id: "settings", label: "Paramètres et aide", icon: "Settings", feature: "4" }] }
+        { id: "sources", label: "Sources de données", icon: "Database" }, { id: "datamgmt", label: "Gestion des données", icon: "Pencil" }] },
+    { group: "Système", items: [{ id: "settings", label: "Paramètres et aide", icon: "Settings", feature: "4" }, { id: "users", label: "Utilisateurs et rôles", icon: "Shield", adminOnly: true }] }
 ];
 export const ROUTES = NAV.flatMap(g => g.items.map(i => ({ ...i, group: g.group })));
 
@@ -64,6 +65,9 @@ export class App {
     public feedIssues: string[] = [];
     /** Signed-in user and sign-out (set by the React shell). */
     public user: { name: string; email: string; role: string } = { name: "Analyste", email: "", role: "analyst" };
+    /** Web app: table metadata and rights (GET /api/schema) and the API client, for data management and users. */
+    public schema: Schema | null = null;
+    public api: ApiClient | null = null;
     public onLogout: () => void = () => undefined;
     private root: HTMLElement;
     private toastEl: HTMLElement | null = null;
@@ -193,6 +197,7 @@ export class App {
         NAV.forEach(g => {
             nav.appendChild(h("div", "mc-side-group", g.group));
             g.items.forEach(it => {
+                if (it.adminOnly && this.schema?.role !== "admin") { return; }
                 const on = it.id === this.s.route;
                 const b = h("button", { class: `mc-nav${on ? " mc-nav-on" : ""}`, type: "button", title: it.label, "aria-current": on ? "page" : null }, icon(it.icon, 17), h("span", "mc-nav-label", it.label),
                     it.id === "notifications" ? (() => { const u = c.d.notifications.filter(n => n.read_status === "Non lu").length; return u ? badge(u) : null; })() : null);

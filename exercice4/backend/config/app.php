@@ -80,6 +80,20 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Demo account
+    |--------------------------------------------------------------------------
+    |
+    | The public demo account (created by mc:demo-user). It is an administrator
+    | so visitors can try user management, and it cannot be edited or deleted.
+    |
+    */
+
+    'demo_email' => env('DEMO_EMAIL', 'demo@missioncontrol.local'),
+
+    'demo_password' => env('DEMO_PASSWORD', 'Demo12345'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

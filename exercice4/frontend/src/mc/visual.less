@@ -490,6 +490,10 @@ dl.mc-kv { display: grid; grid-template-columns: 170px 1fr; gap: 6px 10px; dt { 
 .mc-modal-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--mc-line); font-weight: 700; svg { color: var(--mc-accent); } .mc-icon-btn { margin-left: auto; } }
 .mc-modal-body { padding: 16px; overflow-y: auto; }
 .mc-modal-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--mc-line); }
+/* Web app only: data management and users */
+.mc-dm-bar { margin-bottom: 12px; .mc-field { min-width: 260px; } }
+.mc-dm-bar + .mc-hint, .mc-roles { margin-bottom: 12px; }
+.mc-dm-form .mc-hint { margin-bottom: 12px; }
 .mc-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .mc-form-field { display: flex; flex-direction: column; gap: 4px; .mc-input, .mc-select, select { width: 100%; } }
 .mc-wide { grid-column: 1 / -1; }

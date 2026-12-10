@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FeedController;
 use App\Http\Controllers\Api\PreferenceController;
 use App\Http\Controllers\Api\RecordController;
+use App\Http\Controllers\Api\SchemaController;
+use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => ['ok' => true, 'app' => config('app.name')])->name('health');
@@ -19,6 +21,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/feeds', [FeedController::class, 'index'])->name('feeds');
     Route::get('/me/preferences', [PreferenceController::class, 'show'])->name('preferences.show');
     Route::put('/me/preferences', [PreferenceController::class, 'update'])->name('preferences.update');
+    Route::get('/schema', [SchemaController::class, 'index'])->name('schema');
+    Route::apiResource('users', UserController::class)->except('show');
     Route::post('/tables/{table}', [RecordController::class, 'store'])->name('records.store');
     Route::patch('/tables/{table}/{id}', [RecordController::class, 'update'])->name('records.update');
     Route::delete('/tables/{table}/{id}', [RecordController::class, 'destroy'])->name('records.destroy');
