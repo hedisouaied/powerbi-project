@@ -15,7 +15,10 @@ const pbip = fs.readFileSync(path.join(ex3, "tools", "build-pbip.ps1"), "utf8");
 const relBlock = pbip.slice(pbip.indexOf("$rel = @("), pbip.indexOf("\n)", pbip.indexOf("$rel = @(")));
 const rels = [...relBlock.matchAll(/@\('([a-z_]+)\.([a-z_]+)', '([a-z_]+)\.([a-z_]+)', (\d)\)/g)].map(m => ({ table: m[1], column: m[2], refTable: m[3], refColumn: m[4], activeInPowerBI: m[5] === "1" }));
 const DROP = { employees: ["monthly_salary_tnd"], sales_order_items: ["order_line_id"], payments: ["customer_id"], inventory_snapshots: ["inventory_snapshot_id"], kpi_targets: ["target_id"], calendar_events: ["data_origin"], expenses: ["reference_code"] };
-const EDITABLE = ["tasks", "calendar_events", "approval_requests", "decisions", "collaboration_comments", "notifications", "investigation_cases", "alerts", "incidents", "products", "activity_log"];
+// Tables with a write route; who may write each one is decided by backend/app/Support/TableAccess.php (roles).
+const EDITABLE = ["tasks", "calendar_events", "approval_requests", "decisions", "collaboration_comments", "notifications", "investigation_cases", "alerts", "incidents", "activity_log",
+    "customers", "customer_interactions", "suppliers", "products", "projects", "missions", "strategic_goals", "sales_orders", "payments", "expenses", "risk_register",
+    "data_quality_issues", "investigation_evidence", "employees", "departments"];
 
 function parseCsv(text) {
     const rows = []; let row = [], cell = "", q = false;

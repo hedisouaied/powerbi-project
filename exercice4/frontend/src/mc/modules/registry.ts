@@ -8,6 +8,7 @@ import { assistant, detective, forecast, network, profiles, risk, rootcause } fr
 import { compare, crisisSim, sandbox, timemachine, whatif } from "./sim";
 import { geo, twin } from "./world";
 import { doctor, explorer, settings, sources } from "./datamods";
+import { datamgmt, users } from "./admin";
 
 export type Module = (c: Ctx, el: HTMLElement) => void;
 export const MODULES: Record<string, Module> = {
@@ -15,6 +16,6 @@ export const MODULES: Record<string, Module> = {
     queue, missions, tasks, projects, approvals, calendar, decisions, notifications, collab, audit,
     assistant, detective, network, risk, rootcause, forecast, profiles,
     whatif, crisis: crisisSim, sandbox, timemachine, compare,
-    twin, geo, explorer, doctor, sources, settings,
+    twin, geo, explorer, doctor, sources, datamgmt, settings, users,
     __notifDrawer: notifDrawer
 };

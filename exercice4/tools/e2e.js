@@ -52,7 +52,7 @@ const results = []; const ok = (name, cond, info = "") => { results.push(`${cond
     await shot("02-dashboard-dark.png");
     // every module renders
     const modErr = await js(`(async () => { const out = []; for (const t of Array.from(document.querySelectorAll('.mc-nav')).map(b => b.title)) { Array.from(document.querySelectorAll('.mc-nav')).find(b => b.title === t).click(); await new Promise(r => setTimeout(r, 30)); const e = document.querySelector('.mc-error-box'); if (e) out.push(t + ': ' + e.textContent.slice(0, 80)); } return out; })()`);
-    ok("all 33 modules render", modErr.length === 0, modErr.join("; "));
+    ok("all modules render", modErr.length === 0, modErr.join("; "));
     // create a task through the UI
     const title = `Web task ${Date.now() % 100000}`;
     await click(byText(".mc-nav", "Gestionnaire de tâches")); await sleep(300);

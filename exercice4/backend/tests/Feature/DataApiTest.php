@@ -81,7 +81,7 @@ class DataApiTest extends TestCase
     {
         $api = $this->withToken($this->token);
         $api->postJson('/api/tables/tasks', ['task_id' => 'T9002', 'project_id' => 'NOPE', 'task_title' => 'Broken link'])->assertUnprocessable();
-        $api->postJson('/api/tables/sales_orders', ['order_id' => 'O99999'])->assertNotFound();
+        $api->postJson('/api/tables/entity_relationships', ['relationship_id' => 'R99999'])->assertNotFound();
         $api->postJson('/api/tables/tasks', ['task_id' => 'T0001'])->assertStatus(409);
     }
 }

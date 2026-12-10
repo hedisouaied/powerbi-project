@@ -404,7 +404,7 @@ return [
                 'resolution_hours',
                 'owner_employee_id',
             ],
-            'editable' => false,
+            'editable' => true,
         ],
         'customers' => [
             'primaryKey' => 'customer_id',
@@ -462,7 +462,7 @@ return [
                 'customer_status',
                 'annual_contract_value_tnd',
             ],
-            'editable' => false,
+            'editable' => true,
         ],
         'data_quality_issues' => [
             'primaryKey' => 'issue_id',
@@ -514,7 +514,7 @@ return [
                 'issue_description',
                 'detected_date',
             ],
-            'editable' => false,
+            'editable' => true,
         ],
         'data_sources' => [
             'primaryKey' => 'source_id',
@@ -676,7 +676,7 @@ return [
                 'primary_location',
                 'mission',
             ],
-            'editable' => false,
+            'editable' => true,
         ],
         'dim_date' => [
             'primaryKey' => 'date',
@@ -809,7 +809,7 @@ return [
                 'location',
                 'hire_date',
             ],
-            'editable' => false,
+            'editable' => true,
         ],
         'entity_relationships' => [
             'primaryKey' => 'relationship_id',
@@ -924,7 +924,7 @@ return [
                 'approval_status',
                 'submitted_by_employee_id',
             ],
-            'editable' => false,
+            'editable' => true,
         ],
         'incidents' => [
             'primaryKey' => 'incident_id',
@@ -1179,7 +1179,7 @@ return [
                 'evidence_summary',
                 'evidence_status',
             ],
-            'editable' => false,
+            'editable' => true,
         ],
         'kpi_targets' => [
             'primaryKey' => 'target_id',
@@ -1306,7 +1306,7 @@ return [
                 'start_date',
                 'target_date',
             ],
-            'editable' => false,
+            'editable' => true,
         ],
         'notifications' => [
             'primaryKey' => 'notification_id',
@@ -1427,7 +1427,7 @@ return [
                 'payment_status',
                 'settlement_date',
             ],
-            'editable' => false,
+            'editable' => true,
         ],
         'products' => [
             'primaryKey' => 'product_id',
@@ -1549,7 +1549,7 @@ return [
                 'approved_budget_tnd',
                 'completion_percent',
             ],
-            'editable' => false,
+            'editable' => true,
         ],
         'risk_register' => [
             'primaryKey' => 'risk_id',
@@ -1619,7 +1619,7 @@ return [
                 'identified_date',
                 'risk_description',
             ],
-            'editable' => false,
+            'editable' => true,
         ],
         'sales_order_items' => [
             'primaryKey' => 'order_line_id',
@@ -1746,7 +1746,7 @@ return [
                 'gross_amount_tnd',
                 'promised_delivery_date',
             ],
-            'editable' => false,
+            'editable' => true,
         ],
         'scenarios' => [
             'primaryKey' => 'scenario_id',
@@ -1862,7 +1862,7 @@ return [
                 'target_date',
                 'goal_status',
             ],
-            'editable' => false,
+            'editable' => true,
         ],
         'suppliers' => [
             'primaryKey' => 'supplier_id',
@@ -1914,7 +1914,7 @@ return [
                 'quality_rating',
                 'supplier_status',
             ],
-            'editable' => false,
+            'editable' => true,
         ],
         'tasks' => [
             'primaryKey' => 'task_id',

@@ -4,22 +4,26 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Support\MissionData;
+use App\Support\TableAccess;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Create / update / delete rows of the editable tables (tasks, calendar events, approvals, decisions, comments,
- * notifications, cases, alerts, incidents, products, activity log). Every change is written to MySQL and
+ * Create / update / delete rows of the editable tables. Who may write which table depends on the user's role
+ * (AppSupportTableAccess); categorical columns only accept their enum values. Every change is written to MySQL and
  * recorded in activity_log with the signed-in user.
  */
 class RecordController extends Controller
 {
     public function store(Request $request, string $table): JsonResponse
     {
-        $meta = $this->editable($table);
+        $meta = $this->editable($request, $table, 'create');
         $data = MissionData::toDb($table, $request->validate(MissionData::rules($table, true)));
+        if ($table === 'payments' && ! empty($data['order_id'])) {
+            $data['customer_id'] = DB::table('sales_orders')->where('order_id', $data['order_id'])->value('customer_id');
+        }
         if (DB::table($table)->where($meta['primaryKey'], $data[$meta['primaryKey']])->exists()) {
             return response()->json(['message' => "{$data[$meta['primaryKey']]} existe déjà."], 409);
         }
@@ -29,7 +33,7 @@ class RecordController extends Controller
 
     public function update(Request $request, string $table, string $id): JsonResponse
     {
-        $meta = $this->editable($table);
+        $meta = $this->editable($request, $table, 'update');
         $data = MissionData::toDb($table, $request->validate(MissionData::rules($table, false)));
         unset($data[$meta['primaryKey']]);
         abort_unless(DB::table($table)->where($meta['primaryKey'], $id)->exists(), 404);
@@ -39,19 +43,23 @@ class RecordController extends Controller
 
     public function destroy(Request $request, string $table, string $id): JsonResponse
     {
-        $meta = $this->editable($table);
+        $meta = $this->editable($request, $table, 'delete');
         abort_unless(DB::table($table)->where($meta['primaryKey'], $id)->exists(), 404);
 
         return $this->write($request, $table, 'Supprimé', $id, fn () => DB::table($table)->where($meta['primaryKey'], $id)->delete());
     }
 
     /**
+     * The table's metadata, once the table is known to be editable (404) and the user's role allows the action (403).
+     *
+     * @param  'create'|'update'|'delete'  $action
      * @return array{primaryKey: string, editable: bool}
      */
-    private function editable(string $table): array
+    private function editable(Request $request, string $table, string $action): array
     {
         $meta = MissionData::table($table);
         abort_unless($meta && $meta['editable'], 404, 'Cette table est en lecture seule.');
+        abort_unless(TableAccess::can($request->user(), $table, $action), 403, TableAccess::denialMessage($table, $action));
 
         return $meta;
     }
@@ -74,7 +82,13 @@ class RecordController extends Controller
                 }
             });
         } catch (QueryException $e) {
-            return response()->json(['message' => 'La modification enfreint une relation ou une contrainte : '.$e->errorInfo[2]], 422);
+            $message = match ((int) ($e->errorInfo[1] ?? 0)) {
+                1451 => "Impossible de supprimer : d'autres enregistrements y font référence.",
+                1452 => "Une référence pointe vers un enregistrement qui n'existe pas.",
+                default => 'La modification enfreint une relation ou une contrainte : '.$e->errorInfo[2],
+            };
+
+            return response()->json(['message' => $message], 422);
         }
         MissionData::bump();
         $meta = MissionData::table($table);
