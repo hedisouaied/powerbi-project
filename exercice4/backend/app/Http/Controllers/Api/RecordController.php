@@ -24,6 +24,9 @@ class RecordController extends Controller
         if ($table === 'payments' && ! empty($data['order_id'])) {
             $data['customer_id'] = DB::table('sales_orders')->where('order_id', $data['order_id'])->value('customer_id');
         }
+        if (isset(TableAccess::OWN_ROWS[$table])) {
+            $data[TableAccess::OWN_ROWS[$table]] = $request->user()->id;
+        }
         if (DB::table($table)->where($meta['primaryKey'], $data[$meta['primaryKey']])->exists()) {
             return response()->json(['message' => "{$data[$meta['primaryKey']]} existe déjà."], 409);
         }
@@ -36,7 +39,7 @@ class RecordController extends Controller
         $meta = $this->editable($request, $table, 'update');
         $data = MissionData::toDb($table, $request->validate(MissionData::rules($table, false)));
         unset($data[$meta['primaryKey']]);
-        abort_unless(DB::table($table)->where($meta['primaryKey'], $id)->exists(), 404);
+        $this->authorizeRow($request, $table, $meta['primaryKey'], $id);
 
         return $this->write($request, $table, 'Mis à jour', $id, fn () => $data ? DB::table($table)->where($meta['primaryKey'], $id)->update($data) : 0);
     }
@@ -44,7 +47,7 @@ class RecordController extends Controller
     public function destroy(Request $request, string $table, string $id): JsonResponse
     {
         $meta = $this->editable($request, $table, 'delete');
-        abort_unless(DB::table($table)->where($meta['primaryKey'], $id)->exists(), 404);
+        $this->authorizeRow($request, $table, $meta['primaryKey'], $id);
 
         return $this->write($request, $table, 'Supprimé', $id, fn () => DB::table($table)->where($meta['primaryKey'], $id)->delete());
     }
@@ -62,6 +65,16 @@ class RecordController extends Controller
         abort_unless(TableAccess::can($request->user(), $table, $action), 403, TableAccess::denialMessage($table, $action));
 
         return $meta;
+    }
+
+    /**
+     * Stops with 404 when the row does not exist and 403 when it belongs to someone else (comments).
+     */
+    private function authorizeRow(Request $request, string $table, string $primaryKey, string $id): void
+    {
+        $row = DB::table($table)->where($primaryKey, $id)->first();
+        abort_if($row === null, 404);
+        abort_unless(TableAccess::canTouchRow($request->user(), $table, $row), 403, 'Vous ne pouvez modifier ou supprimer que vos propres commentaires.');
     }
 
     private function write(Request $request, string $table, string $action, string $id, callable $change): JsonResponse

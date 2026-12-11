@@ -8,6 +8,7 @@ import type { Ctx } from "../app";
 import { Row } from "../core/data";
 import { addDays, addMonths, CalEvent, conflicts, day, daysBetween, expandEvents, groupBy, isAtRiskProject, isOverdueTask, missionQueue, month, monthLabel, QueueItem } from "../core/engine";
 import { STATUS_TONE } from "../core/theme";
+import { askDelete, CrudSpec, deleteModal, formModal, openForm, readOnlyHint, rowActions } from "./crud";
 import { bar, btn, card, chip, dataTable, drawer, empty, fmt, formGrid, h, icon, iconBtn, input, modal, newTableState, ring, select, sessionTag, tabs, TableState } from "../core/ui";
 
 const tone = (s: string): string => STATUS_TONE[s] ?? "muted";
@@ -78,11 +79,23 @@ export function queue(c: Ctx, el: HTMLElement): void {
 }
 
 // ======================================================================== Missions (26)
+function missionSpec(c: Ctx): CrudSpec {
+    return {
+        table: "missions", module: "Missions", prefix: "MIS", width: 3, newTitle: "Nouvelle mission", nameKey: "mission_title", dates: ["start_date", "target_date"],
+        defaults: { mission_title: "", mission_category: "Croissance", priority: "Moyenne", mission_status: "Non démarré", department_id: c.ec.dept || c.d.departments[0]?.department_id, target_value_tnd: 100000, progress_pct: 0, completion_threshold_pct: 0.8, start_date: c.ix.ref, target_date: addMonths(c.ix.ref, 3) },
+        fields: [
+            { key: "mission_title", label: "Titre", kind: "text", wide: true }, { key: "mission_category", label: "Catégorie", kind: "list" }, { key: "priority", label: "Priorité", kind: "list" },
+            { key: "mission_status", label: "Statut", kind: "list" }, { key: "department_id", label: "Département", kind: "list", options: c.d.departments.map(d => ({ value: d.department_id, label: d.department_name })) },
+            { key: "progress_pct", label: "Avancement (%)", kind: "percent" }, { key: "completion_threshold_pct", label: "Seuil d'achèvement (%)", kind: "percent" },
+            { key: "target_value_tnd", label: "Valeur cible (TND)", kind: "number" }, { key: "start_date", label: "Début", kind: "date" }, { key: "target_date", label: "Date cible", kind: "date" }]
+    };
+}
 export function missions(c: Ctx, el: HTMLElement): void {
     const f = c.m<Record<string, string>>("missionF", () => ({ priority: "", status: "", category: "" }));
     const rows = c.d.missions.filter(m => (!f.priority || m.priority === f.priority) && (!f.status || m.mission_status === f.status) && (!f.category || m.mission_category === f.category) && (!c.ec.dept || m.department_id === c.ec.dept));
     const achieved = c.d.missions.filter(m => m.progress_pct >= m.completion_threshold_pct);
-    title(el, "Mission Control · missions de l'entreprise", "Objectifs stratégiques présentés comme des missions : avancement vs seuil d'achèvement, priorité, département responsable, badges.");
+    title(el, "Mission Control · missions de l'entreprise", "Objectifs stratégiques présentés comme des missions : avancement vs seuil d'achèvement, priorité, département responsable, badges.", sessionTag(c.persisted), c.app.can("missions", "create") ? btn("Nouvelle mission", { icon: "Plus", kind: "primary", onClick: () => openForm(c, "missions") }) : null);
+    const ro = readOnlyHint(c, "missions"); if (ro) { el.appendChild(ro); }
     const top = h("div", "mc-grid mc-g-4");
     [["Actif", "Actif", "Rocket"], ["Bloqué", "Bloqué", "Ban"], ["Terminé", "Terminé", "CircleCheck"], ["Non démarré", "Non démarré", "Hourglass"]].forEach(([l, s2, ic]) => { const n = c.d.missions.filter(m => m.mission_status === s2).length; const b = h("button", { class: `mc-stat-card${f.status === s2 ? " mc-on" : ""}`, type: "button" }, icon(ic, 18), h("b", null, String(n)), h("span", null, l)); b.onclick = (): void => { f.status = f.status === s2 ? "" : s2; c.rerender(); }; top.appendChild(b); });
     el.appendChild(top);
@@ -92,12 +105,13 @@ export function missions(c: Ctx, el: HTMLElement): void {
     rows.sort((a, b) => b.progress_pct - a.progress_pct).forEach(m => {
         const done = m.progress_pct >= m.completion_threshold_pct, late = day(m.target_date) < c.ix.ref && m.mission_status !== "Terminé";
         g.appendChild(h("div", "mc-mission-card",
-            h("div", "mc-row-gap", ring(m.progress_pct, 56, m.mission_status === "Bloqué" ? "bad" : done ? "good" : "accent", fmt.pct(m.progress_pct, 0)), h("div", "mc-grow", h("b", null, m.mission_title), h("div", "mc-small mc-muted", `${m.mission_category} · ${c.ix.deptName(m.department_id)}`)), done ? h("span", { class: "mc-badge-award", title: "Seuil atteint" }, icon("Award", 18)) : null),
+            h("div", "mc-row-gap", ring(m.progress_pct, 56, m.mission_status === "Bloqué" ? "bad" : done ? "good" : "accent", fmt.pct(m.progress_pct, 0)), h("div", "mc-grow", h("b", null, m.mission_title), h("div", "mc-small mc-muted", `${m.mission_category} · ${c.ix.deptName(m.department_id)}`)), done ? h("span", { class: "mc-badge-award", title: "Seuil atteint" }, icon("Award", 18)) : null, rowActions(c, "missions", m.mission_id, () => openForm(c, "missions", m.mission_id), () => askDelete(c, { table: "missions", id: m.mission_id, label: `la mission « ${m.mission_title} » (${m.mission_id})`, module: "Missions" }))),
             h("div", "mc-row-gap mc-wrap", chip(m.mission_status, tone(m.mission_status)), chip(`Priorité ${m.priority}`, sevTone(m.priority)), late ? chip("Date cible dépassée", "bad") : null),
             h("div", "mc-small", `Seuil ${fmt.pct(m.completion_threshold_pct, 0)} · cible ${fmt.date(m.target_date)} · valeur ${fmt.compact(m.target_value_tnd)}`), bar(m.progress_pct / Math.max(0.01, m.completion_threshold_pct), done ? "good" : "accent")));
     });
     if (!rows.length) { g.appendChild(empty("Aucune mission ne correspond aux filtres.")); }
     el.appendChild(g);
+    formModal(c, missionSpec(c)); deleteModal(c);
 }
 
 // ======================================================================== Task Manager (13)
@@ -172,9 +186,30 @@ export function tasks(c: Ctx, el: HTMLElement): void {
 }
 
 // ======================================================================== Projects (14)
+function projectSpec(c: Ctx): CrudSpec {
+    return {
+        table: "projects", module: "Projets", prefix: "PR", width: 3, newTitle: "Nouveau projet", nameKey: "project_name", dates: ["start_date", "planned_end_date"],
+        defaults: { project_name: "", strategic_theme: "Croissance", project_status: "Non démarré", department_id: c.ec.dept || c.d.departments[0]?.department_id, project_owner_id: c.d.employees[0]?.employee_id, start_date: c.ix.ref, planned_end_date: addMonths(c.ix.ref, 3), approved_budget_tnd: 50000, completion_percent: 0 },
+        fields: [
+            { key: "project_name", label: "Nom", kind: "text", wide: true }, { key: "strategic_theme", label: "Thème stratégique", kind: "list" }, { key: "project_status", label: "Statut", kind: "list" },
+            { key: "department_id", label: "Département", kind: "list", options: c.d.departments.map(d => ({ value: d.department_id, label: d.department_name })) },
+            { key: "project_owner_id", label: "Responsable", kind: "list", options: c.d.employees.map(e => ({ value: e.employee_id, label: e.employee_name })) },
+            { key: "start_date", label: "Début", kind: "date" }, { key: "planned_end_date", label: "Fin prévue", kind: "date" },
+            { key: "approved_budget_tnd", label: "Budget approuvé (TND)", kind: "number" }, { key: "completion_percent", label: "Avancement (%)", kind: "percent" }]
+    };
+}
+/** A project that still has tasks cannot be deleted (foreign key): say so and offer to open those tasks. */
+function askDeleteProject(c: Ctx, p: Row): void {
+    const n = c.d.tasks.filter(t => t.project_id === p.project_id).length;
+    askDelete(c, {
+        table: "projects", id: p.project_id, label: `le projet « ${p.project_name} » (${p.project_id})`, module: "Projets",
+        blocked: n ? { text: `« ${p.project_name} » a encore ${n} tâche${n > 1 ? "s" : ""}. Supprimez-les ou rattachez-les à un autre projet, puis réessayez.`, action: "Voir ses tâches", go: () => { c.s.m.taskF = { q: "", priority: "", dept: "", assignee: "", project: p.project_id }; c.go("tasks"); } } : undefined
+    });
+}
 export function projects(c: Ctx, el: HTMLElement): void {
     const rows = c.d.projects.filter(p => !c.ec.dept || p.department_id === c.ec.dept);
-    title(el, "Portefeuille de projets", "Diagramme de Gantt, budget, avancement, responsables et signaux de risque (statut À risque, ou fin prévue dépassée sans être terminé).");
+    title(el, "Portefeuille de projets", "Diagramme de Gantt, budget, avancement, responsables et signaux de risque (statut À risque, ou fin prévue dépassée sans être terminé).", sessionTag(c.persisted), c.app.can("projects", "create") ? btn("Nouveau projet", { icon: "Plus", kind: "primary", onClick: () => openForm(c, "projects") }) : null);
+    const ro = readOnlyHint(c, "projects"); if (ro) { el.appendChild(ro); }
     const min = rows.reduce((m, p) => (p.start_date < m ? p.start_date : m), "9999"), max = rows.reduce((m, p) => (p.planned_end_date > m ? p.planned_end_date : m), c.ix.ref);
     const span = Math.max(1, daysBetween(min, max));
     const pos = (iso: string): number => (daysBetween(min, iso) / span) * 100;
@@ -201,9 +236,11 @@ export function projects(c: Ctx, el: HTMLElement): void {
         { key: "completion_percent", label: "Terminé", get: r => r.completion_percent, num: true, render: r => fmt.pct(r.completion_percent, 0) },
         { key: "proxy", label: "Budget × done", get: r => r.approved_budget_tnd * r.completion_percent, num: true, render: r => fmt.compact(r.approved_budget_tnd * r.completion_percent) },
         { key: "planned_end_date", label: "Fin prévue", get: r => r.planned_end_date, render: r => fmt.date(r.planned_end_date) },
-        { key: "risk", label: "Flag", get: r => (isAtRiskProject(r, c.ix.ref) ? "À risque" : ""), render: r => (isAtRiskProject(r, c.ix.ref) ? chip("À risque", "bad") : "") }
+        { key: "risk", label: "Flag", get: r => (isAtRiskProject(r, c.ix.ref) ? "À risque" : ""), render: r => (isAtRiskProject(r, c.ix.ref) ? chip("À risque", "bad") : "") },
+        ...(c.app.can("projects", "update") ? [{ key: "act", label: "Actions", get: () => "", render: (r: Row) => rowActions(c, "projects", r.project_id, () => openForm(c, "projects", r.project_id), () => askDeleteProject(c, r)) }] : [])
     ], rows, ts, () => c.rerender(), { onRow: r => c.select("project", r.project_id), id: "proj" }));
     el.appendChild(t.el);
+    formModal(c, projectSpec(c)); deleteModal(c);
 }
 function monthRangeSafe(a: string, b: string): string[] { const out: string[] = []; let m = a; let guard = 0; while (m <= b && guard++ < 60) { out.push(m); m = addMonths(m + "-01", 1).slice(0, 7); } return out; }
 
@@ -213,6 +250,8 @@ export function approvals(c: Ctx, el: HTMLElement): void {
     const rows = c.d.approval_requests.filter(r => (!f.status || r.approval_status === f.status) && (!f.type || r.request_type === f.type) && (!f.priority || r.priority === f.priority));
     title(el, "Circuit d'approbation", "Soumettez des demandes, puis faites-les passer par En attente → Informations requises → Approuvé / Rejeté.", sessionTag(c.persisted), btn("Soumettre une demande", { icon: "Plus", kind: "primary", onClick: () => { c.s.m.apprForm = { request_type: "Dépense", priority: "Moyenne", requested_amount_tnd: "1000", request_description: "", approver_employee_id: c.d.employees[1]?.employee_id }; c.rerender(); } }));
     const steps = ["En attente", "Informations requises", "Approuvé", "Rejeté"];
+    const canDelete = c.app.can("approval_requests", "delete");
+    const del = (r: Row): void => askDelete(c, { table: "approval_requests", id: r.approval_id, label: `la demande ${r.approval_id} (${r.request_type}, ${fmt.money(r.requested_amount_tnd)})`, module: "Approbations" });
     el.appendChild(h("div", "mc-grid mc-g-4", ...steps.map(s2 => { const n = c.d.approval_requests.filter(r => r.approval_status === s2); const b = h("button", { class: `mc-stat-card${f.status === s2 ? " mc-on" : ""}`, type: "button" }, h("b", null, String(n.length)), h("span", null, s2), h("span", "mc-small mc-muted", fmt.compact(n.reduce((a, r) => a + r.requested_amount_tnd, 0)))); b.onclick = (): void => { f.status = f.status === s2 ? "" : s2; c.rerender(); }; return b; })));
     const fb = h("div", "mc-filters"); fb.appendChild(select(opts(uniq(c.d.approval_requests, "request_type")), f.type, v => { f.type = v; c.rerender(); }, "Type", "Tous")); fb.appendChild(select(opts(["Critique", "Élevée", "Moyenne", "Faible"]), f.priority, v => { f.priority = v; c.rerender(); }, "Priorité", "Tous")); el.appendChild(fb);
     const ts = c.m<TableState>("apprTable", () => newTableState("request_date", true, 12));
@@ -222,10 +261,11 @@ export function approvals(c: Ctx, el: HTMLElement): void {
         { key: "req", label: "Demandeur", get: r => c.ix.empName(r.requester_employee_id) }, { key: "appr", label: "Approbateur", get: r => c.ix.empName(r.approver_employee_id) },
         { key: "approval_status", label: "Statut", get: r => r.approval_status, render: r => chip(r.approval_status, tone(r.approval_status)) },
         { key: "request_date", label: "Date", get: r => r.request_date, render: r => fmt.date(r.request_date) },
-        { key: "act", label: "Action", get: () => "", render: r => (r.approval_status === "Approuvé" || r.approval_status === "Rejeté") ? h("span", "mc-muted mc-small", "decided") : h("div", "mc-row-gap",
+        { key: "act", label: "Action", get: () => "", render: r => (r.approval_status === "Approuvé" || r.approval_status === "Rejeté") ? h("span", "mc-muted mc-small", "Traitée") : h("div", "mc-row-gap",
             btn("", { icon: "Check", small: true, title: "Approuver", onClick: () => { c.store.change("approval_requests", r.approval_id, { approval_status: "Approuvé" }, "Approbations", `${r.approval_id} approuvée`); c.toast(`${r.approval_id} approuvée`); c.rerender(); } }),
             btn("", { icon: "Info", small: true, title: "Demander des informations", onClick: () => { c.store.change("approval_requests", r.approval_id, { approval_status: "Informations requises" }, "Approbations", `${r.approval_id} : informations requises`); c.rerender(); } }),
-            btn("", { icon: "X", small: true, kind: "danger", title: "Rejeter", onClick: () => { c.store.change("approval_requests", r.approval_id, { approval_status: "Rejeté" }, "Approbations", `${r.approval_id} rejetée`); c.toast(`${r.approval_id} rejetée`, "info"); c.rerender(); } })) }
+            btn("", { icon: "X", small: true, kind: "danger", title: "Rejeter", onClick: () => { c.store.change("approval_requests", r.approval_id, { approval_status: "Rejeté" }, "Approbations", `${r.approval_id} rejetée`); c.toast(`${r.approval_id} rejetée`, "info"); c.rerender(); } })) },
+        ...(canDelete ? [{ key: "del", label: "", get: () => "", render: (r: Row) => rowActions(c, "approval_requests", r.approval_id, null, () => del(r)) }] : [])
     ], rows, ts, () => c.rerender(), { id: "appr", onRow: r => { c.s.m.apprOpen = r.approval_id; c.rerender(); } }));
     const openId = c.s.m.apprOpen as string | undefined; const r0 = openId ? c.d.approval_requests.find(r => r.approval_id === openId) : undefined;
     if (r0) {
@@ -234,7 +274,7 @@ export function approvals(c: Ctx, el: HTMLElement): void {
         drawer(c.overlay, `Approbation ${r0.approval_id}`, h("div", "mc-inspector",
             h("div", "mc-steps", ...["Soumise", "En attente", "Informations requises", "Décision"].map((s2, i) => h("div", `mc-step${i <= Math.max(1, idx >= 2 ? 3 : idx + 1) ? " mc-on" : ""}`, h("span", null, String(i + 1)), s2))),
             h("div", "mc-ins-section", h("div", "mc-ins-title", r0.request_description), h("div", null, `${r0.request_type} · ${fmt.money(r0.requested_amount_tnd)} · priorité ${r0.priority}`), h("div", "mc-muted", `${c.ix.empName(r0.requester_employee_id)} → ${c.ix.empName(r0.approver_employee_id)}`)),
-            h("div", "mc-ins-section", h("div", "mc-ins-title", "Étapes"), h("div", "mc-timeline", h("div", "mc-tl-item", h("span", "mc-tl-date", fmt.date(r0.request_date)), "Soumise"), ...log.map(l => h("div", "mc-tl-item mc-tone-info", h("span", "mc-tl-date", l.time), l.action + " · " + l.detail))))), () => { c.s.m.apprOpen = ""; c.rerender(); }, { icon: "CheckCheck" });
+            h("div", "mc-ins-section", h("div", "mc-ins-title", "Étapes"), h("div", "mc-timeline", h("div", "mc-tl-item", h("span", "mc-tl-date", fmt.date(r0.request_date)), "Soumise"), ...log.map(l => h("div", "mc-tl-item mc-tone-info", h("span", "mc-tl-date", l.time), l.action + " · " + l.detail))))), () => { c.s.m.apprOpen = ""; c.rerender(); }, { icon: "CheckCheck", actions: canDelete ? [btn("Supprimer", { small: true, kind: "danger", icon: "Trash", onClick: () => del(r0) })] : [] });
     }
     const form = c.s.m.apprForm as Row | undefined;
     if (form) {
@@ -251,6 +291,7 @@ export function approvals(c: Ctx, el: HTMLElement): void {
                 c.toast(`${id} soumise (En attente)`); close();
             } })], close, "Send");
     }
+    deleteModal(c, () => { c.s.m.apprOpen = ""; });
 }
 
 // ======================================================================== Calendar (16)
@@ -387,6 +428,8 @@ export function decisions(c: Ctx, el: HTMLElement): void {
     const f = c.m<Record<string, string>>("decF", () => ({ status: "", type: "" }));
     const rows = c.d.decisions.filter(d => (!f.status || d.decision_status === f.status) && (!f.type || d.decision_type === f.type) && (!c.ec.dept || d.department_id === c.ec.dept));
     title(el, "Analyse de l'impact des décisions", "Enregistrez des décisions, suivez l'impact attendu vs réel sur les KPI et leur statut.", sessionTag(c.persisted), btn("Enregistrer une décision", { icon: "Plus", kind: "primary", onClick: () => { c.s.m.decForm = { decision_type: "Réduction des coûts", expected_impact_tnd: "50000", expected_kpi_change_pct: "5", decision_notes: "", review: addMonths(c.ix.ref, 3) }; c.rerender(); } }));
+    const canDelete = c.app.can("decisions", "delete");
+    const del = (r: Row): void => askDelete(c, { table: "decisions", id: r.decision_id, label: `la décision ${r.decision_id} (${r.decision_type})`, module: "Décisions" });
     const measured = c.d.decisions.filter(d => d.decision_status === "Mis en œuvre" || d.decision_status === "En mesure");
     const hit = measured.filter(d => d.actual_kpi_change_pct >= d.expected_kpi_change_pct).length;
     el.appendChild(h("div", "mc-grid mc-g-4", ...flow.map(s2 => { const b = h("button", { class: `mc-stat-card${f.status === s2 ? " mc-on" : ""}`, type: "button" }, h("b", null, String(c.d.decisions.filter(d => d.decision_status === s2).length)), h("span", null, s2)); b.onclick = (): void => { f.status = f.status === s2 ? "" : s2; c.rerender(); }; return b; }), h("div", "mc-stat-card", h("b", null, fmt.pct(measured.length ? hit / measured.length : null, 0)), h("span", null, "décisions mises en œuvre atteignant l'effet attendu"))));
@@ -401,10 +444,11 @@ export function decisions(c: Ctx, el: HTMLElement): void {
         { key: "expected_impact_tnd", label: "Impact attendu", get: r => r.expected_impact_tnd, num: true, render: r => fmt.compact(r.expected_impact_tnd) },
         { key: "expected_kpi_change_pct", label: "Δ KPI attendu", get: r => r.expected_kpi_change_pct, num: true, render: r => fmt.pct(r.expected_kpi_change_pct) },
         { key: "actual_kpi_change_pct", label: "Δ KPI réel", get: r => r.actual_kpi_change_pct, num: true, render: r => h("span", r.actual_kpi_change_pct >= r.expected_kpi_change_pct ? "mc-tone-good" : "mc-tone-bad", fmt.pct(r.actual_kpi_change_pct)) },
-        { key: "next", label: "Passer à", get: () => "", render: r => { const i = flow.indexOf(r.decision_status); return i >= 0 && i < 3 ? btn(flow[i + 1], { small: true, icon: "ArrowRight", onClick: () => { c.store.change("decisions", r.decision_id, { decision_status: flow[i + 1] }, "Décisions", `${r.decision_id} → ${flow[i + 1]}`); c.rerender(); } }) : ""; } }
+        { key: "next", label: "Passer à", get: () => "", render: r => { const i = flow.indexOf(r.decision_status); return i >= 0 && i < 3 ? btn(flow[i + 1], { small: true, icon: "ArrowRight", onClick: () => { c.store.change("decisions", r.decision_id, { decision_status: flow[i + 1] }, "Décisions", `${r.decision_id} → ${flow[i + 1]}`); c.rerender(); } }) : ""; } },
+        ...(canDelete ? [{ key: "del", label: "", get: () => "", render: (r: Row) => rowActions(c, "decisions", r.decision_id, null, () => del(r)) }] : [])
     ], rows, ts, () => c.rerender(), { id: "dec", onRow: r => { c.s.m.decOpen = r.decision_id; c.rerender(); } }));
     const op = c.s.m.decOpen ? c.d.decisions.find(d => d.decision_id === c.s.m.decOpen) : undefined;
-    if (op) { drawer(c.overlay, `${op.decision_id} · ${op.decision_type}`, h("div", "mc-inspector", h("dl", "mc-kv", ...([["Responsable", c.ix.empName(op.decision_owner_id)], ["Département", c.ix.deptName(op.department_id)], ["Date", fmt.date(op.decision_date)], ["Statut", op.decision_status], ["Hypothèse / impact attendu", fmt.money(op.expected_impact_tnd)], ["Variation attendue du KPI", fmt.pct(op.expected_kpi_change_pct)], ["Variation réelle du KPI", fmt.pct(op.actual_kpi_change_pct)], ["Écart", fmt.pct(op.actual_kpi_change_pct - op.expected_kpi_change_pct)], ["Date de revue", op.review_date ? fmt.date(op.review_date) : fmt.date(addMonths(op.decision_date, 3)) + " (décision + 3 mois)"], ["Enseignements / notes", op.decision_notes]] as Array<[string, string]>).flatMap(([k, v]) => [h("dt", null, k), h("dd", null, v)]))), () => { c.s.m.decOpen = ""; c.rerender(); }, { icon: "Scale" }); }
+    if (op) { drawer(c.overlay, `${op.decision_id} · ${op.decision_type}`, h("div", "mc-inspector", h("dl", "mc-kv", ...([["Responsable", c.ix.empName(op.decision_owner_id)], ["Département", c.ix.deptName(op.department_id)], ["Date", fmt.date(op.decision_date)], ["Statut", op.decision_status], ["Hypothèse / impact attendu", fmt.money(op.expected_impact_tnd)], ["Variation attendue du KPI", fmt.pct(op.expected_kpi_change_pct)], ["Variation réelle du KPI", fmt.pct(op.actual_kpi_change_pct)], ["Écart", fmt.pct(op.actual_kpi_change_pct - op.expected_kpi_change_pct)], ["Date de revue", op.review_date ? fmt.date(op.review_date) : fmt.date(addMonths(op.decision_date, 3)) + " (décision + 3 mois)"], ["Enseignements / notes", op.decision_notes]] as Array<[string, string]>).flatMap(([k, v]) => [h("dt", null, k), h("dd", null, v)]))), () => { c.s.m.decOpen = ""; c.rerender(); }, { icon: "Scale", actions: canDelete ? [btn("Supprimer", { small: true, kind: "danger", icon: "Trash", onClick: () => del(op) })] : [] }); }
     const form = c.s.m.decForm as Row | undefined;
     if (form) {
         const close = (): void => { c.s.m.decForm = undefined; c.rerender(); };
@@ -420,6 +464,7 @@ export function decisions(c: Ctx, el: HTMLElement): void {
                 c.toast(`${id} enregistrée (Proposé)`); close();
             } })], close, "Scale");
     }
+    deleteModal(c, () => { c.s.m.decOpen = ""; });
 }
 
 // ======================================================================== Notifications (2)
@@ -470,7 +515,7 @@ export function collab(c: Ctx, el: HTMLElement): void {
     const f = c.m<Record<string, string>>("colF", () => ({ type: "", item: "" }));
     const draft = c.m<Record<string, string>>("colDraft", () => ({ text: "", type: "Projet", ref: c.d.projects[0]?.project_id ?? "" }));
     title(el, "Collaboration d'équipe", "Commentaires contextuels sur n'importe quel élément, mentions @ avec saisie automatique. Une vraie collaboration en temps réel nécessiterait un service externe.", sessionTag(c.persisted));
-    const items = c.d.collaboration_comments.filter(r => (!f.type || r.linked_item_type === f.type) && (!f.item || r.linked_item_reference === f.item)).sort((a, b) => b.comment_date.localeCompare(a.comment_date));
+    const items = c.d.collaboration_comments.filter(r => (!f.type || r.linked_item_type === f.type) && (!f.item || r.linked_item_reference === f.item)).sort((a, b) => b.comment_date.localeCompare(a.comment_date) || String(b.comment_id).localeCompare(String(a.comment_id)));
     const g = h("div", "mc-grid mc-g-collab"); el.appendChild(g);
     const threads = card("Discussions par élément", { icon: "MessagesSquare" });
     // Discussions grouped by item type (busiest type first); one group open at a time, the first one by default.
@@ -512,13 +557,35 @@ export function collab(c: Ctx, el: HTMLElement): void {
             draft.text = ""; f.type = target.type; f.item = target.ref; open.type = target.type;
             c.toast(mentions.length ? `Commentaire publié · ${mentions.join(", ")} serait notifié (simulé)` : "Commentaire publié"); c.rerender();
         } })));
-    // Comments written in the web app have no employee author: the API logs "<id> : Créé par <user> (application web)".
+    // Comments written in the web app have no employee author: the API says which account wrote them. If that account is
+    // gone, its name is still in the log: "<id> : Créé par <user> (application web)".
     const webAuthor = new Map<string, string>();
     c.d.activity_log.forEach(a => { const m = a.module_name === "collaboration_comments" && a.action_type === "Créé" ? /^(\S+) : Créé par (.+) \(application web\)$/.exec(String(a.event_details)) : null; if (m) { webAuthor.set(m[1], m[2]); } });
-    const author = (r: Row): string => webAuthor.get(String(r.comment_id)) ?? (r.author_employee_id ? c.ix.empName(r.author_employee_id) : c.app.user.name);
-    items.slice(0, 40).forEach(r => feed.body.appendChild(h("div", "mc-comment", h("div", "mc-avatar-sm", author(r).slice(0, 1).toUpperCase()), h("div", "mc-grow", h("div", null, h("b", null, author(r)), h("span", "mc-small mc-muted", ` · ${fmt.date(r.comment_date)} · ${r.comment_type} sur ${r.linked_item_type} ${r.linked_item_reference}`)), h("div", null, ...String(r.comment_text).split(/(@[\p{L}\p{N}_]+)/u).map(p2 => p2.startsWith("@") ? h("span", "mc-mention-tag", p2) : p2))))));
+    const author = (r: Row): string => c.app.commentAuthors[String(r.comment_id)]?.name ?? webAuthor.get(String(r.comment_id)) ?? (r.author_employee_id ? c.ix.empName(r.author_employee_id) : c.app.user.name);
+    // You edit and delete your own comments; an administrator can also delete anyone's.
+    const edit = c.m<{ id: string; text: string }>("colEdit", () => ({ id: "", text: "" }));
+    const commentBody = (r: Row): HTMLElement => {
+        if (edit.id !== r.comment_id) { return h("div", "mc-comment-text", ...String(r.comment_text).split(/(@[\p{L}\p{N}_]+)/u).map(p => p.startsWith("@") ? h("span", "mc-mention-tag", p) : p)); }
+        const box = h("textarea", { class: "mc-input mc-textarea", "data-focus": "col-edit", "aria-label": "Modifier le commentaire" }) as HTMLTextAreaElement;
+        box.value = edit.text; box.oninput = (): void => { edit.text = box.value; };
+        const stop = (): void => { edit.id = ""; c.rerender(); };
+        return h("div", "mc-comment-edit", box, h("div", "mc-row-gap", btn("Enregistrer", { small: true, kind: "primary", icon: "Save", onClick: () => {
+            const text = edit.text.trim();
+            if (!text) { c.toast("Le commentaire ne peut pas être vide", "info"); return; }
+            if (text !== r.comment_text) {
+                const type = r.comment_type === "Mention" || r.comment_type === "Commentaire" ? { comment_type: /@[\p{L}\p{N}_]/u.test(text) ? "Mention" : "Commentaire" } : {};
+                c.store.change("collaboration_comments", r.comment_id, { comment_text: text, ...type }, "Collaboration", `Commentaire ${r.comment_id} modifié`); c.toast("Commentaire modifié");
+            }
+            stop();
+        } }), btn("Annuler", { small: true, onClick: stop })));
+    };
+    const commentActions = (r: Row): HTMLElement => rowActions(c, "collaboration_comments", r.comment_id,
+        c.app.commentAuthors[String(r.comment_id)]?.mine ? (): void => { edit.id = r.comment_id; edit.text = String(r.comment_text); c.rerender(); } : null,
+        () => askDelete(c, { table: "collaboration_comments", id: r.comment_id, label: `le commentaire de ${author(r)}`, module: "Collaboration" }));
+    items.slice(0, 40).forEach(r => feed.body.appendChild(h("div", "mc-comment", h("div", "mc-avatar-sm", author(r).slice(0, 1).toUpperCase()), h("div", "mc-grow", h("div", null, h("b", null, author(r)), h("span", "mc-small mc-muted", ` · ${fmt.date(r.comment_date)} · ${r.comment_type} sur ${r.linked_item_type} ${r.linked_item_reference}`)), commentBody(r)), commentActions(r))));
     if (!items.length) { feed.body.appendChild(empty("Aucun commentaire sur cet élément pour l'instant.", "MessageSquare")); }
     g.appendChild(feed.el);
+    deleteModal(c);
 }
 
 // ======================================================================== Activity Audit Log (17)

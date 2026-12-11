@@ -43,10 +43,13 @@ Load the one that fits before starting the work (`.claude/skills/`):
   - `analyst`: operations (tasks, calendar, approvals, decisions, comments, notifications, alerts, incidents, cases);
   - `manager`: also customers, suppliers, products, projects, missions, goals, orders, payments, expenses, risks, data quality, interactions, evidence;
   - `admin`: also employees, departments and user accounts.
+- Deleting a decision or an approval request needs `manager` (`TableAccess::DELETE_ROLE`).
+- Comments belong to the account that wrote them (`collaboration_comments.author_user_id`, web only, never in the feeds): only the author edits or deletes one; an admin can touch any (`TableAccess::OWN_ROWS`). `/api/feeds` returns `comment_authors` beside the feeds.
+- Projects, missions, decisions, approvals and comments are managed on their own pages with `frontend/src/mc/modules/crud.ts`. Show a write button only when `c.app.can(table, action, id)` allows it; the API checks again.
 - Rights live in `backend/app/Support/TableAccess.php`; `activity_log` is append-only. Tables with a write route are `EDITABLE` in `tools/gen-schema.js`.
 - `GET /api/schema` gives the dashboard each table's columns, enum values, references and the user's rights. `/api/users` is admin only (`UserPolicy`).
 - The demo account is an **admin** and is protected: nobody can edit or delete it. Registration always creates analysts.
-- Web-only modules live in `frontend/src/mc/modules/admin.ts` (Gestion des données, Utilisateurs et rôles). They are not part of the Power BI visual.
+- Web-only modules live in `frontend/src/mc/modules/admin.ts` (Gestion des données, Utilisateurs et rôles). `crud.ts` and the create/edit/delete buttons of those pages are web-only too. They are not part of the Power BI visual.
 
 **Reference values must match Power BI.**
 - Net revenue 61,746,871.96; gross revenue 73,550,210.26; open incidents 120; open alerts 210.
@@ -119,8 +122,9 @@ The user asked for French everywhere: interface, API messages and the data.
 ```powershell
 powershell -ExecutionPolicy Bypass -File exercice4\tools\start.ps1 [-Dev] [-Build]
 node exercice4\tools\e2e.js                                   # 17 checks
+node exercice4\tools\e2e-pages.js                             # CRUD on the module pages, for each role
 node exercice4\tools\e2e-crud.js                              # 27 checks: page URLs, data management, users, roles
 ```
 ```bash
-wsl -e bash -lc 'cd /mnt/c/Users/DELL/Downloads/powerBiProject/exercice4/backend && php artisan test'   # 26 tests
+wsl -e bash -lc 'cd /mnt/c/Users/DELL/Downloads/powerBiProject/exercice4/backend && php artisan test'   # 32 tests
 ```

@@ -86,6 +86,8 @@ export function datamgmt(c: Ctx, el: HTMLElement): void {
         el.appendChild(h("div", "mc-hint", icon("Info", 14), `« ${meta.label} » est en ajout seul : les lignes existantes ne peuvent être ni modifiées ni supprimées.`));
     }
 
+    if (meta.ownRowsOnly) { el.appendChild(h("div", "mc-hint", icon("Info", 14), "Vous pouvez modifier ou supprimer uniquement les commentaires que vous avez écrits.")); }
+
     const shown = meta.columns.filter(col => !col.name.endsWith("_description") && !col.name.endsWith("_details")).slice(0, 7);
     const cols: Array<Col<Row>> = shown.map(col => ({
         key: col.name, label: col.name, num: NUMERIC.includes(col.type), get: (r: Row) => r[col.name],
@@ -135,7 +137,7 @@ function field(c: Ctx, col: SchemaColumn, form: DmForm, locked: boolean): Node {
 function formModal(c: Ctx, tbl: string, meta: SchemaTable, rows: Row[], form: DmForm): void {
     const close = (): void => { c.s.m.dmForm = undefined; c.rerender(); };
     const pk = meta.primaryKey;
-    const canSave = form.mode === "new" ? meta.can.create : meta.can.update;
+    const canSave = c.app.can(tbl as TableName, form.mode === "new" ? "create" : "update", form.id);
     const body = formGrid(meta.columns.map(col => ({
         label: `${col.name}${col.name === pk ? " *" : ""}${col.ref ? ` → ${col.ref.table}` : ""}`,
         el: field(c, col, form, !canSave || (col.name === pk && form.mode === "edit")),
@@ -171,7 +173,7 @@ function formModal(c: Ctx, tbl: string, meta: SchemaTable, rows: Row[], form: Dm
         close();
     };
     const actions: Node[] = [];
-    if (form.mode === "edit" && meta.can.delete) { actions.push(btn(form.confirmDelete ? "Confirmer la suppression" : "Supprimer", { icon: "Trash", kind: "danger", onClick: del })); }
+    if (form.mode === "edit" && c.app.can(tbl as TableName, "delete", form.id)) { actions.push(btn(form.confirmDelete ? "Confirmer la suppression" : "Supprimer", { icon: "Trash", kind: "danger", onClick: del })); }
     actions.push(btn(canSave ? "Annuler" : "Fermer", { onClick: close }));
     if (canSave) { actions.push(btn(form.mode === "new" ? "Créer" : "Enregistrer", { kind: "primary", icon: "Save", onClick: save })); }
     const head = form.mode === "new" ? `Nouvel enregistrement · ${meta.label}` : `${canSave ? "Modifier" : "Consulter"} ${form.id} · ${meta.label}`;
@@ -200,9 +202,10 @@ export function users(c: Ctx, el: HTMLElement): void {
     const matrix = h("div", "mc-grid mc-g-3 mc-roles");
     sc.roles.forEach(role => {
         const own = Object.values(sc.tables).filter(t => t.minimumRole === role.value).map(t => t.label).sort((a, b) => a.localeCompare(b, "fr"));
+        const extra = Object.values(sc.tables).filter(t => t.deleteRole === role.value && t.minimumRole !== role.value).map(t => `Suppression : ${t.label}`);
         matrix.appendChild(h("section", "mc-card", h("div", "mc-card-head", h("div", "mc-card-title", icon(role.value === "admin" ? "Shield" : role.value === "manager" ? "Briefcase" : "User", 15), h("span", null, role.label))),
             h("div", "mc-card-body", h("div", "mc-small mc-muted", role.value === "analyst" ? "Opérations du quotidien :" : role.value === "manager" ? "Tout ce que fait l'analyste, plus les données métier :" : "Tout ce que fait le responsable, plus l'organisation et les comptes :"),
-                h("div", "mc-row-gap", ...own.map(l => chip(l, ROLE_TONE[role.value] ?? "muted")), role.value === "admin" ? chip("Utilisateurs", "good") : null))));
+                h("div", "mc-row-gap", ...own.concat(extra).map(l => chip(l, ROLE_TONE[role.value] ?? "muted")), role.value === "admin" ? chip("Utilisateurs", "good") : null))));
     });
     el.appendChild(matrix);
 

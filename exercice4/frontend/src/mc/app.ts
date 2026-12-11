@@ -6,8 +6,8 @@
  * (command palette, notification center, entity inspector, toasts). Modules are plain functions render(ctx, el).
  */
 
-import type { ApiClient, Schema } from "./core/web";
-import { applyWorkspace, Dataset, Index } from "./core/data";
+import type { ApiClient, CommentAuthors, Schema } from "./core/web";
+import { applyWorkspace, Dataset, Index, TableName } from "./core/data";
 import { companyHealth, Ctx as ECtx, deptHealth, kpis, period, PERIODS, PeriodKey, previous } from "./core/engine";
 import { Charts } from "./core/charts";
 import { Session, Store, newSession } from "./core/state";
@@ -67,6 +67,12 @@ export class App {
     public user: { name: string; email: string; role: string } = { name: "Analyste", email: "", role: "analyst" };
     /** Web app: table metadata and rights (GET /api/schema) and the API client, for data management and users. */
     public schema: Schema | null = null;
+    public commentAuthors: CommentAuthors = {};
+    /** What the signed-in user may do, on the table or on one of its rows. The API enforces the same rules. */
+    public can(table: TableName, action: "create" | "update" | "delete", id?: string): boolean {
+        const t = this.schema?.tables[table];
+        return !!t?.can[action] && (action === "create" || id === undefined || !t.ownRowsOnly || !!this.commentAuthors[id]?.mine);
+    }
     public api: ApiClient | null = null;
     /** Web app: the page to open first (from the URL), and a callback on every page change (updates the URL and title). */
     public initialRoute: string | null = null;

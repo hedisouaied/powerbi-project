@@ -60,7 +60,7 @@ export function applyWorkspace(base: Dataset, ws: Workspace): Dataset {
         const removed = new Set(p.removed ?? []);
         out[t] = base[t].filter(r => !removed.has(String(r[key])))
             .map(r => (p.changed?.[String(r[key])] ? { ...r, ...p.changed[String(r[key])] } : r))
-            .concat((p.added ?? []).filter(r => !removed.has(String(r[key]))).map(r => (p.changed?.[String(r[key])] ? { ...r, ...p.changed[String(r[key])] } : r)));
+            .concat((p.added ?? []).map(r => (p.changed?.[String(r[key])] ? { ...r, ...p.changed[String(r[key])] } : r)));
     });
     return out;
 }

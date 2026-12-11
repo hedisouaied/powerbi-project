@@ -375,6 +375,7 @@ dl.mc-kv { display: grid; grid-template-columns: 170px 1fr; gap: 6px 10px; dt { 
 
 // missions
 .mc-mission-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--mc-gap); }
+.mc-mission-grid > .mc-mission-card { flex-direction: column; align-items: stretch; gap: 10px; cursor: default; > .mc-row-gap:first-child { flex-wrap: nowrap; } }
 .mc-mission-card { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; border: 1px solid var(--mc-line); background: var(--mc-panel2); cursor: pointer; transition: transform 0.22s @spring, border-color 0.2s;
     &:hover { transform: translateY(-2px); border-color: var(--mc-line2); } }
 .mc-mission-line { display: flex; justify-content: space-between; gap: 8px; font-size: 0.86em; padding: 3px 0; }
@@ -444,6 +445,8 @@ dl.mc-kv { display: grid; grid-template-columns: 170px 1fr; gap: 6px 10px; dt { 
 .mc-composer { position: relative; display: flex; flex-direction: column; gap: 6px; }
 .mc-mentions { position: absolute; bottom: 100%; left: 0; z-index: 30; min-width: 220px; max-height: 200px; overflow: auto; border-radius: 10px; border: 1px solid var(--mc-line2); background: var(--mc-panel); box-shadow: var(--mc-shadow); padding: 4px; animation: mc-pop 0.18s @ease both; }
 .mc-mentions:empty { display: none; }
+.mc-row-actions { margin-left: auto; flex: none; flex-wrap: nowrap; gap: 2px; .mc-icon-btn.mc-danger:hover { color: var(--mc-bad); } }
+.mc-comment-edit { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; .mc-textarea { width: 100%; } }
 .mc-thread-group { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 6px; margin-top: 4px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; &:hover { background: var(--mc-panel2); } > svg { transition: transform 0.2s @ease; transform: rotate(-90deg); color: var(--mc-muted); } &.mc-open > svg { transform: none; } }
 .mc-thread-list { padding-left: 22px; margin-bottom: 6px; max-height: 420px; overflow: auto; animation: mc-pop 0.18s @ease both; }
 .mc-ta-wrap { position: relative; display: flex; flex-direction: column; .mc-textarea { width: 100%; } .mc-mentions { bottom: auto; top: 100%; margin-top: 4px; } }

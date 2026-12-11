@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { api, ApiError, User } from "./api";
 import { App, ROUTES } from "./mc/app";
 import { decode, emptyDataset, TABLES } from "./mc/core/data";
-import type { Schema } from "./mc/core/web";
+import type { CommentAuthors, Schema } from "./mc/core/web";
 
-interface FeedsResponse { version: number; feeds: Record<string, { c: string[]; r: unknown[][] }> }
+interface FeedsResponse { version: number; comment_authors: CommentAuthors; feeds: Record<string, { c: string[]; r: unknown[][] }> }
 interface PrefsResponse { preferences: Record<string, unknown>; workspace: Record<string, unknown> }
 
 const MIN_W = 1280, MIN_H = 720;
@@ -56,6 +56,7 @@ export function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => vo
             return true;
         };
         app.store.sync = (op, table, id, row) => {
+            if (op === "add" && table === "collaboration_comments") { app.commentAuthors[id] = { name: user.name, mine: true }; }
             const req = op === "add" ? api(`/tables/${table}`, { method: "POST", body: row })
                 : op === "change" ? api(`/tables/${table}/${encodeURIComponent(id)}`, { method: "PATCH", body: row })
                     : api(`/tables/${table}/${encodeURIComponent(id)}`, { method: "DELETE" });
@@ -88,7 +89,7 @@ export function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => vo
             if (!alive) { return; }
             const d = emptyDataset(); const sizes: Record<string, number> = {}; const issues: string[] = [];
             TABLES.forEach(t => { d[t] = decode(f.feeds[t]); sizes[t] = f.feeds[t]?.r?.length ?? 0; if (!f.feeds[t]) { issues.push(`${t} (aucune donnée)`); } });
-            app.feedSizes = sizes; app.feedIssues = issues; app.schema = schema;
+            app.feedSizes = sizes; app.feedIssues = issues; app.schema = schema; app.commentAuthors = { ...f.comment_authors };
             app.setData(d);
             const prefs = p.preferences && Object.keys(p.preferences).length ? JSON.stringify(p.preferences) : "";
             app.loadState(prefs, JSON.stringify({ ws: {}, extras: { acks: [], reviewed: [], log: [], ...(p.workspace?.extras as object ?? {}) } }));
