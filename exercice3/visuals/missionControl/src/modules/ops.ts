@@ -453,6 +453,19 @@ export function notifDrawer(c: Ctx, host: HTMLElement): void {
 }
 
 // ======================================================================== Collaboration (18)
+/** The item types a comment can be linked to (the linked_item_type values) and where their records live. */
+const LINKABLE: Record<string, { table: keyof Ctx["d"]; id: string; label: (r: Row, c: Ctx) => string }> = {
+    "Project": { table: "projects", id: "project_id", label: r => r.project_name },
+    "Task": { table: "tasks", id: "task_id", label: r => r.task_title },
+    "Risk": { table: "risk_register", id: "risk_id", label: r => `${r.risk_category} · ${r.severity}` },
+    "Decision": { table: "decisions", id: "decision_id", label: r => r.decision_type },
+    "KPI": { table: "kpi_targets", id: "target_id", label: (r, c) => `${c.ix.deptName(r.department_id)} · ${fmt.date(r.month_start)}` },
+    "Case": { table: "investigation_cases", id: "case_id", label: r => r.case_title },
+};
+function linkOptions(c: Ctx, type: string): Array<{ value: string; label: string }> {
+    const l = LINKABLE[type];
+    return l ? (c.d[l.table] as Row[]).map(r => ({ value: String(r[l.id]), label: `${r[l.id]} · ${l.label(r, c)}` })) : [];
+}
 export function collab(c: Ctx, el: HTMLElement): void {
     const f = c.m<Record<string, string>>("colF", () => ({ type: "", item: "" }));
     const draft = c.m<Record<string, string>>("colDraft", () => ({ text: "", type: "Project", ref: c.d.projects[0]?.project_id ?? "" }));
@@ -460,22 +473,46 @@ export function collab(c: Ctx, el: HTMLElement): void {
     const items = c.d.collaboration_comments.filter(r => (!f.type || r.linked_item_type === f.type) && (!f.item || r.linked_item_reference === f.item)).sort((a, b) => b.comment_date.localeCompare(a.comment_date));
     const g = h("div", "mc-grid mc-g-collab"); el.appendChild(g);
     const threads = card("Discussions by item", { icon: "MessagesSquare" });
-    Array.from(groupBy(c.d.collaboration_comments, r => `${r.linked_item_type}|${r.linked_item_reference}`).entries()).sort((a, b) => b[1].length - a[1].length).slice(0, 30).forEach(([k, l]) => { const [t, r] = k.split("|"); const row = h("div", `mc-ins-row mc-click${f.item === r ? " mc-on" : ""}`, h("span", null, `${t} · ${r}`), chip(String(l.length), "muted")); row.onclick = (): void => { f.type = t; f.item = f.item === r ? "" : r; c.rerender(); }; threads.body.appendChild(row); });
+    // Discussions grouped by item type (busiest type first); one group open at a time, the first one by default.
+    const groups = Array.from(groupBy(c.d.collaboration_comments, r => String(r.linked_item_type)).entries()).sort((a, b) => b[1].length - a[1].length);
+    const open = c.m<{ type: string }>("colOpen", () => ({ type: f.type || (groups[0]?.[0] ?? "") }));
+    groups.forEach(([type, comments]) => {
+        const discussions = Array.from(groupBy(comments, r => String(r.linked_item_reference)).entries()).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+        const isOpen = open.type === type;
+        const head = h("button", { type: "button", class: `mc-thread-group${isOpen ? " mc-open" : ""}`, "aria-expanded": String(isOpen) }, icon("ChevronDown", 14), h("span", "mc-grow", type), chip(String(discussions.length), "muted", `${discussions.length} discussions`));
+        head.onclick = (): void => { open.type = isOpen ? "" : type; c.rerender(); };
+        threads.body.appendChild(head);
+        if (isOpen) {
+            const list = h("div", "mc-thread-list");
+            discussions.forEach(([ref, l]) => { const row = h("div", `mc-ins-row mc-click${f.item === ref && f.type === type ? " mc-on" : ""}`, h("span", null, ref), chip(String(l.length), "muted")); row.onclick = (): void => { const same = f.item === ref && f.type === type; f.type = same ? "" : type; f.item = same ? "" : ref; c.rerender(); }; list.appendChild(row); });
+            threads.body.appendChild(list);
+        }
+    });
     g.appendChild(threads.el);
     const feed = card(f.item ? `Discussion · ${f.type} ${f.item}` : "All comments", { icon: "MessageSquare" });
     const ta = h("textarea", { class: "mc-input mc-textarea", placeholder: "Write a comment… type @ to mention someone", "data-focus": "col-text", "aria-label": "Comment" }) as HTMLTextAreaElement;
     ta.value = draft.text;
     const mention = h("div", "mc-mentions");
-    const refresh = (): void => { const m = /@(\w*)$/.exec(ta.value); mention.replaceChildren(); if (m) { c.d.employees.filter(e => e.employee_name.toLowerCase().replace(/\s/g, "").includes(m[1].toLowerCase())).slice(0, 5).forEach(e => { const b = h("button", { type: "button", class: "mc-mention" }, `@${e.employee_name}`); b.onclick = (): void => { ta.value = ta.value.replace(/@(\w*)$/, `@${e.employee_name.replace(/\s/g, "")} `); draft.text = ta.value; refresh(); ta.focus(); }; mention.appendChild(b); }); } };
+    const refresh = (): void => { const m = /@([\p{L}\p{N}_]*)$/u.exec(ta.value); mention.replaceChildren(); if (m) { c.d.employees.filter(e => e.employee_name.toLowerCase().replace(/\s/g, "").includes(m[1].toLowerCase())).slice(0, 5).forEach(e => { const b = h("button", { type: "button", class: "mc-mention" }, `@${e.employee_name}`); b.onclick = (): void => { ta.value = ta.value.replace(/@([\p{L}\p{N}_]*)$/u, `@${e.employee_name.replace(/\s/g, "")} `); draft.text = ta.value; refresh(); ta.focus(); }; mention.appendChild(b); }); } };
     ta.oninput = (): void => { draft.text = ta.value; refresh(); };
-    feed.body.appendChild(h("div", "mc-composer", h("div", "mc-row-gap", select(opts(["Project", "Task", "Risk", "Customer", "Decision", "Incident", "KPI"]), draft.type, v => { draft.type = v; }, "Linked item type"), h("label", "mc-field", h("span", "mc-field-label", "Item reference"), input(draft.ref, v => { draft.ref = v; }, "e.g. PR001, T0010, RSK0003"))), ta, mention,
+    // Inside a discussion the comment goes to that item; otherwise pick a type, then a real record of that type.
+    const target = f.item ? { type: f.type, ref: f.item } : { type: draft.type, ref: draft.ref };
+    const where = f.item
+        ? h("div", "mc-row-gap", h("span", "mc-small mc-muted", "Replying to"), chip(`${f.type} · ${f.item}`, "accent"), btn("All comments", { small: true, kind: "ghost", icon: "ArrowLeft", onClick: () => { f.type = ""; f.item = ""; c.rerender(); } }))
+        : h("div", "mc-row-gap",
+            select(opts(Object.keys(LINKABLE)), draft.type, v => { draft.type = v; draft.ref = linkOptions(c, v)[0]?.value ?? ""; c.rerender(); }, "Linked item type"),
+            select(linkOptions(c, draft.type), draft.ref, v => { draft.ref = v; }, "Item"));
+    feed.body.appendChild(h("div", "mc-composer", where, h("div", "mc-ta-wrap", ta, mention),
         btn("Post comment", { icon: "Send", kind: "primary", onClick: () => {
             if (!draft.text.trim()) { c.toast("Write something first", "info"); return; }
+            if (!target.ref) { c.toast("Choose the item to comment on", "info"); return; }
             const id = nextId(c.d.collaboration_comments, "comment_id", "COM", 4);
-            c.store.add("collaboration_comments", { comment_id: id, comment_date: c.ix.ref, author_employee_id: c.d.employees[0]?.employee_id, linked_item_type: draft.type, linked_item_reference: draft.ref || "—", comment_text: draft.text.trim(), comment_type: /@\w/.test(draft.text) ? "Mention" : "Note" }, "Collaboration", `Comment ${id} on ${draft.type} ${draft.ref}`);
-            const mentions = draft.text.match(/@\w+/g) ?? []; draft.text = ""; c.toast(mentions.length ? `Comment posted · ${mentions.join(", ")} would be notified (simulated)` : "Comment posted"); c.rerender();
+            const mentions = draft.text.match(/@[\p{L}\p{N}_]+/gu) ?? [];
+            c.store.add("collaboration_comments", { comment_id: id, comment_date: c.ix.ref, author_employee_id: c.d.employees[0]?.employee_id, linked_item_type: target.type, linked_item_reference: target.ref, comment_text: draft.text.trim(), comment_type: mentions.length ? "Mention" : "Comment" }, "Collaboration", `Comment ${id} on ${target.type} ${target.ref}`);
+            draft.text = ""; f.type = target.type; f.item = target.ref; open.type = target.type;
+            c.toast(mentions.length ? `Comment posted · ${mentions.join(", ")} would be notified (simulated)` : "Comment posted"); c.rerender();
         } })));
-    items.slice(0, 40).forEach(r => feed.body.appendChild(h("div", "mc-comment", h("div", "mc-avatar-sm", c.ix.empName(r.author_employee_id).slice(0, 1)), h("div", "mc-grow", h("div", null, h("b", null, c.ix.empName(r.author_employee_id)), h("span", "mc-small mc-muted", ` · ${fmt.date(r.comment_date)} · ${r.comment_type} on ${r.linked_item_type} ${r.linked_item_reference}`)), h("div", null, ...String(r.comment_text).split(/(@\w+)/).map(p2 => p2.startsWith("@") ? h("span", "mc-mention-tag", p2) : p2))))));
+    items.slice(0, 40).forEach(r => feed.body.appendChild(h("div", "mc-comment", h("div", "mc-avatar-sm", c.ix.empName(r.author_employee_id).slice(0, 1)), h("div", "mc-grow", h("div", null, h("b", null, c.ix.empName(r.author_employee_id)), h("span", "mc-small mc-muted", ` · ${fmt.date(r.comment_date)} · ${r.comment_type} on ${r.linked_item_type} ${r.linked_item_reference}`)), h("div", null, ...String(r.comment_text).split(/(@[\p{L}\p{N}_]+)/u).map(p2 => p2.startsWith("@") ? h("span", "mc-mention-tag", p2) : p2))))));
     if (!items.length) { feed.body.appendChild(empty("No comment on this item yet.", "MessageSquare")); }
     g.appendChild(feed.el);
 }

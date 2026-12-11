@@ -453,6 +453,19 @@ export function notifDrawer(c: Ctx, host: HTMLElement): void {
 }
 
 // ======================================================================== Collaboration (18)
+/** The item types a comment can be linked to (the linked_item_type values) and where their records live. */
+const LINKABLE: Record<string, { table: keyof Ctx["d"]; id: string; label: (r: Row, c: Ctx) => string }> = {
+    "Projet": { table: "projects", id: "project_id", label: r => r.project_name },
+    "Tâche": { table: "tasks", id: "task_id", label: r => r.task_title },
+    "Risque": { table: "risk_register", id: "risk_id", label: r => `${r.risk_category} · ${r.severity}` },
+    "Décision": { table: "decisions", id: "decision_id", label: r => r.decision_type },
+    "KPI": { table: "kpi_targets", id: "target_id", label: (r, c) => `${c.ix.deptName(r.department_id)} · ${fmt.date(r.month_start)}` },
+    "Dossier": { table: "investigation_cases", id: "case_id", label: r => r.case_title },
+};
+function linkOptions(c: Ctx, type: string): Array<{ value: string; label: string }> {
+    const l = LINKABLE[type];
+    return l ? (c.d[l.table] as Row[]).map(r => ({ value: String(r[l.id]), label: `${r[l.id]} · ${l.label(r, c)}` })) : [];
+}
 export function collab(c: Ctx, el: HTMLElement): void {
     const f = c.m<Record<string, string>>("colF", () => ({ type: "", item: "" }));
     const draft = c.m<Record<string, string>>("colDraft", () => ({ text: "", type: "Projet", ref: c.d.projects[0]?.project_id ?? "" }));
@@ -460,22 +473,50 @@ export function collab(c: Ctx, el: HTMLElement): void {
     const items = c.d.collaboration_comments.filter(r => (!f.type || r.linked_item_type === f.type) && (!f.item || r.linked_item_reference === f.item)).sort((a, b) => b.comment_date.localeCompare(a.comment_date));
     const g = h("div", "mc-grid mc-g-collab"); el.appendChild(g);
     const threads = card("Discussions par élément", { icon: "MessagesSquare" });
-    Array.from(groupBy(c.d.collaboration_comments, r => `${r.linked_item_type}|${r.linked_item_reference}`).entries()).sort((a, b) => b[1].length - a[1].length).slice(0, 30).forEach(([k, l]) => { const [t, r] = k.split("|"); const row = h("div", `mc-ins-row mc-click${f.item === r ? " mc-on" : ""}`, h("span", null, `${t} · ${r}`), chip(String(l.length), "muted")); row.onclick = (): void => { f.type = t; f.item = f.item === r ? "" : r; c.rerender(); }; threads.body.appendChild(row); });
+    // Discussions grouped by item type (busiest type first); one group open at a time, the first one by default.
+    const groups = Array.from(groupBy(c.d.collaboration_comments, r => String(r.linked_item_type)).entries()).sort((a, b) => b[1].length - a[1].length);
+    const open = c.m<{ type: string }>("colOpen", () => ({ type: f.type || (groups[0]?.[0] ?? "") }));
+    groups.forEach(([type, comments]) => {
+        const discussions = Array.from(groupBy(comments, r => String(r.linked_item_reference)).entries()).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+        const isOpen = open.type === type;
+        const head = h("button", { type: "button", class: `mc-thread-group${isOpen ? " mc-open" : ""}`, "aria-expanded": String(isOpen) }, icon("ChevronDown", 14), h("span", "mc-grow", type), chip(String(discussions.length), "muted", `${discussions.length} discussions`));
+        head.onclick = (): void => { open.type = isOpen ? "" : type; c.rerender(); };
+        threads.body.appendChild(head);
+        if (isOpen) {
+            const list = h("div", "mc-thread-list");
+            discussions.forEach(([ref, l]) => { const row = h("div", `mc-ins-row mc-click${f.item === ref && f.type === type ? " mc-on" : ""}`, h("span", null, ref), chip(String(l.length), "muted")); row.onclick = (): void => { const same = f.item === ref && f.type === type; f.type = same ? "" : type; f.item = same ? "" : ref; c.rerender(); }; list.appendChild(row); });
+            threads.body.appendChild(list);
+        }
+    });
     g.appendChild(threads.el);
     const feed = card(f.item ? `Discussion · ${f.type} ${f.item}` : "Tous les commentaires", { icon: "MessageSquare" });
     const ta = h("textarea", { class: "mc-input mc-textarea", placeholder: "Écrivez un commentaire… tapez @ pour mentionner quelqu'un", "data-focus": "col-text", "aria-label": "Commentaire" }) as HTMLTextAreaElement;
     ta.value = draft.text;
     const mention = h("div", "mc-mentions");
-    const refresh = (): void => { const m = /@(\w*)$/.exec(ta.value); mention.replaceChildren(); if (m) { c.d.employees.filter(e => e.employee_name.toLowerCase().replace(/\s/g, "").includes(m[1].toLowerCase())).slice(0, 5).forEach(e => { const b = h("button", { type: "button", class: "mc-mention" }, `@${e.employee_name}`); b.onclick = (): void => { ta.value = ta.value.replace(/@(\w*)$/, `@${e.employee_name.replace(/\s/g, "")} `); draft.text = ta.value; refresh(); ta.focus(); }; mention.appendChild(b); }); } };
+    const refresh = (): void => { const m = /@([\p{L}\p{N}_]*)$/u.exec(ta.value); mention.replaceChildren(); if (m) { c.d.employees.filter(e => e.employee_name.toLowerCase().replace(/\s/g, "").includes(m[1].toLowerCase())).slice(0, 5).forEach(e => { const b = h("button", { type: "button", class: "mc-mention" }, `@${e.employee_name}`); b.onclick = (): void => { ta.value = ta.value.replace(/@([\p{L}\p{N}_]*)$/u, `@${e.employee_name.replace(/\s/g, "")} `); draft.text = ta.value; refresh(); ta.focus(); }; mention.appendChild(b); }); } };
     ta.oninput = (): void => { draft.text = ta.value; refresh(); };
-    feed.body.appendChild(h("div", "mc-composer", h("div", "mc-row-gap", select(opts(["Projet", "Tâche", "Risque", "Client", "Décision", "Incident", "KPI"]), draft.type, v => { draft.type = v; }, "Type d'élément lié"), h("label", "mc-field", h("span", "mc-field-label", "Référence de l'élément"), input(draft.ref, v => { draft.ref = v; }, "ex. PR001, T0010, RSK0003"))), ta, mention,
+    // Inside a discussion the comment goes to that item; otherwise pick a type, then a real record of that type.
+    const target = f.item ? { type: f.type, ref: f.item } : { type: draft.type, ref: draft.ref };
+    const where = f.item
+        ? h("div", "mc-row-gap", h("span", "mc-small mc-muted", "Réponse à"), chip(`${f.type} · ${f.item}`, "accent"), btn("Tous les commentaires", { small: true, kind: "ghost", icon: "ArrowLeft", onClick: () => { f.type = ""; f.item = ""; c.rerender(); } }))
+        : h("div", "mc-row-gap",
+            select(opts(Object.keys(LINKABLE)), draft.type, v => { draft.type = v; draft.ref = linkOptions(c, v)[0]?.value ?? ""; c.rerender(); }, "Type d'élément lié"),
+            select(linkOptions(c, draft.type), draft.ref, v => { draft.ref = v; }, "Élément"));
+    feed.body.appendChild(h("div", "mc-composer", where, h("div", "mc-ta-wrap", ta, mention),
         btn("Publier le commentaire", { icon: "Send", kind: "primary", onClick: () => {
             if (!draft.text.trim()) { c.toast("Écrivez d'abord quelque chose", "info"); return; }
+            if (!target.ref) { c.toast("Choisissez l'élément à commenter", "info"); return; }
             const id = nextId(c.d.collaboration_comments, "comment_id", "COM", 4);
-            c.store.add("collaboration_comments", { comment_id: id, comment_date: c.ix.ref, author_employee_id: c.d.employees[0]?.employee_id, linked_item_type: draft.type, linked_item_reference: draft.ref || "—", comment_text: draft.text.trim(), comment_type: /@\w/.test(draft.text) ? "Mention" : "Note" }, "Collaboration", `Commentaire ${id} sur ${draft.type} ${draft.ref}`);
-            const mentions = draft.text.match(/@\w+/g) ?? []; draft.text = ""; c.toast(mentions.length ? `Commentaire publié · ${mentions.join(", ")} serait notifié (simulé)` : "Commentaire publié"); c.rerender();
+            const mentions = draft.text.match(/@[\p{L}\p{N}_]+/gu) ?? [];
+            c.store.add("collaboration_comments", { comment_id: id, comment_date: c.ix.ref, author_employee_id: null, linked_item_type: target.type, linked_item_reference: target.ref, comment_text: draft.text.trim(), comment_type: mentions.length ? "Mention" : "Commentaire" }, "Collaboration", `Commentaire ${id} sur ${target.type} ${target.ref}`);
+            draft.text = ""; f.type = target.type; f.item = target.ref; open.type = target.type;
+            c.toast(mentions.length ? `Commentaire publié · ${mentions.join(", ")} serait notifié (simulé)` : "Commentaire publié"); c.rerender();
         } })));
-    items.slice(0, 40).forEach(r => feed.body.appendChild(h("div", "mc-comment", h("div", "mc-avatar-sm", c.ix.empName(r.author_employee_id).slice(0, 1)), h("div", "mc-grow", h("div", null, h("b", null, c.ix.empName(r.author_employee_id)), h("span", "mc-small mc-muted", ` · ${fmt.date(r.comment_date)} · ${r.comment_type} sur ${r.linked_item_type} ${r.linked_item_reference}`)), h("div", null, ...String(r.comment_text).split(/(@\w+)/).map(p2 => p2.startsWith("@") ? h("span", "mc-mention-tag", p2) : p2))))));
+    // Comments written in the web app have no employee author: the API logs "<id> : Créé par <user> (application web)".
+    const webAuthor = new Map<string, string>();
+    c.d.activity_log.forEach(a => { const m = a.module_name === "collaboration_comments" && a.action_type === "Créé" ? /^(\S+) : Créé par (.+) \(application web\)$/.exec(String(a.event_details)) : null; if (m) { webAuthor.set(m[1], m[2]); } });
+    const author = (r: Row): string => webAuthor.get(String(r.comment_id)) ?? (r.author_employee_id ? c.ix.empName(r.author_employee_id) : c.app.user.name);
+    items.slice(0, 40).forEach(r => feed.body.appendChild(h("div", "mc-comment", h("div", "mc-avatar-sm", author(r).slice(0, 1).toUpperCase()), h("div", "mc-grow", h("div", null, h("b", null, author(r)), h("span", "mc-small mc-muted", ` · ${fmt.date(r.comment_date)} · ${r.comment_type} sur ${r.linked_item_type} ${r.linked_item_reference}`)), h("div", null, ...String(r.comment_text).split(/(@[\p{L}\p{N}_]+)/u).map(p2 => p2.startsWith("@") ? h("span", "mc-mention-tag", p2) : p2))))));
     if (!items.length) { feed.body.appendChild(empty("Aucun commentaire sur cet élément pour l'instant.", "MessageSquare")); }
     g.appendChild(feed.el);
 }
