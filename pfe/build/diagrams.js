@@ -371,7 +371,7 @@ UC["uc-s5"] = {
 M["class-s5"] = `classDiagram
 direction TB
 class Role { <<enumeration>> analyst manager admin +atLeast(Role) bool }
-class TableAccess { +MINIMUM_ROLE: map +APPEND_ONLY: liste +can(User, table, action) bool +abilities(User) map +denialMessage(table) string }
+class TableAccess { +MINIMUM_ROLE: map +APPEND_ONLY: liste +DELETE_ROLE: map +OWN_ROWS: map +can(User, table, action) bool +canTouchRow(User, table, row) bool +abilities(User) map +denialMessage(table) string }
 class ColumnEnums { +MAP: map +for(table, column) class +values(table, column) array }
 class CustomerStatus { <<enumeration>> Actif ARisque Perdu }
 class RecordController { +store(table) +update(table, id) +destroy(table, id) -editable(table, action) }
@@ -397,7 +397,7 @@ UI->>API: PATCH /api/tables/customers/C0026
 API->>TA: can(user, customers, update)
 alt Rôle insuffisant
   TA-->>API: non
-  API-->>UI: 403 « Réservé aux responsables »
+  API-->>UI: 403 « Rôle requis : Responsable »
 else Autorisé
   API->>API: Validation Rule::enum(CustomerStatus)
   alt Valeur hors liste
@@ -454,7 +454,7 @@ A->>A: routeFromUrl() = "datamgmt"
 A-->>U: Même page « Gestion des données »`;
 M["act-s6"] = `flowchart TD
 A(["Modification du code"]) --> B["Tests Laravel : php artisan test"]
-B --> C{"26 tests verts ?"}
+B --> C{"32 tests verts ?"}
 C -- "Non" --> A
 C -- "Oui" --> D["Construire l'interface : vite build"]
 D --> E["Tests de bout en bout dans Chrome sans interface"]
