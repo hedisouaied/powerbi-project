@@ -116,8 +116,8 @@ H3("1.2.2 Organisation et services");
 P(`[À compléter : organigramme de l'entreprise, services ou cellules (développement, design, commercial…), et service dans lequel le stage s'est déroulé.]`);
 H2("1.3 Cadre du projet");
 H3("1.3.1 Contexte");
-P(`L'entreprise suit son activité à travers un ensemble de données couvrant toute son organisation : 300 clients, 1 800 commandes et leurs lignes, les paiements, les dépenses et les fournisseurs pour l'activité commerciale et financière ; 8 départements et 80 employés pour l'organisation ; 30 projets, 60 missions, 400 tâches, 240 événements de calendrier, 100 demandes d'approbation et des décisions pour les opérations ; 220 incidents, des alertes, un registre des risques, des dossiers d'enquête et un journal de 1 000 activités pour le contrôle. Les montants sont exprimés en dinars tunisiens (TND) et les régions sont tunisiennes (Tunis, Sfax, Sousse, Nabeul, Bizerte, Monastir, Gabès…).`,
-  `Au total, l'activité est décrite par <b>32 tables</b> reliées entre elles par <b>61 relations</b> (un client passe des commandes, une commande contient des lignes, une tâche appartient à un projet et à un employé, etc.). Dans le cadre de ce projet, ces données sont synthétiques afin de ne pas exposer d'informations réelles.`);
+P(`L'entreprise suit son activité à travers un ensemble de données couvrant toute son organisation : 75 clients, 450 commandes et leurs 872 lignes, les paiements, les dépenses et les fournisseurs pour l'activité commerciale et financière ; 8 départements et 20 employés pour l'organisation ; 8 projets, 15 missions, 100 tâches, 60 événements de calendrier, 25 demandes d'approbation et 25 décisions pour les opérations ; 55 incidents, 75 alertes, un registre de 45 risques, 25 dossiers d'enquête et un journal de 250 activités pour le contrôle. Les montants sont exprimés en dinars tunisiens (TND) et les régions sont tunisiennes (Tunis, Sfax, Sousse, Nabeul, Bizerte, Monastir, Gabès…).`,
+  `Au total, l'activité est décrite par <b>32 tables</b> reliées entre elles par <b>61 relations</b> (un client passe des commandes, une commande contient des lignes, une tâche appartient à un projet et à un employé, etc.). Dans le cadre de ce projet, ces données sont synthétiques afin de ne pas exposer d'informations réelles : elles décrivent une société tunisienne fictive qui vend du matériel informatique, des logiciels et des services. Les projets, les clients et les tâches portent des noms parlants (« Nouveau site de vente en ligne », « Certification qualité ISO 9001 »…) afin que chaque écran se lise sans explication.`);
 H3("1.3.2 Problématique");
 P(`Avant le projet, ces données étaient tenues dans des fichiers CSV et des tableurs mis à jour par plusieurs services. Cette organisation pose plusieurs problèmes :`);
 UL([`<b>Dispersion des données :</b> chaque service tient ses propres fichiers ; les mêmes informations existent en plusieurs versions, ce qui produit des chiffres différents selon la source consultée.`,
@@ -201,20 +201,20 @@ H3("2.3.2 Analyste");
 UL([`<b>Consulter le tableau de bord</b> : bandeau d'indicateurs clés (santé de l'entreprise, alertes ouvertes, incidents actifs, pouls du chiffre d'affaires, fraîcheur des données) et 35 modules d'analyse.`,
     `<b>Filtrer</b> toutes les analyses par période (par exemple les 12 derniers mois) et par département.`,
     `<b>Rechercher</b> un module, un client, une commande ou un projet depuis une palette de commandes (Ctrl+K) et ouvrir sa fiche détaillée.`,
-    `<b>Gérer les opérations</b> : créer, modifier et supprimer des tâches, des événements du calendrier, des décisions, des commentaires ; traiter les demandes d'approbation ; suivre les incidents et les alertes.`,
+    `<b>Gérer les opérations</b> : créer, modifier et supprimer des tâches et des événements du calendrier ; enregistrer des décisions ; publier des commentaires et corriger les siens ; soumettre et traiter les demandes d'approbation ; suivre les incidents et les alertes.`,
     `<b>Simuler et comparer</b> : simulateur de crise, bac à sable métier, studio de comparaison de départements, produits, clients ou périodes.`,
     `<b>Consulter</b> en lecture seule les tables qu'il ne peut pas modifier.`, `<b>Personnaliser</b> l'interface (thème clair ou sombre, densité, page d'accueil) ; ses préférences sont enregistrées sur son compte.`,
     `<b>Exporter</b> un tableau et <b>partager</b> l'adresse d'une page.`]);
 H3("2.3.3 Responsable");
-UL([`Toutes les fonctionnalités de l'analyste.`, `<b>Gérer les données métier</b> (création, modification, suppression) : clients, produits, fournisseurs, commandes, paiements, dépenses, projets, missions, objectifs, risques.`]);
+UL([`Toutes les fonctionnalités de l'analyste.`, `<b>Gérer les données métier</b> (création, modification, suppression) : clients, produits, fournisseurs, commandes, paiements, dépenses, projets, missions, objectifs, risques.`, `<b>Supprimer</b> une décision ou une demande d'approbation, ce qu'un analyste ne peut pas faire.`]);
 H3("2.3.4 Administrateur");
 UL([`Toutes les fonctionnalités du responsable.`, `<b>Gérer l'organisation</b> : employés et départements.`, `<b>Gérer les comptes</b> : créer un utilisateur, changer son rôle, le supprimer ; le compte de démonstration est protégé et un administrateur ne peut pas se retirer ses propres droits.`]);
 H2("2.4 Besoins non fonctionnels");
 TAB("Besoins non fonctionnels", ["Besoin", "Description"], [
-    ["Exactitude", "Les indicateurs sont recalculés à partir des données sources et vérifiés par des valeurs de référence : chiffre d'affaires net 61 746 871,96 TND, chiffre d'affaires brut 73 550 210,26 TND, 120 incidents ouverts, 210 alertes ouvertes."],
+    ["Exactitude", "Les indicateurs sont recalculés à partir des données sources et vérifiés par des valeurs de référence : chiffre d'affaires net 13 936 612,92 TND, chiffre d'affaires brut 16 628 482,55 TND, 27 incidents ouverts, 56 alertes ouvertes."],
     ["Sécurité", "Authentification par jeton, mots de passe hachés, contrôle des droits côté serveur (réponse 403), limitation des tentatives de connexion, secrets hors du code source."],
     ["Intégrité des données", "Clés étrangères, listes de valeurs ENUM, validation de chaque champ (réponse 422 avec un message par champ), journal d'activité non modifiable."],
-    ["Ergonomie", "Interface entièrement en français, formats tunisiens (30,90 M TND ; 43,9 % ; 22 nov. 2026), thèmes clair et sombre, retour visuel après chaque action."],
+    ["Ergonomie", "Interface entièrement en français, formats tunisiens (6,70 M TND ; 37,8 % ; 22 nov. 2026), thèmes clair et sombre, retour visuel après chaque action."],
     ["Adaptabilité", "Affichage adapté au bureau, à la tablette (≤ 1 024 px) et au téléphone (≤ 640 px)."],
     ["Performance", "Données du tableau de bord mises en cache côté serveur et invalidées seulement après une modification."],
     ["Maintenabilité", "Code typé (PHP 8.5, TypeScript), schéma et énumérations générés depuis une source unique, tests automatisés."],
@@ -362,11 +362,11 @@ P(`La Figure ${nextFig()} présente les classes de ce sprint. <i>MissionData</i>
 FIG("d-class-s2.png", "Diagramme de classes du sprint 2");
 H2(`${chap}.5 Dictionnaire de données`);
 P(`Les tableaux suivants détaillent deux tables représentatives du domaine commercial.`);
-TAB("Dictionnaire de données de la table customers (300 lignes)", ["Attribut", "Type", "Contrainte", "Description"], [
+TAB("Dictionnaire de données de la table customers (75 lignes)", ["Attribut", "Type", "Contrainte", "Description"], [
     ["customer_id", "VARCHAR", "Clé primaire, format C0001", "Identifiant du client"], ["customer_name", "VARCHAR", "Obligatoire", "Nom du client"], ["customer_segment", "ENUM", "PME, Secteur public, Grand compte, ETI", "Segment commercial"],
     ["industry", "VARCHAR", "—", "Secteur d'activité (Santé, Télécoms, Logistique…)"], ["region", "VARCHAR", "—", "Région tunisienne"], ["acquisition_date", "DATE", "—", "Date d'acquisition du client"],
     ["customer_status", "ENUM", "Actif, À risque, Perdu", "Statut du client"], ["annual_contract_value_tnd", "DECIMAL", "≥ 0", "Valeur annuelle du contrat en TND"]], [26, 13, 27, 34]);
-TAB("Dictionnaire de données de la table sales_orders (1 800 lignes)", ["Attribut", "Type", "Contrainte", "Description"], [
+TAB("Dictionnaire de données de la table sales_orders (450 lignes)", ["Attribut", "Type", "Contrainte", "Description"], [
     ["order_id", "VARCHAR", "Clé primaire", "Identifiant de la commande"], ["customer_id", "VARCHAR", "Clé étrangère → customers", "Client"], ["order_date", "DATE", "Indexée → dim_date", "Date de la commande"],
     ["sales_owner_id", "VARCHAR", "Clé étrangère → employees", "Commercial responsable"], ["sales_channel", "ENUM", "Liste contrôlée", "Canal de vente"], ["order_status", "ENUM", "Liste contrôlée", "Statut de la commande"],
     ["net_amount_tnd", "DECIMAL", "≥ 0", "Montant hors taxes"], ["tax_amount_tnd", "DECIMAL", "≥ 0", "Montant des taxes"], ["gross_amount_tnd", "DECIMAL", "≥ 0", "Montant toutes taxes comprises"], ["promised_delivery_date", "DATE", "—", "Date de livraison promise"]], [26, 13, 27, 34]);
@@ -378,9 +378,10 @@ FIG("d-act-s2.png", "Diagramme d'activité de la commande d'import", 400, 760);
 H2(`${chap}.8 Réalisation`);
 H3(`${chap}.8.1 Schéma généré depuis une source unique`);
 P(`Plutôt que d'écrire à la main 32 migrations et leurs règles de validation, nous avons décrit une seule fois les tables (colonnes, types, clé primaire) et les relations. Un script Node.js génère à partir de cette description le fichier de configuration <i>config/mission_control.php</i>, utilisé à la fois par la migration, par l'import, par la validation de l'API et par l'interface. Ainsi, les quatre parties restent toujours cohérentes.`);
-P(`Les relations deviennent de vraies <b>clés étrangères</b> MySQL. Seules les relations secondaires vers le calendrier (dim_date) sont indexées sans être imposées, car cinq lignes historiques ont une date hors du calendrier.`);
+P(`Les relations deviennent de vraies <b>clés étrangères</b> MySQL. Seules les relations secondaires vers le calendrier (dim_date) sont indexées sans être imposées, car une commande du jeu de données porte volontairement une date hors du calendrier, pour éprouver les contrôles de qualité.`);
 H3(`${chap}.8.2 Import et traduction`);
-P(`Les fichiers sources sont en anglais. La commande <i>mc:import</i> traduit chaque valeur textuelle grâce au fichier <i>translations_fr.json</i>, qui contient un dictionnaire commun (« In Progress » → « En cours »), des modèles pour les textes numérotés (« Client 0001 ») et la liste des colonnes à ne pas traduire (noms de fichiers, références). Un script de contrôle vérifie qu'une valeur a toujours une seule traduction et que deux valeurs différentes ne donnent jamais la même traduction dans une colonne.`);
+P(`Dans les fichiers sources, les catégories et les statuts sont en anglais, tandis que les noms et les titres sont déjà en français. La commande <i>mc:import</i> traduit chaque valeur textuelle grâce au fichier <i>translations_fr.json</i>, qui contient un dictionnaire commun (« In Progress » → « En cours »), des modèles pour les textes numérotés et la liste des colonnes à ne pas traduire (noms de fichiers, références). Un script de contrôle vérifie qu'une valeur a toujours une seule traduction et que deux valeurs différentes ne donnent jamais la même traduction dans une colonne.`);
+P(`Le jeu de données compte 4 384 lignes. Il est produit par un script Node.js à graine fixe : deux exécutions donnent exactement les mêmes fichiers, et les valeurs de référence (chiffre d'affaires, incidents et alertes ouverts) sont recalculées en même temps. La commande <i>mc:import --check</i> compare ensuite ces valeurs à celles de la base. Deux anomalies sont placées volontairement, un montant brut de 99 999 TND et une livraison antérieure à la commande, afin de vérifier que le Docteur des données les détecte.`);
 H3(`${chap}.8.3 API des flux et cache`);
 P(`La route <i>GET /api/feeds</i> renvoie les colonnes publiées de chaque table dans un format compact (la liste des colonnes une seule fois, puis les lignes sous forme de tableaux), ce qui réduit fortement la taille de la réponse. Le salaire des employés n'est jamais publié. Les flux sont mis en cache avec un numéro de version ; chaque écriture incrémente ce numéro, ce qui invalide le cache sans avoir à le vider.`);
 CODE("backend/app/Support/MissionData.php (extrait)", `public static function version(): int
@@ -423,14 +424,14 @@ TAB("Modules d'analyse par groupe", ["Groupe", "Modules"], [
     ["Simulation (5)", "Simulation et laboratoire de scénarios, Simulateur de crise, Bac à sable métier, Machine à remonter le temps, Studio de comparaison"],
     ["Monde (2)", "Jumeau numérique 2D/3D, Intelligence géographique"], ["Données (4)", "Explorateur de données, Docteur des données, Sources de données, Gestion des données"], ["Système (2)", "Paramètres et aide, Utilisateurs et rôles"]], [20, 80]);
 TAB("Indicateurs du bandeau supérieur", ["Indicateur", "Calcul", "Exemple affiché"], [
-    ["Santé de l'entreprise", "Score sur 100 combinant chiffre d'affaires, incidents, alertes, retards et risques", "47/100"], ["Alertes ouvertes", "Nombre d'alertes au statut ouvert", "210"],
-    ["Incidents actifs", "Incidents non résolus, dont incidents critiques", "120 · 31 critiques"], ["Pouls du CA", "Chiffre d'affaires net de la période filtrée", "30,90 M TND"], ["Fraîcheur des données", "Date de la donnée la plus récente", "au 22 nov. 2026"]], [24, 52, 24]);
+    ["Santé de l'entreprise", "Score sur 100 combinant chiffre d'affaires, incidents, alertes, retards et risques", "92/100"], ["Alertes ouvertes", "Nombre d'alertes non résolues", "56"],
+    ["Incidents actifs", "Incidents non résolus, dont incidents critiques", "27 · 7 critiques"], ["Pouls du CA", "Chiffre d'affaires net de la période filtrée", "6,70 M TND"], ["Fraîcheur des données", "Date de la donnée la plus récente (dans le bandeau sur grand écran, sous le titre du Centre de commande sinon)", "au 22 nov. 2026"]], [24, 52, 24]);
 H2(`${chap}.6 Diagramme de séquence`);
 FIG("d-seq-s3.png", "Diagramme de séquence « Ouvrir un module et changer de période »");
 H2(`${chap}.7 Diagramme d'activité`);
 FIG("d-act-s3.png", "Diagramme d'activité de la navigation dans le tableau de bord", 600);
 H2(`${chap}.8 Réalisation`);
-P(`Au démarrage, l'interface charge en parallèle le profil, les flux de données et les préférences, puis construit des <b>index</b> en mémoire (par identifiant et par relation) qui rendent les calculs des modules instantanés. Chaque changement d'état (filtre, navigation, thème) relance le rendu du module courant. Les nombres et les dates sont mis en forme selon les conventions françaises et tunisiennes : <i>30,90 M TND</i>, <i>43,9 %</i>, <i>22 nov. 2026</i>.`);
+P(`Au démarrage, l'interface charge en parallèle le profil, les flux de données et les préférences, puis construit des <b>index</b> en mémoire (par identifiant et par relation) qui rendent les calculs des modules instantanés. Chaque changement d'état (filtre, navigation, thème) relance le rendu du module courant. Les nombres et les dates sont mis en forme selon les conventions françaises et tunisiennes : <i>6,70 M TND</i>, <i>37,8 %</i>, <i>22 nov. 2026</i>.`);
 P(`Les figures suivantes présentent une sélection des modules réalisés.`);
 FIG("p-command.png", "Centre de commande");
 FIG("p-warroom.png", "Salle de crise de direction");
@@ -470,11 +471,11 @@ H2(`${chap}.5 Diagramme d'états-transitions`);
 P(`Le cycle de vie d'une tâche est décrit par la Figure ${nextFig()}. Les statuts correspondent exactement aux valeurs de la liste contrôlée de la colonne <i>task_status</i>.`);
 FIG("d-state-s4.png", "Diagramme d'états-transitions d'une tâche");
 H2(`${chap}.6 Dictionnaire de données`);
-TAB("Dictionnaire de données de la table tasks (400 lignes)", ["Attribut", "Type", "Contrainte", "Description"], [
+TAB("Dictionnaire de données de la table tasks (100 lignes)", ["Attribut", "Type", "Contrainte", "Description"], [
     ["task_id", "VARCHAR", "Clé primaire", "Identifiant de la tâche"], ["project_id", "VARCHAR", "Clé étrangère → projects", "Projet"], ["department_id", "VARCHAR", "Clé étrangère → departments", "Département"],
     ["assignee_employee_id", "VARCHAR", "Clé étrangère → employees", "Employé chargé de la tâche"], ["task_title", "VARCHAR", "Obligatoire", "Titre"], ["task_status", "ENUM", "À faire, À planifier, En cours, Bloqué, Terminé", "Statut"],
     ["priority", "ENUM", "Critique, Élevée, Moyenne, Faible", "Priorité"], ["created_date", "DATE", "—", "Date de création"], ["due_date", "DATE", "—", "Échéance"], ["task_type", "ENUM", "Liste contrôlée", "Type de tâche"]], [26, 13, 31, 30]);
-TAB("Dictionnaire de données de la table approval_requests (100 lignes)", ["Attribut", "Type", "Contrainte", "Description"], [
+TAB("Dictionnaire de données de la table approval_requests (25 lignes)", ["Attribut", "Type", "Contrainte", "Description"], [
     ["approval_id", "VARCHAR", "Clé primaire", "Identifiant de la demande"], ["request_type", "ENUM", "Liste contrôlée", "Type de demande"], ["priority", "ENUM", "Critique, Élevée, Moyenne, Faible", "Priorité"],
     ["requested_amount_tnd", "DECIMAL", "≥ 0", "Montant demandé"], ["requester_employee_id", "VARCHAR", "Clé étrangère → employees", "Demandeur"], ["approver_employee_id", "VARCHAR", "Clé étrangère → employees", "Approbateur"],
     ["approval_status", "ENUM", "En attente, Approuvé, Rejeté, Informations requises", "Statut"], ["request_date", "DATE", "—", "Date de la demande"], ["request_description", "VARCHAR", "—", "Description"]], [26, 13, 31, 30]);
@@ -503,16 +504,19 @@ CODE("frontend/src/mc/core/state.ts (extrait)", `public add(t: TableName, row: R
     this.saveWs();
     this.sync?.("add", t, String(row[KEYS[t]]), row);
 }`);
+P(`Les projets, les missions, les décisions, les demandes d'approbation et les commentaires se gèrent directement depuis leur propre page. Un bouton n'apparaît que si le rôle de l'utilisateur permet l'action, et l'API vérifie de nouveau ce droit. Les projets et les missions demandent le rôle responsable ; un analyste enregistre des décisions et traite des approbations, mais seul un responsable peut les supprimer. Un commentaire appartient à son auteur : lui seul peut le modifier ou le supprimer, ainsi que l'administrateur.`);
 FIG("p-tasks.png", "Gestionnaire de tâches");
 FIG("p-calendar.png", "Calendrier");
 FIG("p-approvals.png", "Approbations");
 FIG("p-projects.png", "Projets");
+FIG("f-projects-edit.png", "Création d'un projet depuis sa page");
 FIG("p-missions.png", "Missions");
 FIG("p-decisions.png", "Registre des décisions");
+FIG("p-collab.png", "Collaboration : discussions regroupées par type d'élément");
 FIG("p-audit.png", "Journal d'audit");
 H2(`${chap}.10 Revue du sprint`);
 TAB("Revue du sprint 4", ["ID", "Récit", "État", "Validation"], [["US-15", "Tâches", "Terminé", "Test « a task can be created, updated and deleted and is audited » ; test de bout en bout jusqu'à MySQL"], ["US-16", "Calendrier", "Terminé", "Contrôle manuel ; occurrences récurrentes"],
-    ["US-17", "Approbations", "Terminé", "Contrôle manuel"], ["US-18", "Incidents et alertes", "Terminé", "Contrôle manuel"], ["US-19", "Journal d'activité", "Terminé", "Entrées Créé / Mis à jour / Supprimé vérifiées par les tests"]], [10, 24, 14, 52]);
+    ["US-17", "Approbations", "Terminé", "Test « an analyst works on decisions and approvals but only a manager deletes them »"], ["US-18", "Incidents et alertes", "Terminé", "Contrôle manuel"], ["US-19", "Journal d'activité", "Terminé", "Entrées Créé / Mis à jour / Supprimé vérifiées par les tests"]], [10, 24, 14, 52]);
 H2(`${chap}.11 Conclusion`);
 P(`Les analystes peuvent désormais agir sur les opérations directement depuis le tableau de bord, avec une traçabilité complète. Le sprint 5 étend cette capacité aux données métier et introduit une gestion fine des rôles.`);
 
@@ -537,7 +541,7 @@ H2(`${chap}.5 Dictionnaire de données`);
 TAB("Droits d'écriture par rôle (classe TableAccess)", ["Rôle minimum", "Tables modifiables"], [
     ["Analyste", "tasks, calendar_events, approval_requests, decisions, collaboration_comments, notifications, investigation_cases, alerts, incidents, activity_log (ajout seul)"],
     ["Responsable", "customers, customer_interactions, suppliers, products, projects, missions, strategic_goals, sales_orders, payments, expenses, risk_register, data_quality_issues, investigation_evidence"],
-    ["Administrateur", "employees, departments, comptes utilisateurs"], ["Personne (lecture seule)", "dim_date, inventory_snapshots, entity_relationships, data_sources, scenarios, sales_order_items, kpi_targets"]], [24, 76]);
+    ["Administrateur", "employees, departments, comptes utilisateurs"], ["Règles particulières", "Suppression d'une décision ou d'une demande d'approbation : responsable au minimum. Commentaires : seuls leur auteur et l'administrateur peuvent les modifier ou les supprimer."], ["Personne (lecture seule)", "dim_date, inventory_snapshots, entity_relationships, data_sources, scenarios, sales_order_items, kpi_targets"]], [24, 76]);
 TAB("Exemples de listes contrôlées (colonnes ENUM)", ["Table.colonne", "Valeurs autorisées"], [
     ["customers.customer_status", "Actif, À risque, Perdu"], ["customers.customer_segment", "PME, Secteur public, Grand compte, ETI"], ["tasks.task_status", "À faire, À planifier, En cours, Bloqué, Terminé"],
     ["tasks.priority", "Critique, Élevée, Moyenne, Faible"], ["incidents.severity", "Critique, Élevée, Moyenne, Faible"], ["incidents.incident_status", "Ouvert, En investigation, Atténué, Résolu"],
@@ -550,7 +554,7 @@ H2(`${chap}.7 Diagramme d'activité`);
 FIG("d-act-s5.png", "Diagramme d'activité de la gestion des comptes", 600);
 H2(`${chap}.8 Réalisation`);
 H3(`${chap}.8.1 Rôles et droits`);
-P(`Les rôles sont une énumération PHP ordonnée ; la méthode <i>atLeast</i> permet d'exprimer simplement « au moins responsable ». La classe <i>TableAccess</i> associe à chaque table le rôle minimum pour la modifier.`);
+P(`Les rôles sont une énumération PHP ordonnée ; la méthode <i>atLeast</i> permet d'exprimer simplement « au moins responsable ». La classe <i>TableAccess</i> associe à chaque table le rôle minimum pour la modifier, un rôle plus élevé pour certaines suppressions (<i>DELETE_ROLE</i>) et les tables dont chaque ligne appartient à son auteur (<i>OWN_ROWS</i>).`);
 CODE("backend/app/Enums/Role.php (extrait)", `enum Role: string
 {
     case Analyst = 'analyst';
@@ -581,7 +585,7 @@ CODE("database/migrations/…_convert_categorical_columns_to_enums.php (extrait)
     DB::statement("ALTER TABLE \`{$table}\` MODIFY \`{$column}\` ENUM({$list}) NULL");
 }`);
 H3(`${chap}.8.3 Écran générique de gestion des données`);
-P(`L'écran « Gestion des données » ne contient aucune connaissance propre à une table : il lit la description publiée par <i>GET /api/schema</i> (colonnes, types, valeurs ENUM, références vers d'autres tables, droits de l'utilisateur) et construit dynamiquement le tableau et le formulaire. Les références sont proposées dans des listes, les valeurs ENUM dans des listes déroulantes, et un nouvel identifiant est proposé selon le format de la table (par exemple C0301 pour un nouveau client).`);
+P(`L'écran « Gestion des données » ne contient aucune connaissance propre à une table : il lit la description publiée par <i>GET /api/schema</i> (colonnes, types, valeurs ENUM, références vers d'autres tables, droits de l'utilisateur) et construit dynamiquement le tableau et le formulaire. Les références sont proposées dans des listes, les valeurs ENUM dans des listes déroulantes, et un nouvel identifiant est proposé selon le format de la table (par exemple C0076 pour un nouveau client).`);
 FIG("p-datamgmt.png", "Gestion des données : table des clients");
 FIG("f-datamgmt-new.png", "Formulaire de création généré automatiquement");
 FIG("f-datamgmt-edit.png", "Modification d'un enregistrement");
@@ -623,7 +627,9 @@ FIG("tablet-01-dashboard.png", "Affichage sur tablette", 560);
     add(`<p class="fig">${files.map(f => { const s = size(f); const k = 190 / s.w; return `<img src="img/${f}" width="190" height="${Math.round(s.h * k)}">&nbsp;&nbsp;`; }).join("")}</p>`);
     toc.push({ k: "lof", l: 1, t: `Figure ${chap}.${figN} : Affichage sur téléphone : tableau de bord, menu en tiroir et tâches` }); add(`<p class="cap">Figure ${chap}.${figN} : Affichage sur téléphone : tableau de bord, menu en tiroir et tâches</p>`);
 }
-H3(`${chap}.6.2 Une adresse par page`);
+H3(`${chap}.6.2 Charte graphique`);
+P(`L'interface suit une charte volontairement sobre : surfaces planes séparées par des filets fins, une seule famille de caractères (Archivo) et une couleur d'accent réservée à l'élément sélectionné et à l'action principale. Les statuts sont toujours écrits en toutes lettres à côté d'un repère coloré, et la palette des graphiques a été contrôlée pour les personnes daltoniennes en thème clair comme en thème sombre. Chaque utilisateur peut choisir le thème, une des quatre couleurs d'accent, la densité et la taille du texte (de 85 à 125 %) ; la mise en page s'adapte à la place réellement disponible.`);
+H3(`${chap}.6.3 Une adresse par page`);
 P(`Chaque page possède sa propre adresse (<i>/app/tasks</i>, <i>/app/datamgmt</i>…) : l'actualisation, les boutons Précédent et Suivant du navigateur et les liens partagés ouvrent la bonne page, et le titre de l'onglet suit la page affichée. Une adresse inconnue renvoie vers le Centre de commande. Nous avons aussi fait en sorte que le rendu conserve la position de défilement lorsqu'on change de page dans un tableau, trie ou filtre.`);
 CODE("frontend/src/Dashboard.tsx (extrait)", `const BASE = "/app/";
 function routeFromUrl(): string | null {
@@ -636,17 +642,18 @@ app.onRoute = route => {
     const url = BASE + (route === "command" ? "" : route);
     if (window.location.pathname !== url) { window.history.pushState({ route }, "", url); }
 };`);
-H3(`${chap}.6.3 Interface en français`);
+H3(`${chap}.6.4 Interface en français`);
 P(`Toute l'application est en français : les textes de l'interface, les messages de validation de l'API (<i>APP_LOCALE=fr</i>), les actions du journal (Créé, Mis à jour, Supprimé) et les données elles-mêmes. Des scripts vérifient qu'aucune valeur n'a deux traductions et que les calculs donnent les mêmes résultats avant et après la traduction.`);
-H3(`${chap}.6.4 Tests automatisés`);
+H3(`${chap}.6.5 Tests automatisés`);
 TAB("Suites de tests automatisés", ["Suite", "Outil", "Ce qu'elle vérifie", "Résultat"], [
-    ["Tests fonctionnels de l'API", "PHPUnit", "Authentification, import, flux, CRUD, clés étrangères, ENUM, rôles, journal, gestion des comptes", "26 tests, 176 assertions réussis"],
+    ["Tests fonctionnels de l'API", "PHPUnit", "Authentification, import, flux, CRUD, clés étrangères, ENUM, rôles, journal, gestion des comptes", "32 tests, 237 assertions réussis"],
     ["Parcours principal", "Chrome sans interface", "Connexion, indicateurs, ouverture des 35 modules, création d'une tâche jusqu'en base, thème, déconnexion", "17 vérifications réussies"],
-    ["Gestion des données et rôles", "Chrome sans interface", "Adresses par page, CRUD d'un client, refus d'une valeur ENUM, création d'un analyste, refus 403, compte protégé, défilement conservé", "28 vérifications"],
+    ["Gestion des données et rôles", "Chrome sans interface", "Adresses par page, CRUD d'un client, refus d'une valeur ENUM, création d'un analyste, refus 403, compte protégé, défilement conservé", "28 vérifications réussies"],
+    ["Pages métier et droits", "Chrome sans interface", "Projets, missions, décisions, approbations et commentaires gérés depuis leur page, pour chacun des trois rôles", "40 vérifications réussies"],
     ["Téléphone et tablette", "Chrome sans interface", "Chaque module tient dans la largeur de l'écran, menu en tiroir, formulaires", "18 vérifications réussies"]], [22, 16, 44, 18]);
 P(`Les tests de l'API utilisent une base dédiée (<i>mission_control_test</i>) et les tests dans le navigateur suppriment les données qu'ils créent ; ils peuvent viser l'environnement local ou l'adresse en ligne.`);
-H3(`${chap}.6.5 Déploiement`);
-P(`L'application est empaquetée dans une image <b>Docker</b> construite en deux étapes : une image Node.js 22 construit l'interface, puis une image PHP 8.5 installe les dépendances de Laravel et récupère l'interface construite. Au démarrage, le conteneur applique les migrations puis lance l'import seulement si la base est vide, ce qui garantit que les modifications des utilisateurs ne sont jamais écrasées.`);
+H3(`${chap}.6.6 Déploiement`);
+P(`L'application est empaquetée dans une image <b>Docker</b> construite en deux étapes : une image Node.js 22 construit l'interface, puis une image PHP 8.5 installe les dépendances de Laravel et récupère l'interface construite. Au démarrage, le conteneur applique les migrations puis lance l'import seulement si la base est vide, ce qui garantit que les modifications des utilisateurs ne sont jamais écrasées. Lorsqu'un nouveau jeu de données doit remplacer l'ancien, une option explicite copie d'abord chaque table dans une table de sauvegarde, puis effectue le remplacement dans une transaction, une seule fois ; les comptes des utilisateurs sont conservés.`);
 CODE("Dockerfile (extrait)", `FROM node:22-bookworm-slim AS web
 WORKDIR /build/frontend
 COPY frontend/package.json frontend/package-lock.json ./
@@ -665,7 +672,7 @@ FIG("d-deploy.png", "Chaîne de construction et de déploiement");
 FIG("p-settings.png", "Paramètres et aide");
 H2(`${chap}.7 Revue du sprint`);
 TAB("Revue du sprint 6", ["ID", "Récit", "État", "Validation"], [["US-25", "Téléphone et tablette", "Terminé", "18 vérifications du test mobile"], ["US-26", "Adresse par page", "Terminé", "6 vérifications : adresse, titre, actualisation, Précédent, lien direct, page inconnue"],
-    ["US-27", "Interface en français", "Terminé", "Test « messages are in French » ; contrôles de traduction"], ["US-28", "Tests automatisés", "Terminé", "Quatre suites exécutées avant chaque livraison"], ["US-29", "Déploiement", "Terminé", "Tests de bout en bout réussis sur l'adresse en ligne"]], [10, 24, 14, 52]);
+    ["US-27", "Interface en français", "Terminé", "Test « messages are in French » ; contrôles de traduction"], ["US-28", "Tests automatisés", "Terminé", "Cinq suites exécutées avant chaque livraison"], ["US-29", "Déploiement", "Terminé", "Tests de bout en bout réussis sur l'adresse en ligne"]], [10, 24, 14, 52]);
 H2(`${chap}.8 Conclusion`);
 P(`Ce dernier sprint a livré une application soignée, entièrement en français, utilisable sur tous les écrans, couverte par des tests automatisés et disponible en ligne.`);
 
@@ -673,7 +680,7 @@ P(`Ce dernier sprint a livré une application soignée, entièrement en françai
 H1("Conclusion générale");
 P(`Ce projet de fin d'études avait pour objectif de concevoir et de réaliser une plateforme web permettant à une entreprise de piloter son activité et de gérer ses données en un seul endroit, avec des droits adaptés au rôle de chacun.`,
   `Pour y parvenir, nous avons d'abord étudié le contexte et les solutions existantes, puis spécifié les besoins et conçu l'architecture de la solution. La réalisation a suivi la méthode Scrum en six sprints : authentification et comptes ; base de données, import et API ; tableau de bord et modules d'analyse ; gestion des opérations ; gestion des données et des rôles ; ergonomie, qualité et déploiement.`,
-  `Le résultat est une application complète et déployée : 32 tables métier reliées par des clés étrangères, 35 modules d'analyse, des écrans de gestion des données générés automatiquement, trois rôles, 67 colonnes contrôlées par des listes de valeurs, une traçabilité de chaque modification, une interface en français adaptée à tous les écrans, et une qualité vérifiée par 26 tests d'API et trois suites de tests de bout en bout.`,
+  `Le résultat est une application complète et déployée : 32 tables métier reliées par des clés étrangères, 35 modules d'analyse, des écrans de gestion des données générés automatiquement, trois rôles, 67 colonnes contrôlées par des listes de valeurs, une traçabilité de chaque modification, une interface en français adaptée à tous les écrans, et une qualité vérifiée par 32 tests d'API et quatre suites de tests de bout en bout.`,
   `Sur le plan personnel, ce projet m'a permis de mettre en pratique et d'approfondir les compétences acquises pendant la Licence DSI : modélisation UML, conception d'une base de données relationnelle, développement d'une API REST sécurisée avec Laravel, développement d'une interface moderne avec React et TypeScript, tests automatisés, conteneurisation avec Docker et déploiement dans le cloud. Il m'a aussi appris à faire évoluer une base de données en production sans perdre de données et à toujours contrôler la sécurité côté serveur.`);
 P(`Plusieurs perspectives d'évolution sont envisageables :`);
 UL([`envoyer des <b>notifications par e-mail</b> pour les alertes critiques et les approbations en attente ;`, `permettre l'<b>import et l'export de fichiers Excel</b> depuis l'écran de gestion des données ;`,
