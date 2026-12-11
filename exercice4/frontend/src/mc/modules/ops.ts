@@ -9,7 +9,7 @@ import { Row } from "../core/data";
 import { addDays, addMonths, CalEvent, conflicts, day, daysBetween, expandEvents, groupBy, isAtRiskProject, isOverdueTask, missionQueue, month, monthLabel, QueueItem } from "../core/engine";
 import { STATUS_TONE } from "../core/theme";
 import { askDelete, CrudSpec, deleteModal, formModal, openForm, readOnlyHint, rowActions } from "./crud";
-import { bar, btn, card, chip, dataTable, drawer, empty, fmt, formGrid, h, icon, iconBtn, input, modal, newTableState, ring, select, sessionTag, tabs, TableState } from "../core/ui";
+import { bar, btn, card, chip, dataTable, drawer, empty, fmt, formGrid, h, icon, iconBtn, input, named, modal, newTableState, ring, select, sessionTag, tabs, TableState } from "../core/ui";
 
 const tone = (s: string): string => STATUS_TONE[s] ?? "muted";
 const sevTone = (s: string): string => (s === "Critique" ? "bad" : s === "Élevée" || s === "Avertissement" ? "warn" : s === "Moyenne" ? "info" : "muted");
@@ -263,7 +263,7 @@ export function approvals(c: Ctx, el: HTMLElement): void {
     const fb = h("div", "mc-filters"); fb.appendChild(select(opts(uniq(c.d.approval_requests, "request_type")), f.type, v => { f.type = v; c.rerender(); }, "Type", "Tous")); fb.appendChild(select(opts(["Critique", "Élevée", "Moyenne", "Faible"]), f.priority, v => { f.priority = v; c.rerender(); }, "Priorité", "Tous")); el.appendChild(fb);
     const ts = c.m<TableState>("apprTable", () => newTableState("request_date", true, 12));
     el.appendChild(dataTable<Row>([
-        { key: "approval_id", label: "Demande", get: r => r.approval_id }, { key: "request_type", label: "Type", get: r => r.request_type }, { key: "priority", label: "Priorité", get: r => r.priority, render: r => chip(r.priority, sevTone(r.priority)) },
+        { key: "approval_id", label: "Demande", get: r => `${r.approval_id} ${r.request_type} ${r.request_description}`, render: r => named(r.request_description, `${r.approval_id} · ${r.request_type}`) }, { key: "priority", label: "Priorité", get: r => r.priority, render: r => chip(r.priority, sevTone(r.priority)) },
         { key: "requested_amount_tnd", label: "Montant", get: r => r.requested_amount_tnd, num: true, render: r => fmt.money(r.requested_amount_tnd) },
         { key: "req", label: "Demandeur", get: r => c.ix.empName(r.requester_employee_id) }, { key: "appr", label: "Approbateur", get: r => c.ix.empName(r.approver_employee_id) },
         { key: "approval_status", label: "Statut", get: r => r.approval_status, render: r => chip(r.approval_status, tone(r.approval_status)) },
@@ -442,11 +442,11 @@ export function decisions(c: Ctx, el: HTMLElement): void {
     el.appendChild(h("div", "mc-strip", ...flow.map(s2 => { const b = h("button", { class: `mc-stat-card${f.status === s2 ? " mc-on" : ""}`, type: "button" }, h("b", null, String(c.d.decisions.filter(d => d.decision_status === s2).length)), h("span", null, s2)); b.onclick = (): void => { f.status = f.status === s2 ? "" : s2; c.rerender(); }; return b; }), h("div", "mc-stat-card", h("b", null, fmt.pct(measured.length ? hit / measured.length : null, 0)), h("span", null, "atteignent l'effet attendu"))));
     const g = h("div", "mc-grid mc-g-2"); el.appendChild(g);
     const sc = card("Variation des KPI attendue vs réelle", { icon: "Scale", sub: "Chaque point est une décision · au-dessus de la diagonale = mieux que prévu" }); const ch = h("div", "mc-chart mc-h260"); sc.body.appendChild(ch); g.appendChild(sc.el);
-    c.ch.scatter(ch, rows.map(d => ({ name: `${d.decision_id} ${d.decision_type}`, x: d.expected_kpi_change_pct * 100, y: d.actual_kpi_change_pct * 100, size: d.expected_impact_tnd, color: d.actual_kpi_change_pct >= d.expected_kpi_change_pct ? c.t.good : c.t.bad })), "Variation attendue du KPI (%)", "Variation réelle du KPI (%)", p => { c.s.m.decOpen = rows[p.dataIndex]?.decision_id; c.rerender(); });
-    const tl = card("Chronologie des décisions", { icon: "Clock" }); tl.body.appendChild(h("div", "mc-timeline", ...rows.slice().sort((a, b) => b.decision_date.localeCompare(a.decision_date)).slice(0, 8).map(d => h("div", "mc-tl-item mc-tl-line", h("span", "mc-tl-date", fmt.date(d.decision_date)), h("span", null, d.decision_type), chip(d.decision_status, tone(d.decision_status)))))); g.appendChild(tl.el);
+    c.ch.scatter(ch, rows.map(d => ({ name: `${d.decision_id} ${d.decision_notes || d.decision_type}`, x: d.expected_kpi_change_pct * 100, y: d.actual_kpi_change_pct * 100, size: d.expected_impact_tnd, color: d.actual_kpi_change_pct >= d.expected_kpi_change_pct ? c.t.good : c.t.bad })), "Variation attendue du KPI (%)", "Variation réelle du KPI (%)", p => { c.s.m.decOpen = rows[p.dataIndex]?.decision_id; c.rerender(); });
+    const tl = card("Chronologie des décisions", { icon: "Clock" }); tl.body.appendChild(h("div", "mc-timeline", ...rows.slice().sort((a, b) => b.decision_date.localeCompare(a.decision_date)).slice(0, 8).map(d => h("div", "mc-tl-item mc-tl-line", h("span", "mc-tl-date", fmt.date(d.decision_date)), h("span", { title: d.decision_type }, d.decision_notes || d.decision_type), chip(d.decision_status, tone(d.decision_status)))))); g.appendChild(tl.el);
     const ts = c.m<TableState>("decTable", () => newTableState("decision_date", true, 10));
     el.appendChild(dataTable<Row>([
-        { key: "decision_id", label: "Décision", get: r => r.decision_id }, { key: "decision_type", label: "Type", get: r => r.decision_type }, { key: "owner", label: "Responsable", get: r => c.ix.empName(r.decision_owner_id) },
+        { key: "decision_id", label: "Décision", get: r => `${r.decision_id} ${r.decision_type} ${r.decision_notes}`, render: r => named(r.decision_notes, `${r.decision_id} · ${r.decision_type}`) }, { key: "owner", label: "Responsable", get: r => c.ix.empName(r.decision_owner_id) },
         { key: "decision_status", label: "Statut", get: r => r.decision_status, render: r => chip(r.decision_status, tone(r.decision_status)) },
         { key: "expected_impact_tnd", label: "Impact attendu", get: r => r.expected_impact_tnd, num: true, render: r => fmt.compact(r.expected_impact_tnd) },
         { key: "expected_kpi_change_pct", label: "Δ KPI attendu", get: r => r.expected_kpi_change_pct, num: true, render: r => fmt.pct(r.expected_kpi_change_pct) },
@@ -455,7 +455,7 @@ export function decisions(c: Ctx, el: HTMLElement): void {
         ...(canDelete ? [{ key: "del", label: "", get: () => "", render: (r: Row) => rowActions(c, "decisions", r.decision_id, null, () => del(r)) }] : [])
     ], rows, ts, () => c.rerender(), { id: "dec", onRow: r => { c.s.m.decOpen = r.decision_id; c.rerender(); } }));
     const op = c.s.m.decOpen ? c.d.decisions.find(d => d.decision_id === c.s.m.decOpen) : undefined;
-    if (op) { drawer(c.overlay, `${op.decision_id} · ${op.decision_type}`, h("div", "mc-inspector", h("dl", "mc-kv", ...([["Responsable", c.ix.empName(op.decision_owner_id)], ["Département", c.ix.deptName(op.department_id)], ["Date", fmt.date(op.decision_date)], ["Statut", op.decision_status], ["Hypothèse / impact attendu", fmt.money(op.expected_impact_tnd)], ["Variation attendue du KPI", fmt.pct(op.expected_kpi_change_pct)], ["Variation réelle du KPI", fmt.pct(op.actual_kpi_change_pct)], ["Écart", fmt.pct(op.actual_kpi_change_pct - op.expected_kpi_change_pct)], ["Date de revue", op.review_date ? fmt.date(op.review_date) : fmt.date(addMonths(op.decision_date, 3)) + " (décision + 3 mois)"], ["Enseignements / notes", op.decision_notes]] as Array<[string, string]>).flatMap(([k, v]) => [h("dt", null, k), h("dd", null, v)]))), () => { c.s.m.decOpen = ""; c.rerender(); }, { icon: "Scale", actions: canDelete ? [btn("Supprimer", { small: true, kind: "danger", icon: "Trash", onClick: () => del(op) })] : [] }); }
+    if (op) { drawer(c.overlay, op.decision_notes || `${op.decision_id} · ${op.decision_type}`, h("div", "mc-inspector", h("dl", "mc-kv", ...([["Responsable", c.ix.empName(op.decision_owner_id)], ["Département", c.ix.deptName(op.department_id)], ["Date", fmt.date(op.decision_date)], ["Statut", op.decision_status], ["Hypothèse / impact attendu", fmt.money(op.expected_impact_tnd)], ["Variation attendue du KPI", fmt.pct(op.expected_kpi_change_pct)], ["Variation réelle du KPI", fmt.pct(op.actual_kpi_change_pct)], ["Écart", fmt.pct(op.actual_kpi_change_pct - op.expected_kpi_change_pct)], ["Date de revue", op.review_date ? fmt.date(op.review_date) : fmt.date(addMonths(op.decision_date, 3)) + " (décision + 3 mois)"], ["Enseignements / notes", op.decision_notes]] as Array<[string, string]>).flatMap(([k, v]) => [h("dt", null, k), h("dd", null, v)]))), () => { c.s.m.decOpen = ""; c.rerender(); }, { icon: "Scale", actions: canDelete ? [btn("Supprimer", { small: true, kind: "danger", icon: "Trash", onClick: () => del(op) })] : [] }); }
     const form = c.s.m.decForm as Row | undefined;
     if (form) {
         const close = (): void => { c.s.m.decForm = undefined; c.rerender(); };
@@ -509,14 +509,20 @@ export function notifDrawer(c: Ctx, host: HTMLElement): void {
 const LINKABLE: Record<string, { table: keyof Ctx["d"]; id: string; label: (r: Row, c: Ctx) => string }> = {
     "Projet": { table: "projects", id: "project_id", label: r => r.project_name },
     "Tâche": { table: "tasks", id: "task_id", label: r => r.task_title },
-    "Risque": { table: "risk_register", id: "risk_id", label: r => `${r.risk_category} · ${r.severity}` },
-    "Décision": { table: "decisions", id: "decision_id", label: r => r.decision_type },
+    "Risque": { table: "risk_register", id: "risk_id", label: r => r.risk_description || `${r.risk_category} · ${r.severity}` },
+    "Décision": { table: "decisions", id: "decision_id", label: r => r.decision_notes || r.decision_type },
     "KPI": { table: "kpi_targets", id: "target_id", label: (r, c) => `${c.ix.deptName(r.department_id)} · ${fmt.date(r.month_start)}` },
     "Dossier": { table: "investigation_cases", id: "case_id", label: r => r.case_title },
 };
 function linkOptions(c: Ctx, type: string): Array<{ value: string; label: string }> {
     const l = LINKABLE[type];
     return l ? (c.d[l.table] as Row[]).map(r => ({ value: String(r[l.id]), label: `${r[l.id]} · ${l.label(r, c)}` })) : [];
+}
+/** The name of the record a comment is about; its code when the record is gone. */
+function itemName(c: Ctx, type: string, ref: string): string {
+    const kpi = /^KPI-(D\d+)-(\d{4})(\d{2})$/.exec(ref); if (kpi) { return `${c.ix.deptName(kpi[1])} · ${monthLabel(`${kpi[2]}-${kpi[3]}`)}`; }
+    const l = LINKABLE[type], r = l ? (c.d[l.table] as Row[]).find(x => String(x[l.id]) === ref) : undefined;
+    return r ? String(l.label(r, c)) : ref;
 }
 export function collab(c: Ctx, el: HTMLElement): void {
     const f = c.m<Record<string, string>>("colF", () => ({ type: "", item: "" }));
@@ -536,12 +542,12 @@ export function collab(c: Ctx, el: HTMLElement): void {
         threads.body.appendChild(head);
         if (isOpen) {
             const list = h("div", "mc-thread-list");
-            discussions.forEach(([ref, l]) => { const row = h("div", `mc-ins-row mc-click${f.item === ref && f.type === type ? " mc-on" : ""}`, h("span", null, ref), chip(String(l.length), "muted")); row.onclick = (): void => { const same = f.item === ref && f.type === type; f.type = same ? "" : type; f.item = same ? "" : ref; c.rerender(); }; list.appendChild(row); });
+            discussions.forEach(([ref, l]) => { const row = h("div", `mc-ins-row mc-click${f.item === ref && f.type === type ? " mc-on" : ""}`, h("span", { title: ref }, itemName(c, type, ref)), chip(String(l.length), "muted")); row.onclick = (): void => { const same = f.item === ref && f.type === type; f.type = same ? "" : type; f.item = same ? "" : ref; c.rerender(); }; list.appendChild(row); });
             threads.body.appendChild(list);
         }
     });
     g.appendChild(threads.el);
-    const feed = card(f.item ? `Discussion · ${f.type} ${f.item}` : "Tous les commentaires", { icon: "MessageSquare" });
+    const feed = card(f.item ? `Discussion · ${f.type} · ${itemName(c, f.type, f.item)}` : "Tous les commentaires", { icon: "MessageSquare" });
     const ta = h("textarea", { class: "mc-input mc-textarea", placeholder: "Écrivez un commentaire… tapez @ pour mentionner quelqu'un", "data-focus": "col-text", "aria-label": "Commentaire" }) as HTMLTextAreaElement;
     ta.value = draft.text;
     const mention = h("div", "mc-mentions");
@@ -589,7 +595,7 @@ export function collab(c: Ctx, el: HTMLElement): void {
     const commentActions = (r: Row): HTMLElement => rowActions(c, "collaboration_comments", r.comment_id,
         c.app.commentAuthors[String(r.comment_id)]?.mine ? (): void => { edit.id = r.comment_id; edit.text = String(r.comment_text); c.rerender(); } : null,
         () => askDelete(c, { table: "collaboration_comments", id: r.comment_id, label: `le commentaire de ${author(r)}`, module: "Collaboration" }));
-    items.slice(0, 40).forEach(r => feed.body.appendChild(h("div", "mc-comment", h("div", "mc-avatar-sm", author(r).slice(0, 1).toUpperCase()), h("div", "mc-grow", h("div", null, h("b", null, author(r)), h("span", "mc-small mc-muted", ` · ${fmt.date(r.comment_date)} · ${r.comment_type} sur ${r.linked_item_type} ${r.linked_item_reference}`)), commentBody(r)), commentActions(r))));
+    items.slice(0, 40).forEach(r => feed.body.appendChild(h("div", "mc-comment", h("div", "mc-avatar-sm", author(r).slice(0, 1).toUpperCase()), h("div", "mc-grow", h("div", null, h("b", null, author(r)), h("span", "mc-small mc-muted", ` · ${fmt.date(r.comment_date)} · ${r.comment_type} sur ${r.linked_item_type} « ${itemName(c, r.linked_item_type, String(r.linked_item_reference))} »`)), commentBody(r)), commentActions(r))));
     if (!items.length) { feed.body.appendChild(empty("Aucun commentaire sur cet élément pour l'instant.", "MessageSquare")); }
     g.appendChild(feed.el);
     deleteModal(c);

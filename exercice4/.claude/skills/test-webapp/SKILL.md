@@ -16,7 +16,7 @@ node exercice4\tools\e2e.js [outDir] [email] [password]     # default: demo acco
 Expect **PASS 16/16**. It checks:
 - the login page, and that a wrong password is refused;
 - that the dashboard loads;
-- that the 12-month revenue is **30.90M TND** and the ribbon shows **120 · 31 critical**, the same as Power BI;
+- that the 12-month revenue is **6,70 M TND** and the ribbon shows **27 · 7 critiques** (the web app's own data set);
 - that all 33 modules render;
 - a task created through the UI: visible on the board, returned by the API from MySQL, still found after a reload;
 - that the light theme is kept after a reload, and that there are no JavaScript errors;
@@ -41,7 +41,7 @@ They cover:
 
 ## 3. API feeds = Power BI feeds
 
-Get a token with `POST /api/auth/login`, save `GET /api/feeds` to a file, then compare it with `exercice3/tools/csv-feeds.js`. Rows are compared sorted. The expected result is 0 tables differing out of 31. That comparison has already passed once, with the snippet used during the build. If you change typing in `MissionData::value()`, run it again.
+(Before December 2026, with exercice3's full data. The web app now has its own smaller data set, so this no longer applies as is.) Get a token with `POST /api/auth/login`, save `GET /api/feeds` to a file, then compare it with `exercice3/tools/csv-feeds.js`. Rows are compared sorted. The expected result is 0 tables differing out of 31. That comparison has already passed once, with the snippet used during the build. If you change typing in `MissionData::value()`, run it again.
 
 ## Cleanup
 

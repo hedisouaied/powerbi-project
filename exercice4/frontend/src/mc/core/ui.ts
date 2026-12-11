@@ -167,6 +167,8 @@ export function bar(frac: number | null, tone = "accent"): HTMLElement {
 }
 
 // ---------------------------------------------------------------- KPI tile with count-up
+/** A record in a list: its name first, its code below. */
+export function named(name: string, code: string): HTMLElement { return h("div", "mc-named", h("span", "mc-named-title", name || code), name ? h("span", "mc-small mc-muted", code) : null); }
 export interface KpiSpec { id: string; label: string; value: number | null; format: (v: number) => string; delta?: number | null; deltaGood?: boolean; spark?: number[]; icon: string; note?: string; onClick?: () => void; tone?: string }
 export function kpiTile(k: KpiSpec): HTMLElement {
     const val = h("div", { class: "mc-kpi-value", "data-count": k.value === null ? null : String(k.value) }, k.value === null ? "—" : k.format(k.value));

@@ -21,11 +21,11 @@ class DataApiTest extends TestCase
         $this->token = User::factory()->create(['name' => 'Test Analyst'])->createToken('dashboard')->plainTextToken;
     }
 
-    public function test_import_matches_the_power_bi_reference_values(): void
+    public function test_import_gives_the_expected_totals(): void
     {
         $this->assertSame(0, Artisan::call('mc:import', ['--check' => true]));
-        $this->assertSame(1800, DB::table('sales_orders')->count());
-        $this->assertSame(3560, DB::table('sales_order_items')->count());
+        $this->assertSame(450, DB::table('sales_orders')->count());
+        $this->assertSame(872, DB::table('sales_order_items')->count());
     }
 
     public function test_feeds_return_31_tables_in_columnar_format_without_salary(): void
@@ -35,7 +35,7 @@ class DataApiTest extends TestCase
         $feeds = $response->json('feeds');
         $this->assertCount(31, $feeds);
         $this->assertSame(['c', 'r'], array_keys($feeds['sales_orders']));
-        $this->assertCount(1800, $feeds['sales_orders']['r']);
+        $this->assertCount(450, $feeds['sales_orders']['r']);
         $this->assertNotContains('monthly_salary_tnd', $feeds['employees']['c']);
         $first = array_combine($feeds['sales_orders']['c'], $feeds['sales_orders']['r'][3]);
         $this->assertSame('O00004', $first['order_id']);
@@ -58,23 +58,23 @@ class DataApiTest extends TestCase
     public function test_data_is_imported_in_french(): void
     {
         $this->assertDatabaseHas('departments', ['department_id' => 'D02', 'department_name' => 'Ventes']);
-        $this->assertDatabaseHas('tasks', ['task_id' => 'T0001', 'task_title' => 'Tâche 001', 'task_status' => 'À planifier', 'priority' => 'Critique']);
-        $this->assertDatabaseHas('customers', ['customer_id' => 'C0001', 'customer_name' => 'Client 0001']);
+        $this->assertDatabaseHas('tasks', ['task_id' => 'T0001', 'task_title' => "Faire l'inventaire du réseau actuel", 'task_status' => 'Terminé']);
+        $this->assertDatabaseHas('customers', ['customer_id' => 'C0001', 'customer_name' => 'Clinique El Amal', 'industry' => 'Santé']);
         $this->assertDatabaseMissing('sales_orders', ['order_status' => 'Completed']);
-        $this->assertSame(0, Artisan::call('mc:import', ['--check' => true]), 'French statuses still give the Power BI totals');
+        $this->assertSame(0, Artisan::call('mc:import', ['--check' => true]), 'French statuses still give the expected totals');
     }
 
     public function test_feeds_reflect_writes(): void
     {
         $api = $this->withToken($this->token);
         $before = $api->getJson('/api/feeds')->json('version');
-        $api->patchJson('/api/tables/tasks/T0001', ['task_status' => 'Terminé'])->assertOk();
+        $api->patchJson('/api/tables/tasks/T0001', ['task_status' => 'Bloqué'])->assertOk();
         $after = $api->getJson('/api/feeds');
 
         $this->assertGreaterThan($before, $after->json('version'));
         $feed = $after->json('feeds.tasks');
         $row = array_combine($feed['c'], $feed['r'][0]);
-        $this->assertSame('Terminé', $row['task_status']);
+        $this->assertSame('Bloqué', $row['task_status']);
     }
 
     public function test_foreign_keys_are_enforced_and_read_only_tables_are_protected(): void

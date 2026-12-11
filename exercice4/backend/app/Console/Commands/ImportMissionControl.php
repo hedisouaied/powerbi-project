@@ -5,19 +5,23 @@ namespace App\Console\Commands;
 use App\Support\MissionData;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
- * Loads the 32 CSV files (database/data, copied from exercice3) into MySQL, then checks every foreign key
- * and the reference values that Power BI shows. Run: php artisan mc:import
+ * Loads the 32 CSV files (database/data, built by tools/gen-data.js) into MySQL, then checks every foreign key
+ * and the expected totals (expected.json). Run: php artisan mc:import
  */
 class ImportMissionControl extends Command
 {
-    protected $signature = 'mc:import {--check : only run the checks} {--if-empty : import only when the database has no orders yet (safe on every deploy)}';
+    protected $signature = 'mc:import {--check : only run the checks} {--if-empty : import only when the database has no orders yet (safe on every deploy)} {--replace= : replace existing data once, after copying every table to backup_<name>_*}';
 
     protected $description = 'Importe les fichiers CSV Mission Control (traduits en français) et vérifie relations et totaux';
 
     public function handle(): int
     {
+        if ($this->option('replace')) {
+            return $this->replaceOnce((string) $this->option('replace'));
+        }
         if ($this->option('if-empty') && DB::table('sales_orders')->exists() && $this->hasFrenchData()) {
             $this->info('Données déjà chargées : import ignoré (les modifications des utilisateurs sont conservées).');
 
@@ -26,6 +30,35 @@ class ImportMissionControl extends Command
         if (! $this->option('check')) {
             $this->import();
         }
+
+        return $this->check() ? self::SUCCESS : self::FAILURE;
+    }
+
+    /**
+     * Loads a new data set over existing data (Railway: variable MC_REPLACE_DATA, see docker/start.sh).
+     * The backup tables also mark the replacement as done, so a restart never wipes later edits.
+     */
+    private function replaceOnce(string $name): int
+    {
+        if (! preg_match('/^[a-z0-9_]{1,20}$/', $name)) {
+            $this->error('Nom invalide : lettres minuscules, chiffres et _ (20 au plus).');
+
+            return self::FAILURE;
+        }
+        $tables = array_keys(MissionData::tables());
+        $last = "backup_{$name}_".end($tables);
+        if (Schema::hasTable($last)) {
+            $this->info("Remplacement « {$name} » déjà fait : données conservées.");
+
+            return self::SUCCESS;
+        }
+        foreach ($tables as $table) {
+            $copy = "backup_{$name}_{$table}";
+            Schema::dropIfExists($copy);
+            DB::statement("CREATE TABLE `{$copy}` AS SELECT * FROM `{$table}`");
+        }
+        $this->info(count($tables).' tables copiées dans backup_'.$name.'_*');
+        DB::transaction(fn () => $this->import());
 
         return $this->check() ? self::SUCCESS : self::FAILURE;
     }
@@ -122,21 +155,22 @@ class ImportMissionControl extends Command
             }
         }
         $this->info('relations : '.count(config('mission_control.relationships')).' vérifiées, '.$orphans.' ligne(s) orpheline(s) sur les clés étrangères');
-        // same reference values as the Power BI model (exercice3 CLAUDE.md)
+        // totals written by tools/gen-data.js with the CSV files
+        $want = json_decode((string) file_get_contents(database_path('data/expected.json')), true);
         $rev = (float) DB::table('sales_orders')->whereIn('order_status', ['Terminé', 'En traitement'])->sum('net_amount_tnd');
         $gross = (float) DB::table('sales_orders')->whereIn('order_status', ['Terminé', 'En traitement'])->sum('gross_amount_tnd');
         $inc = DB::table('incidents')->whereIn('incident_status', ['Ouvert', 'En investigation'])->count();
         $alerts = DB::table('alerts')->whereIn('alert_status', ['Nouveau', 'En cours', 'Pris en compte'])->count();
         $checks = [
-            ['CA net', round($rev, 2), 61746871.96],
-            ['CA brut', round($gross, 2), 73550210.26],
-            ['incidents ouverts', $inc, 120],
-            ['alertes ouvertes', $alerts, 210],
+            ['CA net', round($rev, 2), $want['net_revenue']],
+            ['CA brut', round($gross, 2), $want['gross_revenue']],
+            ['incidents ouverts', $inc, $want['open_incidents']],
+            ['alertes ouvertes', $alerts, $want['open_alerts']],
         ];
-        foreach ($checks as [$label, $got, $want]) {
-            $match = abs($got - $want) < 0.01;
+        foreach ($checks as [$label, $got, $expected]) {
+            $match = abs($got - $expected) < 0.01;
             $ok = $ok && $match;
-            $this->line(sprintf('  %-16s %16s  %s', $label, number_format($got, 2, ',', ' '), $match ? 'identique à Power BI' : "ATTENDU {$want}"));
+            $this->line(sprintf('  %-16s %16s  %s', $label, number_format($got, 2, ',', ' '), $match ? 'conforme' : "ATTENDU {$expected}"));
         }
 
         return $ok;

@@ -7,7 +7,7 @@ import { prevKpis } from "../app";
 import { Row } from "../core/data";
 import { addMonths, anomalies, day, decomposeRevenue, forecast as runForecast, graph, groupBy, isRevenue, KPI_DEPS, kpis, month, monthLabel, monthRange, OPEN_RISK, path, revenueByMonth, riskByCategory, riskScore, sum, whatChanged, GEdge, GNode } from "../core/engine";
 import { STATUS_TONE } from "../core/theme";
-import { btn, card, chip, dataTable, empty, fmt, h, icon, iconBtn, input, newTableState, s, select, tabs, TableState } from "../core/ui";
+import { named, btn, card, chip, dataTable, empty, fmt, h, icon, iconBtn, input, newTableState, s, select, tabs, TableState } from "../core/ui";
 
 const tone = (x: string): string => STATUS_TONE[x] ?? "muted";
 const sevTone = (x: string): string => (x === "Critique" ? "bad" : x === "Élevée" ? "warn" : x === "Moyenne" ? "info" : "muted");
@@ -164,7 +164,7 @@ export function detective(c: Ctx, el: HTMLElement): void {
     const list = card("Dossiers", { icon: "FolderSearch" });
     const demo = h("button", { class: `mc-ins-row mc-click${caseId === "DEMO" ? " mc-on" : ""}`, type: "button" }, h("span", null, h("b", null, "DÉMO · anomalie de montant de la commande O00004")), chip("Scénario", "info")); demo.onclick = (): void => { c.s.m.caseId = "DEMO"; c.rerender(); }; list.body.appendChild(demo);
     const ts = c.m<TableState>("caseTable", () => newTableState("severity", false, 8));
-    list.body.appendChild(dataTable<Row>([{ key: "case_id", label: "Dossier", get: r => r.case_id }, { key: "case_type", label: "Type", get: r => r.case_type }, { key: "severity", label: "Grav.", get: r => r.severity, render: r => chip(r.severity, sevTone(r.severity)) }, { key: "case_status", label: "Statut", get: r => r.case_status, render: r => chip(c.s.m[`cs_${r.case_id}`] ?? r.case_status, tone(c.s.m[`cs_${r.case_id}`] ?? r.case_status)) }], c.d.investigation_cases, ts, () => c.rerender(), { onRow: r => { c.s.m.caseId = r.case_id; c.rerender(); }, active: r => r.case_id === caseId, id: "cases" }));
+    list.body.appendChild(dataTable<Row>([{ key: "case_id", label: "Dossier", get: r => `${r.case_id} ${r.case_type} ${r.case_title}`, render: r => named(r.case_title, `${r.case_id} · ${r.case_type}`) }, { key: "severity", label: "Grav.", get: r => r.severity, render: r => chip(r.severity, sevTone(r.severity)) }, { key: "case_status", label: "Statut", get: r => r.case_status, render: r => chip(c.s.m[`cs_${r.case_id}`] ?? r.case_status, tone(c.s.m[`cs_${r.case_id}`] ?? r.case_status)) }], c.d.investigation_cases, ts, () => c.rerender(), { onRow: r => { c.s.m.caseId = r.case_id; c.rerender(); }, active: r => r.case_id === caseId, id: "cases" }));
     const main = h("div", "mc-col");
     el.appendChild(h("div", "mc-grid mc-g-detective", list.el, main));
     if (caseId === "DEMO") {
@@ -235,7 +235,7 @@ export function risk(c: Ctx, el: HTMLElement): void {
         const ts = c.m<TableState>("riskTable", () => newTableState("score", true, 10));
         el.appendChild(h("div", "mc-row-gap", sel ? chip(`Catégorie : ${sel}`, "info") : null, sel ? btn("Effacer", { small: true, icon: "X", onClick: () => { c.s.m.riskCat = ""; c.rerender(); } }) : null));
         el.appendChild(dataTable<Row>([
-            { key: "risk_id", label: "Risque", get: r => r.risk_id }, { key: "risk_category", label: "Catégorie", get: r => r.risk_category }, { key: "severity", label: "Gravité", get: r => r.severity, render: r => chip(r.severity, sevTone(r.severity)) },
+            { key: "risk_id", label: "Risque", get: r => `${r.risk_id} ${r.risk_description}`, render: r => named(r.risk_description, r.risk_id) }, { key: "risk_category", label: "Catégorie", get: r => r.risk_category }, { key: "severity", label: "Gravité", get: r => r.severity, render: r => chip(r.severity, sevTone(r.severity)) },
             { key: "confidence_score", label: "Confiance", get: r => r.confidence_score, num: true, render: r => fmt.pct(r.confidence_score, 0) },
             { key: "estimated_exposure_tnd", label: "Exposition", get: r => r.estimated_exposure_tnd, num: true, render: r => fmt.compact(r.estimated_exposure_tnd) },
             { key: "score", label: "Score", get: r => riskScore(r, max).score, num: true, render: r => h("span", { class: "mc-score", title: riskScore(r, max).parts }, String(riskScore(r, max).score)) },

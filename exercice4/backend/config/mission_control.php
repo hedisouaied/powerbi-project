@@ -42,10 +42,10 @@ return [
                 [
                     'name' => 'event_details',
                     'type' => 'S',
-                    'max' => 19,
+                    'max' => 97,
                 ],
             ],
-            'rows' => 1000,
+            'rows' => 250,
             'feed' => true,
             'feedColumns' => [
                 'activity_id',
@@ -94,7 +94,7 @@ return [
                 [
                     'name' => 'alert_description',
                     'type' => 'S',
-                    'max' => 39,
+                    'max' => 79,
                 ],
                 [
                     'name' => 'confidence_score',
@@ -102,7 +102,7 @@ return [
                     'max' => 4,
                 ],
             ],
-            'rows' => 300,
+            'rows' => 75,
             'feed' => true,
             'feedColumns' => [
                 'alert_id',
@@ -162,10 +162,10 @@ return [
                 [
                     'name' => 'request_description',
                     'type' => 'S',
-                    'max' => 20,
+                    'max' => 50,
                 ],
             ],
-            'rows' => 100,
+            'rows' => 25,
             'feed' => true,
             'feedColumns' => [
                 'approval_id',
@@ -191,7 +191,7 @@ return [
                 [
                     'name' => 'event_title',
                     'type' => 'S',
-                    'max' => 21,
+                    'max' => 39,
                 ],
                 [
                     'name' => 'event_type',
@@ -201,7 +201,7 @@ return [
                 [
                     'name' => 'priority',
                     'type' => 'S',
-                    'max' => 8,
+                    'max' => 6,
                 ],
                 [
                     'name' => 'start_datetime',
@@ -231,7 +231,7 @@ return [
                 [
                     'name' => 'related_task_id',
                     'type' => 'S',
-                    'max' => 5,
+                    'max' => 0,
                 ],
                 [
                     'name' => 'location_or_meeting_link',
@@ -241,7 +241,7 @@ return [
                 [
                     'name' => 'event_status',
                     'type' => 'S',
-                    'max' => 11,
+                    'max' => 9,
                 ],
                 [
                     'name' => 'recurrence_pattern',
@@ -251,12 +251,12 @@ return [
                 [
                     'name' => 'reminder_setting',
                     'type' => 'S',
-                    'max' => 11,
+                    'max' => 10,
                 ],
                 [
                     'name' => 'event_description',
                     'type' => 'S',
-                    'max' => 23,
+                    'max' => 60,
                 ],
                 [
                     'name' => 'data_origin',
@@ -269,7 +269,7 @@ return [
                     'max' => 0,
                 ],
             ],
-            'rows' => 240,
+            'rows' => 60,
             'feed' => true,
             'feedColumns' => [
                 'event_id',
@@ -316,12 +316,12 @@ return [
                 [
                     'name' => 'linked_item_reference',
                     'type' => 'S',
-                    'max' => 9,
+                    'max' => 14,
                 ],
                 [
                     'name' => 'comment_text',
                     'type' => 'S',
-                    'max' => 22,
+                    'max' => 62,
                 ],
                 [
                     'name' => 'comment_type',
@@ -329,7 +329,7 @@ return [
                     'max' => 13,
                 ],
             ],
-            'rows' => 200,
+            'rows' => 50,
             'feed' => true,
             'feedColumns' => [
                 'comment_id',
@@ -391,7 +391,7 @@ return [
                     'max' => 4,
                 ],
             ],
-            'rows' => 800,
+            'rows' => 200,
             'feed' => true,
             'feedColumns' => [
                 'interaction_id',
@@ -417,7 +417,7 @@ return [
                 [
                     'name' => 'customer_name',
                     'type' => 'S',
-                    'max' => 13,
+                    'max' => 31,
                 ],
                 [
                     'name' => 'customer_segment',
@@ -450,7 +450,7 @@ return [
                     'max' => 9,
                 ],
             ],
-            'rows' => 300,
+            'rows' => 75,
             'feed' => true,
             'feedColumns' => [
                 'customer_id',
@@ -495,7 +495,7 @@ return [
                 [
                     'name' => 'issue_description',
                     'type' => 'S',
-                    'max' => 32,
+                    'max' => 43,
                 ],
                 [
                     'name' => 'detected_date',
@@ -503,7 +503,7 @@ return [
                     'max' => 10,
                 ],
             ],
-            'rows' => 90,
+            'rows' => 22,
             'feed' => true,
             'feedColumns' => [
                 'issue_id',
@@ -619,10 +619,10 @@ return [
                 [
                     'name' => 'decision_notes',
                     'type' => 'S',
-                    'max' => 35,
+                    'max' => 59,
                 ],
             ],
-            'rows' => 100,
+            'rows' => 25,
             'feed' => true,
             'feedColumns' => [
                 'decision_id',
@@ -765,7 +765,7 @@ return [
                 [
                     'name' => 'employee_name',
                     'type' => 'S',
-                    'max' => 12,
+                    'max' => 14,
                 ],
                 [
                     'name' => 'department_id',
@@ -798,7 +798,7 @@ return [
                     'max' => 10,
                 ],
             ],
-            'rows' => 80,
+            'rows' => 20,
             'feed' => true,
             'feedColumns' => [
                 'employee_id',
@@ -822,7 +822,7 @@ return [
                 [
                     'name' => 'source_entity_type',
                     'type' => 'S',
-                    'max' => 10,
+                    'max' => 8,
                 ],
                 [
                     'name' => 'source_entity_id',
@@ -842,7 +842,7 @@ return [
                 [
                     'name' => 'target_entity_id',
                     'type' => 'S',
-                    'max' => 7,
+                    'max' => 6,
                 ],
                 [
                     'name' => 'relationship_strength',
@@ -855,7 +855,7 @@ return [
                     'max' => 25,
                 ],
             ],
-            'rows' => 500,
+            'rows' => 125,
             'feed' => true,
             'feedColumns' => [
                 'relationship_id',
@@ -913,7 +913,7 @@ return [
                     'max' => 9,
                 ],
             ],
-            'rows' => 700,
+            'rows' => 175,
             'feed' => true,
             'feedColumns' => [
                 'expense_id',
@@ -975,7 +975,7 @@ return [
                     'max' => 15,
                 ],
             ],
-            'rows' => 220,
+            'rows' => 55,
             'feed' => true,
             'feedColumns' => [
                 'incident_id',
@@ -1034,7 +1034,7 @@ return [
                     'max' => 4,
                 ],
             ],
-            'rows' => 600,
+            'rows' => 150,
             'feed' => true,
             'feedColumns' => [
                 'product_id',
@@ -1058,7 +1058,7 @@ return [
                 [
                     'name' => 'case_title',
                     'type' => 'S',
-                    'max' => 22,
+                    'max' => 64,
                 ],
                 [
                     'name' => 'case_type',
@@ -1093,7 +1093,7 @@ return [
                 [
                     'name' => 'case_summary',
                     'type' => 'S',
-                    'max' => 16,
+                    'max' => 93,
                 ],
                 [
                     'name' => 'review_status',
@@ -1101,7 +1101,7 @@ return [
                     'max' => 12,
                 ],
             ],
-            'rows' => 100,
+            'rows' => 25,
             'feed' => true,
             'feedColumns' => [
                 'case_id',
@@ -1143,7 +1143,7 @@ return [
                 [
                     'name' => 'source_record_reference',
                     'type' => 'S',
-                    'max' => 9,
+                    'max' => 8,
                 ],
                 [
                     'name' => 'relevance_level',
@@ -1158,7 +1158,7 @@ return [
                 [
                     'name' => 'evidence_summary',
                     'type' => 'S',
-                    'max' => 27,
+                    'max' => 79,
                 ],
                 [
                     'name' => 'evidence_status',
@@ -1166,7 +1166,7 @@ return [
                     'max' => 10,
                 ],
             ],
-            'rows' => 300,
+            'rows' => 75,
             'feed' => true,
             'feedColumns' => [
                 'evidence_id',
@@ -1202,7 +1202,7 @@ return [
                 [
                     'name' => 'revenue_target_tnd',
                     'type' => 'C',
-                    'max' => 9,
+                    'max' => 8,
                 ],
                 [
                     'name' => 'gross_margin_target_pct',
@@ -1243,7 +1243,7 @@ return [
                 [
                     'name' => 'mission_title',
                     'type' => 'S',
-                    'max' => 20,
+                    'max' => 46,
                 ],
                 [
                     'name' => 'mission_category',
@@ -1268,7 +1268,7 @@ return [
                 [
                     'name' => 'target_value_tnd',
                     'type' => 'C',
-                    'max' => 9,
+                    'max' => 6,
                 ],
                 [
                     'name' => 'progress_pct',
@@ -1291,7 +1291,7 @@ return [
                     'max' => 10,
                 ],
             ],
-            'rows' => 60,
+            'rows' => 15,
             'feed' => true,
             'feedColumns' => [
                 'mission_id',
@@ -1334,7 +1334,7 @@ return [
                 [
                     'name' => 'notification_message',
                     'type' => 'S',
-                    'max' => 24,
+                    'max' => 79,
                 ],
                 [
                     'name' => 'read_status',
@@ -1357,7 +1357,7 @@ return [
                     'max' => 11,
                 ],
             ],
-            'rows' => 250,
+            'rows' => 62,
             'feed' => true,
             'feedColumns' => [
                 'notification_id',
@@ -1416,7 +1416,7 @@ return [
                     'max' => 10,
                 ],
             ],
-            'rows' => 1800,
+            'rows' => 450,
             'feed' => true,
             'feedColumns' => [
                 'payment_id',
@@ -1440,7 +1440,7 @@ return [
                 [
                     'name' => 'product_name',
                     'type' => 'S',
-                    'max' => 24,
+                    'max' => 34,
                 ],
                 [
                     'name' => 'category',
@@ -1455,12 +1455,12 @@ return [
                 [
                     'name' => 'list_price_tnd',
                     'type' => 'C',
-                    'max' => 7,
+                    'max' => 4,
                 ],
                 [
                     'name' => 'unit_cost_tnd',
                     'type' => 'C',
-                    'max' => 7,
+                    'max' => 4,
                 ],
                 [
                     'name' => 'product_status',
@@ -1468,7 +1468,7 @@ return [
                     'max' => 7,
                 ],
             ],
-            'rows' => 50,
+            'rows' => 13,
             'feed' => true,
             'feedColumns' => [
                 'product_id',
@@ -1492,7 +1492,7 @@ return [
                 [
                     'name' => 'project_name',
                     'type' => 'S',
-                    'max' => 23,
+                    'max' => 49,
                 ],
                 [
                     'name' => 'strategic_theme',
@@ -1527,7 +1527,7 @@ return [
                 [
                     'name' => 'approved_budget_tnd',
                     'type' => 'C',
-                    'max' => 9,
+                    'max' => 6,
                 ],
                 [
                     'name' => 'completion_percent',
@@ -1535,7 +1535,7 @@ return [
                     'max' => 4,
                 ],
             ],
-            'rows' => 30,
+            'rows' => 8,
             'feed' => true,
             'feedColumns' => [
                 'project_id',
@@ -1602,10 +1602,10 @@ return [
                 [
                     'name' => 'risk_description',
                     'type' => 'S',
-                    'max' => 37,
+                    'max' => 48,
                 ],
             ],
-            'rows' => 180,
+            'rows' => 45,
             'feed' => true,
             'feedColumns' => [
                 'risk_id',
@@ -1647,7 +1647,7 @@ return [
                 [
                     'name' => 'unit_price_tnd',
                     'type' => 'C',
-                    'max' => 7,
+                    'max' => 8,
                 ],
                 [
                     'name' => 'discount_rate',
@@ -1662,10 +1662,10 @@ return [
                 [
                     'name' => 'line_cost_tnd',
                     'type' => 'C',
-                    'max' => 8,
+                    'max' => 5,
                 ],
             ],
-            'rows' => 3560,
+            'rows' => 872,
             'feed' => true,
             'feedColumns' => [
                 'order_id',
@@ -1732,7 +1732,7 @@ return [
                     'max' => 10,
                 ],
             ],
-            'rows' => 1800,
+            'rows' => 450,
             'feed' => true,
             'feedColumns' => [
                 'order_id',
@@ -1811,7 +1811,7 @@ return [
                 [
                     'name' => 'goal_name',
                     'type' => 'S',
-                    'max' => 17,
+                    'max' => 43,
                 ],
                 [
                     'name' => 'goal_metric',
@@ -1826,12 +1826,12 @@ return [
                 [
                     'name' => 'target_value',
                     'type' => 'N',
-                    'max' => 9,
+                    'max' => 7,
                 ],
                 [
                     'name' => 'current_value',
                     'type' => 'N',
-                    'max' => 9,
+                    'max' => 7,
                 ],
                 [
                     'name' => 'start_date',
@@ -1849,7 +1849,7 @@ return [
                     'max' => 9,
                 ],
             ],
-            'rows' => 80,
+            'rows' => 20,
             'feed' => true,
             'feedColumns' => [
                 'goal_id',
@@ -1875,7 +1875,7 @@ return [
                 [
                     'name' => 'supplier_name',
                     'type' => 'S',
-                    'max' => 12,
+                    'max' => 22,
                 ],
                 [
                     'name' => 'supplier_category',
@@ -1903,7 +1903,7 @@ return [
                     'max' => 12,
                 ],
             ],
-            'rows' => 25,
+            'rows' => 7,
             'feed' => true,
             'feedColumns' => [
                 'supplier_id',
@@ -1942,7 +1942,7 @@ return [
                 [
                     'name' => 'task_title',
                     'type' => 'S',
-                    'max' => 13,
+                    'max' => 41,
                 ],
                 [
                     'name' => 'task_status',
@@ -1970,7 +1970,7 @@ return [
                     'max' => 11,
                 ],
             ],
-            'rows' => 400,
+            'rows' => 100,
             'feed' => true,
             'feedColumns' => [
                 'task_id',
