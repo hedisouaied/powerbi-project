@@ -1,10 +1,14 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import "@fontsource-variable/archivo/wdth.css";
 import "./mc/visual.less";
 import "./auth.css";
 import { api, getToken, setToken, setUnauthorizedHandler, User } from "./api";
 import { AuthPage } from "./AuthPage";
 import { Dashboard } from "./Dashboard";
+
+// Charts draw their text on a canvas: load the font before the first one is drawn.
+void document.fonts?.load("12px 'Archivo Variable'");
 
 function Root(): React.ReactElement {
     const [user, setUser] = useState<User | null>(null);

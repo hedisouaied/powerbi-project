@@ -4,7 +4,7 @@ This is the exercice3 Power BI dashboard rebuilt as a web app:
 - `backend/`: Laravel 13 + MySQL 8, run in **WSL Ubuntu**;
 - `frontend/`: React + TypeScript + Vite, run with **Windows Node 22**.
 
-The design and numbers must stay **identical to the Power BI dashboard**. The user asked for "same what I see in Power BI".
+The **numbers** must stay identical to the Power BI dashboard. The **look** is its own since December 2026: the user asked for a premium redesign of the web app only (see Design).
 
 ## Skills
 
@@ -20,10 +20,10 @@ Load the one that fits before starting the work (`.claude/skills/`):
 
 ## Rules
 
-**Same dashboard as Power BI.**
-- `frontend/src/mc/` is exercice3's visual code (engine, modules, `visual.less`), adapted by `tools/webify.js`.
-- Visual or calculation changes should normally be made in exercice3 too.
-- Only web concerns differ:
+**Same calculations as Power BI.**
+- `frontend/src/mc/` started as exercice3's visual code (engine, modules), adapted by `tools/webify.js`. Don't run `webify.js` again: it would overwrite the redesign.
+- Calculation changes should be made in exercice3 too. Design changes should not.
+- Besides the design, only web concerns differ:
   - API sync (`Store.sync`, `Store.revert`);
   - the signed-in user and sign-out (`App.user`, `App.onLogout`);
   - browser download (`App.exporter`);
@@ -98,10 +98,18 @@ The user asked for French everywhere: interface, API messages and the data.
 - Every page has its own URL: `/app/<route id>` (`/app/tasks`, `/app/datamgmt`…); the home page is `/app/`. Refresh, Back/Forward and direct links work. `Dashboard.tsx` maps URLs to `App.initialRoute` / `App.onRoute` and also sets the tab title.
 - The build goes to `backend/public/spa` (Vite `base: "/spa/"`), **not** `public/app`. With a real `public/app` folder, PHP's built-in server (`php artisan serve`, also on Railway) treats its index.html as the script for `/app/<page>`, and Laravel answers 404. The catch-all in `routes/web.php` serves `public/spa/index.html`.
 
+## Design (web app only)
+
+- **Look:** flat ink surfaces and hairline rules. The accent colour marks only the selected item and the main action. No gradients, glows, glass or decorative icons. Radii 5/7 px, motion 120–180 ms, font Archivo Variable.
+- **Styles:** `frontend/src/mc/visual.less` only imports `styles/base.less` (shell, controls, panels), `styles/content.less` (pages) and `styles/responsive.less`. Colours are tokens in `core/theme.ts` (`--mc-*`). The sign-in page has its own `src/auth.css`.
+- **Prefer these to another card:** `.mc-strip` (figures on one ruled line), `.mc-ledger` (rows with progress), `.mc-table`. A status is `chip()`: a small coloured square and plain words.
+- **Charts:** `series` in `core/theme.ts` is a palette checked for colour blindness in both themes. Re-check it if you change it. Chart text follows the text size setting.
+- **Settings must keep working:** dark/light, 4 accents, density, text size 85–125 %. The demo account uses light at 125 %, so check that first. Size things in `em`.
+
 ## Responsive
 
-- **No scaling any more.** `Dashboard.tsx` lets the stage fill the window and re-renders on width changes. Breakpoints live at the end of `frontend/src/mc/visual.less`: ≤ 1024 px tablet (☰ + drawer sidebar, 2-column grids), ≤ 640 px phone (one column).
-- **Desktop (> 1024 px) must look exactly like Power BI.** Put every mobile rule inside a media query.
+- **No scaling any more.** `Dashboard.tsx` lets the stage fill the window and re-renders on width changes. Breakpoints live in `frontend/src/mc/styles/responsive.less`: ≤ 1024 px tablet (☰ + drawer sidebar, 2-column grids), ≤ 640 px phone (one column).
+- **Two kinds of steps:** `@media` for tablet and phone, `@container stage (max-width: …em)` for the room left beside the menu at the chosen text size. The department and period filters must stay visible in the ribbon at every desktop width.
 - **New wide content** (tables, boards, charts) must scroll inside its card, never widen the page. `node tools/e2e-mobile.js` fails if any module overflows on phone or tablet, and names the element.
 - **Wait a few seconds after `vite build`** before running the UI tests; the first page load can hit the old build.
 

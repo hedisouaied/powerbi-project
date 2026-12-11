@@ -5,7 +5,12 @@ import { api, ApiError, User } from "./api";
 const DEMO_FORM = { name: "", email: "demo@missioncontrol.local", password: "Demo12345", password_confirmation: "" };
 const EMPTY_FORM = { name: "", email: "", password: "", password_confirmation: "" };
 
-/** Sign in / create account, in the Mission Control dark-gold design. */
+/** The mark: an orbit, open where the mission leaves it. Same drawing as App.logo(). */
+const Mark = ({ className }: { className?: string }): React.ReactElement => (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true"><path d="M20.6 6.1A11 11 0 1 0 26.9 14.2" className="orbit" /><path d="M16 17L25 8" className="orbit-path" /><circle cx="25.4" cy="7.6" r={className ? 3.1 : 1.1} className="orbit-dot" /></svg>
+);
+
+/** Sign in / create account. */
 export function AuthPage({ onSignedIn }: { onSignedIn: (user: User, token: string) => void }): React.ReactElement {
     const [mode, setMode] = useState<"login" | "register">("login");
     const [form, setForm] = useState(DEMO_FORM);
@@ -37,12 +42,12 @@ export function AuthPage({ onSignedIn }: { onSignedIn: (user: User, token: strin
 
     return (
         <div className="auth-page">
-            <div className="auth-glow" aria-hidden="true" />
             <main className="auth-card">
                 <div className="auth-brand">
-                    <svg viewBox="0 0 40 40" className="auth-logo" aria-hidden="true"><rect x="6" y="24" width="6" height="12" rx="1.5" /><rect x="15" y="16" width="6" height="20" rx="1.5" /><rect x="24" y="8" width="6" height="28" rx="1.5" /></svg>
-                    <div><div className="auth-name">Mission Control</div><div className="auth-sub">Terminal d'intelligence d'entreprise</div></div>
+                    <Mark className="auth-logo" /><div className="auth-name">Mission Control</div>
                 </div>
+                <div className="auth-main">
+                <h1>{mode === "login" ? "Connexion" : "Nouveau compte"}</h1>
                 <div className="auth-tabs" role="tablist">
                     <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "on" : ""} onClick={() => { setMode("login"); setForm(DEMO_FORM); setErrors({}); }}>Connexion</button>
                     <button type="button" role="tab" aria-selected={mode === "register"} className={mode === "register" ? "on" : ""} onClick={() => { setMode("register"); setForm(EMPTY_FORM); setErrors({}); }}>Créer un compte</button>
@@ -56,8 +61,10 @@ export function AuthPage({ onSignedIn }: { onSignedIn: (user: User, token: strin
                     {errors.form && <p className="auth-error" role="alert">{errors.form}</p>}
                     <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Veuillez patienter…" : mode === "login" ? "Se connecter" : "Créer un compte"}</button>
                 </form>
+                </div>
                 <p className="auth-foot">Données de démonstration synthétiques · montants en TND</p>
             </main>
+            <div className="auth-field-art" aria-hidden="true"><Mark /><p>Ventes, projets, risques et équipes : toute l'entreprise sur un seul poste de pilotage.</p></div>
         </div>
     );
 }

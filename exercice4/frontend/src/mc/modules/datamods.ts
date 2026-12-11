@@ -110,17 +110,17 @@ export function doctor(c: Ctx, el: HTMLElement): void {
     const reviewed = new Set(c.store.extras.reviewed);
     const issues = c.d.data_quality_issues;
     const openIssues = issues.filter(i => i.issue_status === "Ouvert" || i.issue_status === "En revue"); // same rule as the DAX measure "Open Quality Issues"
-    title(el, "Docteur des données", "Contrôles automatiques des données chargées et problèmes de qualité enregistrés. Les constats sont des signaux à vérifier, pas des conclusions.", chip(`Score ${r.score}`, r.score >= 90 ? "good" : r.score >= 70 ? "warn" : "bad"));
-    const top = h("div", "mc-grid mc-g-4"); el.appendChild(top);
-    const st = (l: string, v: string, tone = ""): HTMLElement => h("div", `mc-stat-card ${tone}`, h("span", null, l), h("b", null, v));
-    top.append(st("Score des contrôles", `${r.score} / 100`, r.score >= 90 ? "mc-tone-good" : "mc-tone-warn"), st("Contrôles en échec", String(r.checks.filter(x => x.count).length)), st("Lignes en échec", fmt.int(r.checks.reduce((a, x) => a + x.count, 0))), st("Problèmes enregistrés ouverts", `${openIssues.length} / ${issues.length}`));
+    title(el, "Docteur des données", "Contrôles automatiques des données chargées et problèmes de qualité enregistrés. Les constats sont des signaux à vérifier, pas des conclusions.", chip(`Score ${String(r.score).replace(".", ",")}`, r.score >= 90 ? "good" : r.score >= 70 ? "warn" : "bad"));
+    const top = h("div", "mc-strip"); el.appendChild(top);
+    const st = (l: string, v: string, tone = ""): HTMLElement => h("div", `mc-stat-card ${tone}`, h("b", null, v), h("span", null, l));
+    top.append(st("Score des contrôles", `${String(r.score).replace(".", ",")} / 100`, r.score >= 90 ? "mc-tone-good" : "mc-tone-warn"), st("Contrôles en échec", String(r.checks.filter(x => x.count).length)), st("Lignes en échec", fmt.int(r.checks.reduce((a, x) => a + x.count, 0))), st("Problèmes enregistrés ouverts", `${openIssues.length} / ${issues.length}`));
     el.appendChild(h("div", "mc-hint", icon("Info", 14), `Formule du score : ${r.formula}. La mesure « Quality Score » de Power BI utilise plutôt les problèmes enregistrés : 100 × (1 − problèmes ouverts pondérés ÷ tous les problèmes pondérés).`));
     el.appendChild(tabs([{ id: "checks", label: "Contrôles automatiques", count: r.checks.length }, { id: "issues", label: "Problèmes enregistrés", count: issues.length }, { id: "tables", label: "Complétude par table" }], tab, v => { c.s.m.docTab = v; c.rerender(); }));
     if (tab === "checks") {
         const list = h("div", "mc-col-stack"); el.appendChild(list);
         r.checks.forEach(ch => {
             const done = reviewed.has(ch.id);
-            const cd = card(`${ch.check}`, { icon: ch.count ? "TriangleAlert" : "CircleCheck", sub: `${ch.table} · règle : ${ch.formula}`, cls: done ? "mc-dim" : "", actions: [chip(ch.severity, ch.severity === "Critique" ? "bad" : ch.severity === "Élevée" ? "warn" : "info"), chip(`${ch.count} lignes`, ch.count ? "warn" : "good"),
+            const cd = card(`${ch.check}`, { icon: ch.count ? "TriangleAlert" : "CircleCheck", sub: `${ch.table} · règle : ${ch.formula}`, cls: done ? "mc-dim" : "", actions: [chip(ch.severity, ch.severity === "Critique" ? "bad" : ch.severity === "Élevée" ? "warn" : "info"), chip(`${ch.count} ligne${ch.count > 1 ? "s" : ""}`, ch.count ? "warn" : "good"),
                 ch.count ? btn(done ? "Rouvrir" : "Marquer comme examiné", { small: true, icon: done ? "RotateCcw" : "Check", onClick: () => { c.store.toggle("reviewed", ch.id, "Docteur des données"); c.toast(done ? "Contrôle rouvert" : "Marqué comme examiné"); c.rerender(); } }) : null].filter(Boolean) as Node[] });
             if (ch.count) {
                 const ex = h("div", "mc-row-gap mc-wrap", h("span", "mc-small mc-muted", "Exemples :"));

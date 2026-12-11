@@ -226,7 +226,7 @@ export function risk(c: Ctx, el: HTMLElement): void {
     if (tab === "radar") {
         const cats = riskByCategory(c.ix, c.ec.dept); const sel = c.m<string>("riskCat", () => "");
         const g = h("div", "mc-grid mc-g-2"); el.appendChild(g);
-        const rc = card("Score des risques ouverts par catégorie", { icon: "Radar", sub: "score = 100 × severity weight × confidence × exposure factor (0.3 + 0.7 × log-scaled exposure) · averaged over open risks" }); const chEl = h("div", "mc-chart mc-h300"); rc.body.appendChild(chEl); g.appendChild(rc.el);
+        const rc = card("Score des risques ouverts par catégorie", { icon: "Radar", sub: "Moyenne des risques ouverts : 100 × gravité × confiance × exposition (échelle logarithmique)" }); const chEl = h("div", "mc-chart mc-h300"); rc.body.appendChild(chEl); g.appendChild(rc.el);
         c.ch.radar(chEl, cats.map(x => ({ name: x.cat, max: 100 })), [{ name: "Score ouvert moyen", values: cats.map(x => x.score) }]);
         const bc = card("Exposition par catégorie (cliquez pour filtrer)", { icon: "ChartBar" }); const bEl = h("div", "mc-chart mc-h300"); bc.body.appendChild(bEl); g.appendChild(bc.el);
         c.ch.bars(bEl, cats.map(x => ({ name: x.cat, value: x.exposure })), { horizontal: true, fmt: v => fmt.compact(v), selected: sel, onClick: p => { c.s.m.riskCat = c.s.m.riskCat === p.name ? "" : p.name; c.rerender(); } });

@@ -39,8 +39,8 @@ export function campus(c: Ctx, host: HTMLElement, opts: { mini?: boolean } = {})
         const el = h("button", { class: `mc-block mc-block-${b.tone}${b.kind === "Warehouse" ? " mc-block-wh" : ""}`, type: "button", style: { width: `${b.w}px`, height: `${b.d}px`, transform: `translate3d(${b.x}px, ${b.y}px, 0)` }, "aria-label": `${b.kind} ${b.label}: ${b.metric}`, title: `${b.label} · ${b.metric}` });
         const z = b.hgt;
         el.appendChild(h("div", { class: "mc-face mc-top", style: { transform: `translateZ(${z}px)` } }, h("span", null, b.label)));
-        el.appendChild(h("div", { class: "mc-face mc-front", style: { height: `${z}px`, transform: `rotateX(-90deg) translateZ(0px)`, transformOrigin: "top", top: `${b.d}px` } }));
-        el.appendChild(h("div", { class: "mc-face mc-wall", style: { width: `${z}px`, transform: "rotateY(90deg)", transformOrigin: "left", left: `${b.w}px` } }));
+        [0, b.d].forEach(y => el.appendChild(h("div", { class: "mc-face mc-front", style: { height: `${z}px`, transform: "rotateX(90deg)", transformOrigin: "top", top: `${y}px` } })));
+        [0, b.w].forEach(x => el.appendChild(h("div", { class: "mc-face mc-wall", style: { width: `${z}px`, transform: "rotateY(-90deg)", transformOrigin: "left", left: `${x}px` } })));
         el.onclick = (e): void => { e.stopPropagation(); b.onClick(); };
         world.appendChild(el);
     });

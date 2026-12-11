@@ -29,9 +29,9 @@ export function command(c: Ctx, el: HTMLElement): void {
     const prefs = c.store.prefs;
     const edit = c.s.editLayout;
     const cur = kpis(c.ix, c.ec), prev = prevKpis(c);
-    const tb = h("div", "mc-page-toolbar",
-        h("div", "mc-page-title", h("h1", null, "Centre de commande"), h("span", "mc-muted", `Bon retour · données au ${fmt.date(c.ix.ref)}`)),
-        h("div", "mc-row-gap",
+    const tb = h("div", "mc-page-title",
+        h("h1", null, "Centre de commande"), h("span", "mc-muted", `${c.ec.p.label}, données au ${fmt.date(c.ix.ref)}`),
+        h("div", "mc-row-gap mc-push",
             edit ? select(Object.keys(WIDGET_NAMES).filter(id => !prefs.widgets.some(w => w.id === id)).map(id => ({ value: id, label: WIDGET_NAMES[id] })), "", v => { if (v) { prefs.widgets.push({ id: v, size: "s" }); c.store.savePrefs(); c.rerender(); } }, undefined, "+ Ajouter un widget…") : null,
             edit ? btn("Réinitialiser la disposition", { icon: "RotateCcw", small: true, onClick: () => { prefs.widgets = DEFAULT_WIDGETS.map(w => ({ ...w })); c.store.savePrefs(); c.toast("Disposition réinitialisée"); c.rerender(); } }) : null,
             btn(edit ? "Terminé" : "Personnaliser", { icon: edit ? "Check" : "LayoutGrid", small: true, kind: edit ? "primary" : "soft", onClick: () => { c.s.editLayout = !edit; c.rerender(); } })));
@@ -73,12 +73,8 @@ const WIDGETS: Record<string, W> = {
         el.appendChild(row);
     },
     hero: (c, el) => {
-        const { el: cd, body } = card("", { cls: "mc-hero" });
-        body.appendChild(h("div", "mc-hero-text",
-            h("div", "mc-hero-title", h("span", "mc-accent", "Bon retour"), ", commandant"),
-            h("div", "mc-muted", "Voici ce qui se passe dans votre entreprise. Cliquez sur un bâtiment pour inspecter un département."),
-            h("div", "mc-row-gap", btn("Voir le détail", { icon: "ArrowRight", kind: "primary", small: true, onClick: () => c.go("twin") }), btn("Salle de crise", { icon: "Siren", small: true, onClick: () => c.go("warroom") })),
-            h("div", "mc-row-gap", chip("● En direct depuis MySQL", "good"), h("span", "mc-muted", `Dernière donnée ${fmt.date(c.ix.ref)}`))));
+        const { el: cd, body } = card("Campus de l'entreprise", { cls: "mc-hero", sub: "Hauteur = effectif, couleur = incidents critiques. Cliquez sur un bâtiment pour ouvrir le département.", actions: [btn("Voir le détail", { icon: "ArrowRight", kind: "ghost", small: true, onClick: () => c.go("twin") }), btn("Salle de crise", { icon: "Siren", kind: "ghost", small: true, onClick: () => c.go("warroom") })] });
+        body.appendChild(h("div", "mc-legend mc-hero-legend", ...([["bad", "plus de 3 critiques"], ["warn", "1 à 3 critiques"], ["accent", "aucun critique"], ["teal", "entrepôt"]] as Array<[string, string]>).map(([t, l]) => h("span", null, h("i", `mc-dot-legend mc-bg-${t}`), l))));
         const stage = h("div", "mc-hero-stage"); body.appendChild(stage);
         campus(c, stage, { mini: true });
         el.appendChild(cd);
@@ -104,7 +100,7 @@ const WIDGETS: Record<string, W> = {
     sales: (c, el) => {
         const span = c.m<string>("salesSpan", () => "6M"); const n = { "3M": 3, "6M": 6, "1Y": 12, "2Y": 23 }[span] ?? 6;
         const data = monthlyRevenue(c, n);
-        const { el: cd, body } = card("Aperçu des ventes", { icon: "ChartLine", sub: "CA net par mois (commandes Terminé + En traitement)", actions: ["3M", "6M", "1Y", "2Y"].map(sp => { const b = h("button", { class: `mc-seg${sp === span ? " mc-on" : ""}`, type: "button" }, sp); b.onclick = (): void => { c.s.m.salesSpan = sp; c.rerender(); }; return b; }) });
+        const { el: cd, body } = card("Aperçu des ventes", { icon: "ChartLine", sub: "CA net par mois (commandes Terminé + En traitement)", actions: [h("div", "mc-seg", ...["3M", "6M", "1Y", "2Y"].map(sp => { const b = h("button", { class: `mc-seg-btn${sp === span ? " mc-on" : ""}`, type: "button", "aria-pressed": sp === span ? "true" : "false" }, sp.replace("Y", " an").replace("2 an", "2 ans").replace("M", " mois")); b.onclick = (): void => { c.s.m.salesSpan = sp; c.rerender(); }; return b; }))] });
         const chartEl = h("div", "mc-chart mc-h200"); body.appendChild(chartEl);
         c.ch.line(chartEl, data.map(x => monthLabel(x.m)), [{ name: "CA net", data: data.map(x => x.v) }], p => c.select("kpi", "netRevenue"), v => c.ch.short(v));
         el.appendChild(cd);
@@ -122,6 +118,8 @@ const WIDGETS: Record<string, W> = {
         const { el: cd, body } = card("Radar des risques", { icon: "Radar", actions: [chip(top >= 45 ? "Élevé" : top >= 25 ? "Modéré" : "Risque faible", top >= 45 ? "bad" : top >= 25 ? "warn" : "good")] });
         const chartEl = h("div", "mc-chart mc-h200"); body.appendChild(chartEl);
         c.ch.radar(chartEl, cats.map(x => ({ name: x.cat, max: 100 })), [{ name: "Score des risques ouverts", values: cats.map(x => x.score) }], () => c.go("risk"));
+        // same scores as a ranked list, shown instead of the web when the card is narrow
+        body.appendChild(h("div", "mc-radar-list", ...cats.slice().sort((a, b) => b.score - a.score).map(x => { const e = h("div", "mc-region-row mc-click", h("span", null, x.cat), bar(x.score / 100), h("b", null, String(Math.round(x.score)))); e.onclick = (): void => c.go("risk"); return e; })));
         el.appendChild(cd);
     },
     calendar: (c, el) => {
@@ -129,7 +127,7 @@ const WIDGETS: Record<string, W> = {
         const first = m + "-01", last = addDays(addMonths(first, 1), -1);
         const evs = expandEvents(c.d.calendar_events, first, last);
         const { el: cd, body } = card("Calendrier", { icon: "CalendarDays", actions: [iconBtn("ChevronLeft", "Mois précédent", () => { c.s.m.miniCalMonth = month(addMonths(first, -1)); c.rerender(); }), h("b", null, monthLabel(m)), iconBtn("ChevronRight", "Mois suivant", () => { c.s.m.miniCalMonth = month(addMonths(first, 1)); c.rerender(); })] });
-        const grid = h("div", "mc-mini-cal"); ["S", "M", "T", "W", "T", "F", "S"].forEach(dn => grid.appendChild(h("div", "mc-mini-dow", dn)));
+        const grid = h("div", "mc-mini-cal"); ["D", "L", "M", "M", "J", "V", "S"].forEach(dn => grid.appendChild(h("div", "mc-mini-dow", dn)));
         const dow = new Date(first + "T00:00:00Z").getUTCDay(); for (let i = 0; i < dow; i++) { grid.appendChild(h("div")); }
         for (let dd = 1; dd <= Number(last.slice(8)); dd++) {
             const iso = `${m}-${String(dd).padStart(2, "0")}`; const n = evs.filter(e => day(e.start) === iso).length;
@@ -167,8 +165,7 @@ const WIDGETS: Record<string, W> = {
     crisis: (c, el) => {
         const { el: cd, body } = card("Simulateur de crise", { icon: "TriangleAlert", cls: "mc-card-danger" });
         body.appendChild(h("div", "mc-muted", "Testez votre préparation face aux chocs de CA, de coûts, d'attrition, de fournisseurs et de systèmes."));
-        body.appendChild(h("div", "mc-crisis-art", icon("TriangleAlert", 54)));
-        body.appendChild(btn("Lancer la simulation", { icon: "ArrowRight", kind: "primary", onClick: () => c.go("crisis") }));
+        body.appendChild(btn("Lancer la simulation", { icon: "ArrowRight", onClick: () => c.go("crisis") }));
         el.appendChild(cd);
     },
     matrix: (c, el) => {
@@ -187,8 +184,8 @@ const WIDGETS: Record<string, W> = {
         el.appendChild(cd);
     },
     ticker: (c, el, cur, prev) => {
-        const items = Object.keys(KPI_DEFS).map(id => { const d = KPI_DEFS[id]; const a = d.get(cur), b = d.get(prev); const dl = a !== null && b ? (a - b) / Math.abs(b) : null; return h("span", "mc-tick", h("b", null, d.label.toUpperCase()), h("span", null, a === null ? "—" : d.fmt(a)), dl === null ? null : h("span", (dl >= 0) === d.good ? "mc-tone-good" : "mc-tone-bad", `${dl >= 0 ? "▲" : "▼"} ${Math.abs(dl * 100).toFixed(1).replace(".", ",")} %`)); });
-        el.appendChild(h("div", { class: "mc-ticker", "aria-label": "Bandeau des KPI — indicateurs métier, pas des cours de bourse" }, h("div", "mc-ticker-track", ...items, ...items.map(n => n.cloneNode(true) as HTMLElement))));
+        const items = Object.keys(KPI_DEFS).map(id => { const d = KPI_DEFS[id]; const a = d.get(cur), b = d.get(prev); const dl = a !== null && b ? (a - b) / Math.abs(b) : null; return h("span", "mc-tick", h("span", "mc-muted", d.label), h("b", null, a === null ? "—" : d.fmt(a)), dl === null ? null : Math.abs(dl) < 0.0005 ? h("span", "mc-muted", "stable") : h("span", (dl >= 0) === d.good ? "mc-tone-good" : "mc-tone-bad", `${dl >= 0 ? "▲" : "▼"} ${Math.abs(dl * 100).toFixed(1).replace(".", ",")} %`)); });
+        el.appendChild(h("div", { class: "mc-ticker", "aria-label": "Bandeau des KPI — indicateurs métier, pas des cours de bourse" }, h("div", "mc-ticker-track", ...items)));
     }
 };
 
@@ -197,16 +194,16 @@ export function warroom(c: Ctx, el: HTMLElement): void {
     const hs = deptHealth(c.ix, c.ec), score = companyHealth(hs), k = kpis(c.ix, c.ec);
     const q = missionQueue(c.ix);
     el.appendChild(h("div", "mc-page-title", h("h1", null, "Salle de crise de direction"), h("span", "mc-muted", "Santé consolidée, alertes critiques, risques majeurs, missions, décisions en attente, incidents et priorités recommandées.")));
-    const g = h("div", "mc-grid mc-g-4"); el.appendChild(g);
-    const a = card("Santé de l'entreprise", { icon: "Activity" }); a.body.appendChild(gauge(score, 100, `${score}`, "indice de santé", score >= 60 ? "good" : score >= 45 ? "warn" : "bad")); a.body.appendChild(h("div", "mc-small mc-muted", `${hs.filter(x => x.status === "Critique").length} critiques · ${hs.filter(x => x.status === "Sous surveillance").length} sous surveillance · ${hs.filter(x => x.status === "Sain").length} départements sains`)); g.appendChild(a.el);
-    const tiles = [["Alertes critiques", k.criticalAlerts, "Bell", "risk"], ["Incidents critiques", k.criticalIncidents, "Siren", "queue"], ["Tâches en retard", k.overdueTasks, "AlarmClock", "tasks"], ["Approbations en attente", c.d.approval_requests.filter(r => r.approval_status === "En attente" || r.approval_status === "Informations requises").length, "CheckCheck", "approvals"], ["Décisions proposées", c.d.decisions.filter(r => r.decision_status === "Proposé").length, "Scale", "decisions"], ["Missions bloquées", c.d.missions.filter(m => m.mission_status === "Bloqué").length, "Target", "missions"]] as Array<[string, number, string, string]>;
-    const tg = card("Situation", { icon: "Crosshair" }); tg.body.appendChild(h("div", "mc-stat-grid", ...tiles.map(([l, v, ic, r]) => { const b = h("button", { class: "mc-stat", type: "button" }, icon(ic, 16), h("b", { "data-count": String(v) }, String(v)), h("span", null, l)); (b.querySelector("b") as any).__fmt = (x: number) => fmt.int(x); b.onclick = (): void => c.go(r); return b; }))); tg.el.classList.add("mc-span-2"); g.appendChild(tg.el);
+    const sit = h("div", "mc-situation"); el.appendChild(sit);
+    const g = h("div", "mc-grid mc-g-war"); el.appendChild(g);
+    const a = h("div", "mc-situation-score", gauge(score, 100, `${score}`, "santé sur 100", score >= 60 ? "good" : score >= 45 ? "warn" : "bad"), h("div", "mc-small mc-muted", `${hs.filter(x => x.status === "Critique").length} critiques · ${hs.filter(x => x.status === "Sous surveillance").length} sous surveillance · ${hs.filter(x => x.status === "Sain").length} départements sains`)); sit.appendChild(a);
+    const tiles = [["Alertes critiques", k.criticalAlerts, "risk"], ["Incidents critiques", k.criticalIncidents, "queue"], ["Tâches en retard", k.overdueTasks, "tasks"], ["Approbations en attente", c.d.approval_requests.filter(r => r.approval_status === "En attente" || r.approval_status === "Informations requises").length, "approvals"], ["Décisions proposées", c.d.decisions.filter(r => r.decision_status === "Proposé").length, "decisions"], ["Missions bloquées", c.d.missions.filter(m => m.mission_status === "Bloqué").length, "missions"]] as Array<[string, number, string]>;
+    sit.appendChild(h("div", "mc-stat-grid", ...tiles.map(([l, v, r]) => { const b = h("button", { class: "mc-stat", type: "button" }, h("b", { "data-count": String(v) }, String(v)), h("span", null, l)); (b.querySelector("b") as any).__fmt = (x: number) => fmt.int(x); b.onclick = (): void => c.go(r); return b; })));
     const rr = card("Risques majeurs (ouverts, plus forte exposition)", { icon: "ShieldAlert" });
     c.d.risk_register.filter(r => r.mitigation_status === "Ouvert" || r.mitigation_status === "En atténuation").sort((x, y) => y.estimated_exposure_tnd - x.estimated_exposure_tnd).slice(0, 6).forEach(r => { const e = h("div", "mc-ins-row mc-click", h("span", null, `${r.risk_category} · ${r.risk_id}`), chip(r.severity, r.severity === "Critique" ? "bad" : r.severity === "Élevée" ? "warn" : "info"), h("b", null, fmt.compact(r.estimated_exposure_tnd))); e.onclick = (): void => c.select("risk", r.risk_id); rr.body.appendChild(e); });
-    g.appendChild(rr.el);
-    const pq = card("Priorités recommandées (haut de la file des missions)", { icon: "ListChecks", sub: "Score de priorité = 40·gravité + 30·impact + 20·ancienneté + 10·confiance" }); pq.el.classList.add("mc-span-2");
+    const pq = card("Priorités recommandées (haut de la file des missions)", { icon: "ListChecks", sub: "Score de priorité = 40·gravité + 30·impact + 20·ancienneté + 10·confiance" });
     q.slice(0, 8).forEach(x => { const e = h("div", "mc-queue-row mc-click", h("span", "mc-score", String(x.score)), chip(x.type, "muted"), h("span", "mc-grow", x.title), chip(x.severity, x.severity === "Critique" ? "bad" : x.severity === "Élevée" ? "warn" : "info"), h("span", "mc-muted mc-small", x.dept)); e.onclick = (): void => c.go(x.module); pq.body.appendChild(e); });
-    g.appendChild(pq.el);
+    g.appendChild(pq.el); g.appendChild(rr.el);
     const ms = card("Avancement des missions", { icon: "Target" });
     c.d.missions.filter(m => m.mission_status === "Actif" || m.mission_status === "Bloqué").sort((a2, b) => a2.target_date.localeCompare(b.target_date)).slice(0, 6).forEach(m => ms.body.appendChild(h("div", "mc-mission-line", h("span", null, m.mission_title), bar(m.progress_pct, m.mission_status === "Bloqué" ? "bad" : "accent"), h("span", "mc-small", fmt.pct(m.progress_pct, 0)))));
     g.appendChild(ms.el);
@@ -231,7 +228,7 @@ export function terminal(c: Ctx, el: HTMLElement): void {
         const d = KPI_DEFS[id], a = d.get(cur), b = d.get(prev), dl = a !== null && b ? (a - b) / Math.abs(b) : null, pinned = prefs.watchlist.includes(id);
         const row = h("div", { class: `mc-watch-row mc-click${sel === id ? " mc-on" : ""}`, tabindex: 0 },
             iconBtn(pinned ? "Star" : "Pin", pinned ? "Désépingler" : "Épingler à la liste de suivi", () => { prefs.watchlist = pinned ? prefs.watchlist.filter(x => x !== id) : prefs.watchlist.concat(id); c.store.savePrefs(); c.rerender(); }, pinned ? "mc-on" : ""),
-            h("span", "mc-grow", d.label), h("b", null, a === null ? "—" : d.fmt(a)), h("span", `mc-small ${dl === null ? "" : (dl >= 0) === d.good ? "mc-tone-good" : "mc-tone-bad"}`, dl === null ? "" : `${dl >= 0 ? "▲" : "▼"}${Math.abs(dl * 100).toFixed(1).replace(".", ",")} %`));
+            h("span", "mc-grow", d.label), h("b", null, a === null ? "—" : d.fmt(a)), h("span", `mc-small ${dl === null ? "" : Math.abs(dl) < 0.0005 ? "mc-muted" : (dl >= 0) === d.good ? "mc-tone-good" : "mc-tone-bad"}`, dl === null ? "" : Math.abs(dl) < 0.0005 ? "stable" : `${dl >= 0 ? "▲" : "▼"} ${Math.abs(dl * 100).toFixed(1).replace(".", ",")} %`));
         row.onclick = (): void => { c.s.m.termMetric = id; c.rerender(); };
         if (pinned) { wl.body.insertBefore(row, wl.body.firstChild); } else { wl.body.appendChild(row); }
     });
@@ -239,7 +236,7 @@ export function terminal(c: Ctx, el: HTMLElement): void {
     const main = card(`${KPI_DEFS[sel].label} · 12 mois`, { icon: "ChartCandlestick", sub: KPI_DEFS[sel].rule }); const ch = h("div", "mc-chart mc-h260"); main.body.appendChild(ch);
     const s = series(sel); c.ch.line(ch, months.map(monthLabel), [{ name: KPI_DEFS[sel].label, data: s }], undefined, v => KPI_DEFS[sel].fmt(v));
     const hi = Math.max(...s), lo = Math.min(...s);
-    main.body.appendChild(h("div", "mc-stat-grid", ...[["Dernier", s[s.length - 1]], ["Élevée", hi], ["Faible", lo], ["Moy. 12 mois", s.reduce((a, b) => a + b, 0) / s.length]].map(([l, v]) => h("div", "mc-stat", h("span", null, String(l)), h("b", null, KPI_DEFS[sel].fmt(v as number))))));
+    main.body.appendChild(h("div", "mc-stat-grid", ...[["Dernier", s[s.length - 1]], ["Plus haut", hi], ["Plus bas", lo], ["Moy. 12 mois", s.reduce((a, b) => a + b, 0) / s.length]].map(([l, v]) => h("div", "mc-stat", h("span", null, String(l)), h("b", null, KPI_DEFS[sel].fmt(v as number))))));
     g.appendChild(main.el);
     const sp = card("Tableau des tendances", { icon: "ChartLine" });
     prefs.watchlist.forEach(id => sp.body.appendChild(h("div", "mc-spark-card", h("span", null, KPI_DEFS[id]?.label ?? id), sparkline(series(id), 140, 30))));
@@ -264,8 +261,8 @@ export function story(c: Ctx, el: HTMLElement): void {
     const i = Math.min(c.m<number>("storyIdx", () => 0), slides.length - 1); const sl = slides[i];
     el.appendChild(h("div", "mc-page-title", h("h1", null, "Récit interactif des données"), h("span", "mc-muted", "Récit guidé construit à partir des données · utilisez ← → ou les boutons")));
     const stage = h("div", { class: "mc-story", tabindex: 0, "aria-live": "polite" },
-        h("div", "mc-story-step", `${i + 1} / ${slides.length}`), h("div", "mc-story-title", sl.title), h("div", "mc-story-kpi", sl.kpi), h("div", "mc-story-text", sl.text),
-        h("div", "mc-row-gap", btn("Retour", { icon: "ChevronLeft", disabled: i === 0, onClick: () => { c.s.m.storyIdx = i - 1; c.rerender(); } }), btn("Suivant", { icon: "ChevronRight", kind: "primary", disabled: i === slides.length - 1, onClick: () => { c.s.m.storyIdx = i + 1; c.rerender(); } }), btn(sl.link[0] as string, { icon: "ArrowUpRight", kind: "ghost", onClick: sl.link[1] as () => void })),
+        h("div", "mc-story-title", sl.title), h("div", "mc-story-kpi", sl.kpi), h("div", "mc-story-text", sl.text),
+        h("div", "mc-row-gap mc-story-nav", h("span", "mc-story-step", `${i + 1} / ${slides.length}`), btn("Retour", { icon: "ChevronLeft", disabled: i === 0, onClick: () => { c.s.m.storyIdx = i - 1; c.rerender(); } }), btn("Suivant", { icon: "ChevronRight", kind: "primary", disabled: i === slides.length - 1, onClick: () => { c.s.m.storyIdx = i + 1; c.rerender(); } }), btn(sl.link[0] as string, { icon: "ArrowUpRight", kind: "ghost", onClick: sl.link[1] as () => void })),
         h("div", "mc-story-dots", ...slides.map((_, k) => { const d2 = h("button", { class: `mc-dot${k === i ? " mc-on" : ""}`, type: "button", "aria-label": `Étape ${k + 1}` }); d2.onclick = (): void => { c.s.m.storyIdx = k; c.rerender(); }; return d2; })));
     stage.onkeydown = (e: KeyboardEvent): void => { if (e.key === "ArrowRight" && i < slides.length - 1) { c.s.m.storyIdx = i + 1; c.rerender(); } if (e.key === "ArrowLeft" && i > 0) { c.s.m.storyIdx = i - 1; c.rerender(); } };
     el.appendChild(stage);
@@ -285,7 +282,7 @@ export function synthesis(c: Ctx, el: HTMLElement): void {
     if (secs.kpis) { doc.appendChild(h("h3", null, "Chiffres clés")); doc.appendChild(h("ul", null, h("li", null, `CA net ${fmt.money(k.netRevenue)} (${fmt.signedPct(p.netRevenue ? (k.netRevenue - p.netRevenue) / p.netRevenue : null)} vs période précédente)`), h("li", null, `Marge brute ${fmt.pct(k.gm)} ; résultat d'exploitation ${fmt.money(k.operatingProfit)}`), h("li", null, `Taux d'encaissement ${fmt.pct(k.collectionRate)} ; en retard ${fmt.money(k.overdue)}`), h("li", null, `${k.openIncidents} incidents ouverts (${k.criticalIncidents} critiques) ; ${k.overdueTasks} tâches en retard`))); }
     if (secs.changes) { doc.appendChild(h("h3", null, "Principaux mouvements")); doc.appendChild(h("ul", null, ...whatChanged(k, p).map(x => h("li", null, x.text)))); }
     if (secs.risks) { doc.appendChild(h("h3", null, "Risques")); doc.appendChild(h("ul", null, ...riskByCategory(c.ix, c.ec.dept).sort((a, b) => b.exposure - a.exposure).slice(0, 4).map(r => h("li", null, `${r.cat} : ${r.open} risques ouverts, exposition ${fmt.compact(r.exposure)}, score moyen ${r.score}/100`)))); }
-    if (secs.decisions) { doc.appendChild(h("h3", null, "Décisions")); doc.appendChild(h("ul", null, h("li", null, `${c.d.decisions.filter(d => d.decision_status === "Proposé").length} proposed decisions awaiting approval`), h("li", null, `${c.d.decisions.filter(d => d.decision_status === "En mesure").length} décisions en cours de mesure`))); }
+    if (secs.decisions) { doc.appendChild(h("h3", null, "Décisions")); doc.appendChild(h("ul", null, h("li", null, `${c.d.decisions.filter(d => d.decision_status === "Proposé").length} décisions proposées en attente d'approbation`), h("li", null, `${c.d.decisions.filter(d => d.decision_status === "En mesure").length} décisions en cours de mesure`))); }
     if (secs.actions) { doc.appendChild(h("h3", null, "Actions recommandées")); doc.appendChild(h("ol", null, ...missionQueue(c.ix).slice(0, 5).map(x => h("li", null, `${x.type} : ${x.title} (priorité ${x.score})`)))); }
     el.appendChild(doc);
     el.appendChild(h("div", "mc-hint", icon("Printer", 14), "Sortie : imprimez cette page (Ctrl+P → Enregistrer au format PDF) ou sélectionnez le texte et copiez-le."));
