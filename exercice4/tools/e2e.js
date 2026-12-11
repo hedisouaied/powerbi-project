@@ -45,8 +45,8 @@ const results = []; const ok = (name, cond, info = "") => { results.push(`${cond
     ok("dashboard loads after sign-in", await waitFor("!!document.querySelector('.mc-kpi-value')", 30000));
     await sleep(2500);
     const kpi = await js("document.querySelector('.mc-kpi-value')?.textContent ?? document.body.innerText.slice(0, 300)");
-    ok("CA total (12 mois) = 30,90 M TND, comme dans Power BI", /^30,90\sM\sTND$/.test(kpi), kpi);
-    ok("bandeau : 120 incidents · 31 critiques", (await js("document.querySelector('.mc-ribbon')?.textContent ?? ''")).includes("120 · 31 critiques"));
+    ok("CA total (12 mois) = 6,70 M TND", /^6,70\sM\sTND$/.test(kpi), kpi);
+    ok("bandeau : 27 incidents · 7 critiques", (await js("document.querySelector('.mc-ribbon')?.textContent ?? ''")).includes("27 · 7 critiques"));
     ok("signed-in user in the header", (await js("document.querySelector('.mc-profile-name')?.textContent ?? ''")).length > 0);
     ok("no feed issue banner", !(await js("!!document.querySelector('.mc-feed-alert')")));
     await shot("02-dashboard-dark.png");

@@ -4,7 +4,7 @@ This is the exercice3 Power BI dashboard rebuilt as a web app:
 - `backend/`: Laravel 13 + MySQL 8, run in **WSL Ubuntu**;
 - `frontend/`: React + TypeScript + Vite, run with **Windows Node 22**.
 
-The design and numbers must stay **identical to the Power BI dashboard**. The user asked for "same what I see in Power BI".
+The **calculations** are the same as the Power BI dashboard, on a smaller data set of its own since December 2026 (see Data set), so the figures differ from Power BI. The **look** is its own since December 2026: the user asked for a premium redesign of the web app only (see Design).
 
 ## Skills
 
@@ -20,10 +20,10 @@ Load the one that fits before starting the work (`.claude/skills/`):
 
 ## Rules
 
-**Same dashboard as Power BI.**
-- `frontend/src/mc/` is exercice3's visual code (engine, modules, `visual.less`), adapted by `tools/webify.js`.
-- Visual or calculation changes should normally be made in exercice3 too.
-- Only web concerns differ:
+**Same calculations as Power BI.**
+- `frontend/src/mc/` started as exercice3's visual code (engine, modules), adapted by `tools/webify.js`. Don't run `webify.js` again: it would overwrite the redesign.
+- Calculation changes should be made in exercice3 too. Design changes should not.
+- Besides the design, only web concerns differ:
   - API sync (`Store.sync`, `Store.revert`);
   - the signed-in user and sign-out (`App.user`, `App.onLogout`);
   - browser download (`App.exporter`);
@@ -43,15 +43,22 @@ Load the one that fits before starting the work (`.claude/skills/`):
   - `analyst`: operations (tasks, calendar, approvals, decisions, comments, notifications, alerts, incidents, cases);
   - `manager`: also customers, suppliers, products, projects, missions, goals, orders, payments, expenses, risks, data quality, interactions, evidence;
   - `admin`: also employees, departments and user accounts.
+- Deleting a decision or an approval request needs `manager` (`TableAccess::DELETE_ROLE`).
+- Comments belong to the account that wrote them (`collaboration_comments.author_user_id`, web only, never in the feeds): only the author edits or deletes one; an admin can touch any (`TableAccess::OWN_ROWS`). `/api/feeds` returns `comment_authors` beside the feeds.
+- Projects, missions, decisions, approvals and comments are managed on their own pages with `frontend/src/mc/modules/crud.ts`. Show a write button only when `c.app.can(table, action, id)` allows it; the API checks again.
 - Rights live in `backend/app/Support/TableAccess.php`; `activity_log` is append-only. Tables with a write route are `EDITABLE` in `tools/gen-schema.js`.
 - `GET /api/schema` gives the dashboard each table's columns, enum values, references and the user's rights. `/api/users` is admin only (`UserPolicy`).
 - The demo account is an **admin** and is protected: nobody can edit or delete it. Registration always creates analysts.
-- Web-only modules live in `frontend/src/mc/modules/admin.ts` (Gestion des données, Utilisateurs et rôles). They are not part of the Power BI visual.
+- Web-only modules live in `frontend/src/mc/modules/admin.ts` (Gestion des données, Utilisateurs et rôles). `crud.ts` and the create/edit/delete buttons of those pages are web-only too. They are not part of the Power BI visual.
 
-**Reference values must match Power BI.**
-- Net revenue 61,746,871.96; gross revenue 73,550,210.26; open incidents 120; open alerts 210.
-- Check with `php artisan mc:import --check`.
-- `/api/feeds` must equal `exercice3/tools/csv-feeds.js` for all 31 tables.
+**Data set (web app only).** The user asked for about a quarter of the rows and real names, to understand the data.
+- 4,384 rows instead of 14,800: 450 orders, 75 customers, 20 employees, 8 projects with 100 tasks in working order…
+- Built by `node tools/gen-data.js` from exercice3's CSVs and the texts in `tools/data-names.js` (invented people and companies). Don't hand-edit `backend/database/data/*.csv`, and don't change exercice3's CSVs.
+- After a change: `node tools/gen-data.js`, `node tools/gen-schema.js`, `pint`, `php artisan mc:import`, then update the figures in `tools/e2e.js` and `DataApiTest.php`.
+- Expected totals are in `backend/database/data/expected.json` (net revenue 13,936,612.92; open incidents 27; open alerts 56). Check with `php artisan mc:import --check`.
+- Comments, evidence, tasks, alerts and notifications name real records. Keep it that way. Lists show the name first and the code below (`named()` in `core/ui.ts`).
+- Planted on purpose: O00004 (gross 99,999) and O00008 (delivery before the order).
+- `mc:import --if-empty` doesn't replace existing data, so a deploy alone never loads a new data set on Railway. To load one there (only when the user agrees), set the variable `MC_REPLACE_DATA=<name>` on the `web` service and deploy: `docker/start.sh` copies every table to `backup_<name>_*`, then replaces the data, once per name. User accounts stay. Remove the variable afterwards.
 
 **Secrets.**
 - `backend/.env` holds the MySQL password (user `mission_control`) and `APP_KEY`. Never print it or commit it.
@@ -70,7 +77,7 @@ Load the one that fits before starting the work (`.claude/skills/`):
 The user asked for French everywhere: interface, API messages and the data.
 
 **Data:**
-- The CSVs stay English (source). `mc:import` translates every text column with `backend/database/data/translations_fr.json` and writes French to MySQL.
+- In the CSVs, categories and statuses stay English and names are already French. `mc:import` translates every text column with `backend/database/data/translations_fr.json` and writes French to MySQL.
 - `translations_fr.json` has one shared `values` dictionary, `patterns` for numbered texts, and `keep` for untranslated columns (file names, places, references).
 - A value always has one translation, and no column may map two values to the same French. Check with `node tools/i18n/check-values.js`.
 - `mc:import --if-empty` re-imports once when the database still holds English data (`hasFrenchData()` looks for "Ventes").
@@ -95,10 +102,18 @@ The user asked for French everywhere: interface, API messages and the data.
 - Every page has its own URL: `/app/<route id>` (`/app/tasks`, `/app/datamgmt`…); the home page is `/app/`. Refresh, Back/Forward and direct links work. `Dashboard.tsx` maps URLs to `App.initialRoute` / `App.onRoute` and also sets the tab title.
 - The build goes to `backend/public/spa` (Vite `base: "/spa/"`), **not** `public/app`. With a real `public/app` folder, PHP's built-in server (`php artisan serve`, also on Railway) treats its index.html as the script for `/app/<page>`, and Laravel answers 404. The catch-all in `routes/web.php` serves `public/spa/index.html`.
 
+## Design (web app only)
+
+- **Look:** flat ink surfaces and hairline rules. The accent colour marks only the selected item and the main action. No gradients, glows, glass or decorative icons. Radii 5/7 px, motion 120–180 ms, font Archivo Variable.
+- **Styles:** `frontend/src/mc/visual.less` only imports `styles/base.less` (shell, controls, panels), `styles/content.less` (pages) and `styles/responsive.less`. Colours are tokens in `core/theme.ts` (`--mc-*`). The sign-in page has its own `src/auth.css`.
+- **Prefer these to another card:** `.mc-strip` (figures on one ruled line), `.mc-ledger` (rows with progress), `.mc-table`. A status is `chip()`: a small coloured square and plain words.
+- **Charts:** `series` in `core/theme.ts` is a palette checked for colour blindness in both themes. Re-check it if you change it. Chart text follows the text size setting.
+- **Settings must keep working:** dark/light, 4 accents, density, text size 85–125 %. The demo account uses light at 125 %, so check that first. Size things in `em`.
+
 ## Responsive
 
-- **No scaling any more.** `Dashboard.tsx` lets the stage fill the window and re-renders on width changes. Breakpoints live at the end of `frontend/src/mc/visual.less`: ≤ 1024 px tablet (☰ + drawer sidebar, 2-column grids), ≤ 640 px phone (one column).
-- **Desktop (> 1024 px) must look exactly like Power BI.** Put every mobile rule inside a media query.
+- **No scaling any more.** `Dashboard.tsx` lets the stage fill the window and re-renders on width changes. Breakpoints live in `frontend/src/mc/styles/responsive.less`: ≤ 1024 px tablet (☰ + drawer sidebar, 2-column grids), ≤ 640 px phone (one column).
+- **Two kinds of steps:** `@media` for tablet and phone, `@container stage (max-width: …em)` for the room left beside the menu at the chosen text size. The department and period filters must stay visible in the ribbon at every desktop width.
 - **New wide content** (tables, boards, charts) must scroll inside its card, never widen the page. `node tools/e2e-mobile.js` fails if any module overflows on phone or tablet, and names the element.
 - **Wait a few seconds after `vite build`** before running the UI tests; the first page load can hit the old build.
 
@@ -119,8 +134,9 @@ The user asked for French everywhere: interface, API messages and the data.
 ```powershell
 powershell -ExecutionPolicy Bypass -File exercice4\tools\start.ps1 [-Dev] [-Build]
 node exercice4\tools\e2e.js                                   # 17 checks
+node exercice4\tools\e2e-pages.js                             # CRUD on the module pages, for each role
 node exercice4\tools\e2e-crud.js                              # 27 checks: page URLs, data management, users, roles
 ```
 ```bash
-wsl -e bash -lc 'cd /mnt/c/Users/DELL/Downloads/powerBiProject/exercice4/backend && php artisan test'   # 26 tests
+wsl -e bash -lc 'cd /mnt/c/Users/DELL/Downloads/powerBiProject/exercice4/backend && php artisan test'   # 32 tests
 ```

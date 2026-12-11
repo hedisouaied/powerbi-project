@@ -42,6 +42,9 @@ export class Store {
     public extras: Extras = { acks: [], reviewed: [], log: [] };
     private savedPrefs = "";
     private savedWs = "";
+    /** Local state of a row before its last change or removal, to undo exactly that write when the server refuses it. */
+    private readonly before = new Map<string, { added?: Row; changed?: Row }>();
+    private snapshot(t: TableName, id: string): void { const p = this.patch(t); this.before.set(`${t}:${id}`, { added: p.added.find(r => String(r[KEYS[t]]) === id), changed: p.changed[id] }); }
 
     constructor(private readonly persist: (object: string, json: string) => void) { }
 
@@ -72,10 +75,15 @@ export class Store {
 
     private patch(t: TableName): TablePatch { const p = this.ws[t] ?? { added: [], changed: {}, removed: [] }; this.ws[t] = p; return p; }
     public add(t: TableName, row: Row, module: string, detail: string): void { this.patch(t).added.push(row); this.audit(module, "Créé", detail); this.saveWs(); this.sync?.("add", t, String(row[KEYS[t]]), row); }
-    public change(t: TableName, id: string, fields: Row, module: string, detail: string): void { const p = this.patch(t); p.changed[id] = { ...(p.changed[id] ?? {}), ...fields }; this.audit(module, "Mis à jour", detail); this.saveWs(); this.sync?.("change", t, id, fields); }
-    public remove(t: TableName, id: string, module: string, detail: string): void { this.patch(t).removed.push(id); this.audit(module, "Supprimé", detail); this.saveWs(); this.sync?.("remove", t, id, {}); }
+    public change(t: TableName, id: string, fields: Row, module: string, detail: string): void { this.snapshot(t, id); const p = this.patch(t); p.changed[id] = { ...(p.changed[id] ?? {}), ...fields }; this.audit(module, "Mis à jour", detail); this.saveWs(); this.sync?.("change", t, id, fields); }
+    public remove(t: TableName, id: string, module: string, detail: string): void { this.snapshot(t, id); const p = this.patch(t); p.added = p.added.filter(r => String(r[KEYS[t]]) !== id); delete p.changed[id]; p.removed.push(id); this.audit(module, "Supprimé", detail); this.saveWs(); this.sync?.("remove", t, id, {}); }
     /** Undo a local patch when the server rejected the write. */
-    public revert(op: "add" | "change" | "remove", t: TableName, id: string): void { const p = this.patch(t); if (op === "add") { p.added = p.added.filter(r => String(r[KEYS[t]]) !== id); } else if (op === "change") { delete p.changed[id]; } else { p.removed = p.removed.filter(x => x !== id); } }
+    public revert(op: "add" | "change" | "remove", t: TableName, id: string): void {
+        const p = this.patch(t), was = this.before.get(`${t}:${id}`);
+        if (op === "add") { p.added = p.added.filter(r => String(r[KEYS[t]]) !== id); return; }
+        if (op === "remove") { if (was?.added) { p.added.push(was.added); } else { p.removed = p.removed.filter(x => x !== id); } }
+        if (was?.changed) { p.changed[id] = was.changed; } else { delete p.changed[id]; }
+    }
     public toggle(list: "acks" | "reviewed", id: string, module: string): void {
         const l = this.extras[list]; const i = l.indexOf(id);
         if (i >= 0) { l.splice(i, 1); } else { l.push(id); }

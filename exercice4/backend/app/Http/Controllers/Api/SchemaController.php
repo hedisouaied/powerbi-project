@@ -35,6 +35,8 @@ class SchemaController extends Controller
                 'label' => TableAccess::LABELS[$name] ?? $name,
                 'primaryKey' => $t['primaryKey'],
                 'minimumRole' => TableAccess::minimumRole($name)?->value,
+                'deleteRole' => TableAccess::deleteRole($name)?->value,
+                'ownRowsOnly' => isset(TableAccess::OWN_ROWS[$name]) && ! TableAccess::role($user)->atLeast(Role::Admin),
                 'can' => TableAccess::abilities($user, $name),
                 'columns' => array_map(fn (string $c): array => [
                     'name' => $c,

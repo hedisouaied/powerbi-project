@@ -114,6 +114,7 @@ export function inspector(c: Ctx, host: HTMLElement, sel: { type: string; id: st
         const tk = d.tasks.filter(t => t.project_id === sel.id);
         section("Projet", kv([["Thème", p?.strategic_theme], ["Département", ix.deptName(p?.department_id)], ["Responsable", ix.empName(p?.project_owner_id)], ["Statut", st(p?.project_status)], ["Début", fmt.date(p?.start_date)], ["Fin prévue", fmt.date(p?.planned_end_date)], ["Budget", fmt.money(p?.approved_budget_tnd)], ["Avancement", fmt.pct(p?.completion_percent, 0)]]));
         section("Tâches", list(tk, t => t.task_title, t => `${t.task_status} · ${t.priority}${isOverdueTask(t, ix.ref) ? " · OVERDUE" : ""}`, t => c.select("task", t.task_id)));
+        if (p && c.app.can("projects", "update")) { section("Actions", h("div", "mc-row-gap", btn("Modifier le projet", { small: true, icon: "Pencil", onClick: () => { c.s.selection = null; c.s.m["crud:projects"] = { id: sel.id, v: {}, init: {}, err: {} }; c.go("projects"); } }))); }
         section("Événements liés", list(d.calendar_events.filter(ev => ev.related_project_id === sel.id), ev => ev.event_title, ev => fmt.date(ev.start_datetime)));
     } else if (sel.type === "task") {
         const t = d.tasks.find(x => x.task_id === sel.id); title = t?.task_title ?? sel.id; ic = "SquareKanban";

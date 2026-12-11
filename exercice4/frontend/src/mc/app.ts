@@ -6,8 +6,8 @@
  * (command palette, notification center, entity inspector, toasts). Modules are plain functions render(ctx, el).
  */
 
-import type { ApiClient, Schema } from "./core/web";
-import { applyWorkspace, Dataset, Index } from "./core/data";
+import type { ApiClient, CommentAuthors, Schema } from "./core/web";
+import { applyWorkspace, Dataset, Index, TableName } from "./core/data";
 import { companyHealth, Ctx as ECtx, deptHealth, kpis, period, PERIODS, PeriodKey, previous } from "./core/engine";
 import { Charts } from "./core/charts";
 import { Session, Store, newSession } from "./core/state";
@@ -67,6 +67,12 @@ export class App {
     public user: { name: string; email: string; role: string } = { name: "Analyste", email: "", role: "analyst" };
     /** Web app: table metadata and rights (GET /api/schema) and the API client, for data management and users. */
     public schema: Schema | null = null;
+    public commentAuthors: CommentAuthors = {};
+    /** What the signed-in user may do, on the table or on one of its rows. The API enforces the same rules. */
+    public can(table: TableName, action: "create" | "update" | "delete", id?: string): boolean {
+        const t = this.schema?.tables[table];
+        return !!t?.can[action] && (action === "create" || id === undefined || !t.ownRowsOnly || !!this.commentAuthors[id]?.mine);
+    }
     public api: ApiClient | null = null;
     /** Web app: the page to open first (from the URL), and a callback on every page change (updates the URL and title). */
     public initialRoute: string | null = null;
@@ -134,7 +140,7 @@ export class App {
         const route = ROUTES.find(r => r.id === this.s.route) ?? ROUTES[0];
         const outlet = h("main", { class: `mc-outlet${this.animateNext ? " mc-enter" : ""}`, "aria-label": route.label });
         const issues = this.feedIssues.length ? h("div", { class: "mc-feed-alert", role: "alert" }, icon("TriangleAlert", 15), h("span", null, h("b", null, `${this.feedIssues.length} table(s) n'ont pas été reçues : `), this.feedIssues.join(", "), ". Les chiffres qui en dépendent s'affichent à zéro. Rechargez la page ; si cela persiste, lancez php artisan mc:import --check sur le serveur.")) : null;
-        const frame = h("div", "mc-frame", this.header(ctx), this.ribbon(ctx), issues, h("div", "mc-body", this.sidebar(ctx), h("div", { class: "mc-nav-veil", onclick: () => { this.s.m.navOpen = false; this.render(); } }), h("div", "mc-stage", this.crumbs(ctx, route), outlet)), overlay);
+        const frame = h("div", "mc-frame", this.sidebar(ctx), h("div", { class: "mc-nav-veil", onclick: () => { this.s.m.navOpen = false; this.render(); } }), h("div", "mc-stage", this.header(ctx, route), this.ribbon(ctx), issues, outlet), overlay);
         const restoreScroll = this.keepScroll(this.s.route === this.lastRoute);
         this.root.replaceChildren(frame);
         if (this.toastEl) { this.root.appendChild(this.toastEl); }
@@ -146,6 +152,7 @@ export class App {
         this.ch.flush();
         if (this.animateNext) { countUp(outlet, this.reduced); }
         restoreScroll();
+        if (this.lastRoute !== this.s.route) { this.showActiveNav(); }
         this.animateNext = false; this.lastRoute = this.s.route;
         if (focusKey) { const el = this.root.querySelector(`[data-focus="${focusKey}"]`) as HTMLInputElement | null; if (el) { el.focus(); if (caret !== null && el.setSelectionRange) { try { el.setSelectionRange(caret, caret); } catch { /* not a text input */ } } } }
     }
@@ -170,10 +177,18 @@ export class App {
         };
     }
 
-    private header(c: Ctx): HTMLElement {
+    /** Keeps the current page visible in the menu, which is taller than the window. Scrolls the menu only. */
+    private showActiveNav(): void {
+        const nav = this.root.querySelector<HTMLElement>(".mc-side-nav"), on = nav?.querySelector<HTMLElement>(".mc-nav-on");
+        if (!nav || !on) { return; }
+        const a = on.getBoundingClientRect(), b = nav.getBoundingClientRect();
+        if (a.top < b.top + 8) { nav.scrollTop -= b.top + 40 - a.top; } else if (a.bottom > b.bottom - 8) { nav.scrollTop += a.bottom - b.bottom + 40; }
+    }
+
+    private header(c: Ctx, route: { id: string; label: string; group: string; feature?: string }): HTMLElement {
         const prefs = this.store.prefs;
         const unread = c.d.notifications.filter(n => n.read_status === "Non lu").length;
-        const search = h("button", { class: "mc-search", type: "button", "aria-label": "Ouvrir la palette de commandes (Ctrl+K)" }, icon("Search", 16), h("span", null, "Rechercher modules, clients, commandes, projets, actions…"), h("kbd", null, "Ctrl K"));
+        const search = h("button", { class: "mc-search", type: "button", "aria-label": "Ouvrir la palette de commandes (Ctrl+K)" }, icon("Search", 15), h("span", null, "Rechercher une page, un client, une commande…"), h("kbd", null, "Ctrl K"));
         search.onclick = (): void => { this.s.palette = true; this.s.paletteQ = ""; this.s.paletteIdx = 0; this.render(); };
         const themeBtn = h("div", { class: "mc-theme-switch", role: "group", "aria-label": "Thème" },
             iconBtn("Sun", "Thème clair", () => { prefs.theme = "light"; this.store.savePrefs(); this.render(); }, prefs.theme === "light" ? "mc-on" : ""),
@@ -182,17 +197,21 @@ export class App {
         const menu = iconBtn("Menu", "Menu des modules", () => { this.s.m.navOpen = !this.s.m.navOpen; this.render(); }, "mc-menu-btn");
         menu.setAttribute("aria-expanded", this.s.m.navOpen ? "true" : "false");
         return h("header", "mc-header", menu,
-            h("div", "mc-brand", this.logo(), h("div", null, h("div", "mc-brand-name", "Mission Control"), h("div", "mc-brand-sub", "Terminal d'intelligence d'entreprise"))),
-            chip("DÉMO · données synthétiques", "info", "Jeu de données synthétique, devise TND. Ce ne sont pas des données réelles."),
-            search, h("div", "mc-header-right", themeBtn, bell, iconBtn("CircleQuestionMark", "Aide et limites", () => this.go("settings")),
-                h("div", { class: "mc-profile", title: this.user.email }, h("div", "mc-avatar", this.user.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase() || icon("User", 16)), h("div", null, h("div", "mc-profile-name", this.user.name), h("div", "mc-profile-role", `Espace ${this.user.role}`))),
-                iconBtn("LogOut", "Se déconnecter", () => this.onLogout())));
+            h("div", "mc-crumbs",
+                this.s.history.length ? iconBtn("ArrowLeft", "Retour", () => this.back(), "mc-back") : null,
+                h("span", "mc-crumb", route.group), h("span", "mc-crumb-sep", "/"),
+                h("span", { class: "mc-crumb mc-crumb-on", title: route.feature ? `Fonction ${route.feature} de la liste de recette` : null }, route.label)),
+            search, h("div", "mc-header-right", themeBtn, bell, iconBtn("CircleQuestionMark", "Aide et limites", () => this.go("settings"))));
     }
 
+    /** The mark: an orbit, open where the mission leaves it. */
     private logo(): SVGElement {
         const ns = "http://www.w3.org/2000/svg"; const svg = document.createElementNS(ns, "svg");
-        svg.setAttribute("viewBox", "0 0 40 40"); svg.setAttribute("class", "mc-logo");
-        [[6, 24, 6, 12], [15, 16, 6, 20], [24, 8, 6, 28]].forEach(([x, y, w, hh]) => { const r = document.createElementNS(ns, "rect"); r.setAttribute("x", String(x)); r.setAttribute("y", String(y)); r.setAttribute("width", String(w)); r.setAttribute("height", String(hh)); r.setAttribute("rx", "1.5"); svg.appendChild(r); });
+        svg.setAttribute("viewBox", "0 0 32 32"); svg.setAttribute("class", "mc-logo"); svg.setAttribute("aria-hidden", "true");
+        const add = (tag: string, attrs: Record<string, string>): void => { const e = document.createElementNS(ns, tag); Object.keys(attrs).forEach(k => e.setAttribute(k, attrs[k])); svg.appendChild(e); };
+        add("path", { d: "M20.6 6.1A11 11 0 1 0 26.9 14.2", class: "mc-logo-orbit" });
+        add("path", { d: "M16 17L25 8", class: "mc-logo-path" });
+        add("circle", { cx: "25.4", cy: "7.6", r: "3.1", class: "mc-logo-dot" });
         return svg;
     }
 
@@ -200,18 +219,19 @@ export class App {
         const k = kpis(c.ix, c.ec);
         const crit = c.d.incidents.filter(i => i.severity === "Critique" && (i.incident_status === "Ouvert" || i.incident_status === "En investigation")).length;
         const health = companyHealth(deptHealth(c.ix, c.ec));
-        const item = (ic: string, label: string, value: string, tone = "", go?: string): HTMLElement => {
-            const e = h("button", { class: `mc-rib-item ${tone}`, type: "button", disabled: !go }, icon(ic, 14), h("span", "mc-rib-label", label), h("b", null, value));
+        const item = (label: string, value: string, tone = "", go?: string): HTMLElement => {
+            const e = h("button", { class: `mc-rib-item ${tone}`, type: "button", disabled: !go, title: label }, h("span", "mc-rib-label", label), h("b", null, value));
             if (go) { e.onclick = (): void => this.go(go); }
             return e;
         };
         return h("div", { class: "mc-ribbon", role: "status" },
-            item("Activity", "Santé de l'entreprise", `${health}/100`, health >= 60 ? "mc-tone-good" : health >= 45 ? "mc-tone-warn" : "mc-tone-bad", "warroom"),
-            item("Bell", "Alertes ouvertes", fmt.int(k.openAlerts), k.criticalAlerts ? "mc-tone-warn" : "", "risk"),
-            item("Siren", "Incidents actifs", `${fmt.int(k.openIncidents)} · ${crit} critiques`, crit ? "mc-tone-bad mc-pulse" : "", "queue"),
-            item("TrendingUp", "Pouls du CA", fmt.compact(k.netRevenue), "", "terminal"),
-            item("Database", "Fraîcheur des données", `au ${fmt.date(c.ix.ref)}`, "", "sources"),
+            item("Santé de l'entreprise", `${health}/100`, health >= 60 ? "mc-tone-good" : health >= 45 ? "mc-tone-warn" : "mc-tone-bad", "warroom"),
+            item("Alertes ouvertes", fmt.int(k.openAlerts), k.criticalAlerts ? "mc-tone-warn" : "", "risk"),
+            item("Incidents actifs", `${fmt.int(k.openIncidents)} · ${crit} critiques`, crit ? "mc-tone-bad" : "", "queue"),
+            item("Pouls du CA", fmt.compact(k.netRevenue), "", "terminal"),
+            item("Fraîcheur des données", `au ${fmt.date(c.ix.ref)}`, "", "sources"),
             h("div", "mc-rib-spacer"),
+            h("span", "mc-crumb-period", `${fmt.date(c.ec.p.from)} – ${fmt.date(c.ec.p.to)}`),
             select(PERIODS.map(p => ({ value: p.key, label: p.label })), this.s.periodKey, v => { this.s.periodKey = v as PeriodKey; this.animateNext = true; this.render(); }, undefined),
             select(c.d.departments.map(dp => ({ value: dp.department_id, label: dp.department_name })), this.s.dept, v => { this.s.dept = v; this.animateNext = true; this.render(); }, undefined, "Tous les départements"));
     }
@@ -219,29 +239,28 @@ export class App {
     private sidebar(c: Ctx): HTMLElement {
         const prefs = this.store.prefs;
         const nav = h("nav", { class: "mc-side", "aria-label": "Modules" });
-        nav.appendChild(h("div", "mc-side-top", iconBtn("PanelLeft", prefs.sidebar === "collapsed" ? "Déplier la barre latérale" : "Replier la barre latérale", () => { prefs.sidebar = prefs.sidebar === "collapsed" ? "expanded" : "collapsed"; this.store.savePrefs(); this.render(); })));
+        nav.appendChild(h("div", "mc-side-top",
+            h("div", "mc-brand", this.logo(), h("div", "mc-brand-name", "Mission Control")),
+            iconBtn("PanelLeft", prefs.sidebar === "collapsed" ? "Déplier la barre latérale" : "Replier la barre latérale", () => { prefs.sidebar = prefs.sidebar === "collapsed" ? "expanded" : "collapsed"; this.store.savePrefs(); this.render(); })));
+        const list = h("div", "mc-side-nav"); nav.appendChild(list);
         NAV.forEach(g => {
-            nav.appendChild(h("div", "mc-side-group", g.group));
+            list.appendChild(h("div", "mc-side-group", g.group));
             g.items.forEach(it => {
                 if (it.adminOnly && this.schema?.role !== "admin") { return; }
                 const on = it.id === this.s.route;
-                const b = h("button", { class: `mc-nav${on ? " mc-nav-on" : ""}`, type: "button", title: it.label, "aria-current": on ? "page" : null }, icon(it.icon, 17), h("span", "mc-nav-label", it.label),
+                const b = h("button", { class: `mc-nav${on ? " mc-nav-on" : ""}`, type: "button", title: it.label, "aria-current": on ? "page" : null }, icon(it.icon, 16), h("span", "mc-nav-label", it.label),
                     it.id === "notifications" ? (() => { const u = c.d.notifications.filter(n => n.read_status === "Non lu").length; return u ? badge(u) : null; })() : null);
                 b.onclick = (): void => { const wasOpen = !!this.s.m.navOpen; this.s.m.navOpen = false; if (it.id === this.s.route) { if (wasOpen) { this.render(); } } else { this.go(it.id); } };
-                nav.appendChild(b);
+                list.appendChild(b);
             });
         });
-        nav.appendChild(h("div", "mc-side-foot", h("div", "mc-live", h("span", "mc-live-dot"), "Connecté à MySQL"), h("div", null, `${Object.values(c.d).reduce((s, t) => s + t.length, 0).toLocaleString("fr-FR")} lignes · 31 tables`),
-            h("div", "mc-side-slogan", "Des décisions plus intelligentes.", h("br"), "Une entreprise plus forte.")));
+        const total = Object.values(c.d).reduce((s, t) => s + t.length, 0).toLocaleString("fr-FR");
+        nav.appendChild(h("div", "mc-side-foot",
+            h("div", { class: "mc-live", title: `${total} lignes · 31 tables · jeu de données synthétique en TND, pas des données réelles` }, h("span", "mc-live-dot"), h("span", null, "MySQL connecté · données de démonstration")),
+            h("div", "mc-side-user",
+                h("div", { class: "mc-profile", title: this.user.email }, h("div", "mc-avatar", this.user.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase() || icon("User", 16)), h("div", "mc-profile-text", h("div", "mc-profile-name", this.user.name), h("div", "mc-profile-role", `Espace ${this.user.role}`))),
+                iconBtn("LogOut", "Se déconnecter", () => this.onLogout()))));
         return nav;
-    }
-
-    private crumbs(c: Ctx, route: { id: string; label: string; group: string; feature?: string }): HTMLElement {
-        return h("div", "mc-crumbs",
-            this.s.history.length ? btn("Retour", { icon: "ArrowLeft", small: true, kind: "ghost", onClick: () => this.back() }) : null,
-            h("span", "mc-crumb", route.group), icon("ChevronRight", 12), h("span", "mc-crumb mc-crumb-on", route.label),
-            route.feature ? chip(`Fonction ${route.feature}`, "muted", "Fonctionnalité numérotée de la liste de recette (29 éléments)") : null,
-            h("span", "mc-crumb-period", `${c.ec.p.label} · ${fmt.date(c.ec.p.from)} – ${fmt.date(c.ec.p.to)}${c.ec.dept ? " · " + c.ix.deptName(c.ec.dept) : ""}`));
     }
 
     // ------------------------------------------------------------ command palette (Ctrl+K)

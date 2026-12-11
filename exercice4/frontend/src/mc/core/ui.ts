@@ -167,30 +167,31 @@ export function bar(frac: number | null, tone = "accent"): HTMLElement {
 }
 
 // ---------------------------------------------------------------- KPI tile with count-up
+/** A record in a list: its name first, its code below. */
+export function named(name: string, code: string): HTMLElement { return h("div", "mc-named", h("span", "mc-named-title", name || code), name ? h("span", "mc-small mc-muted", code) : null); }
 export interface KpiSpec { id: string; label: string; value: number | null; format: (v: number) => string; delta?: number | null; deltaGood?: boolean; spark?: number[]; icon: string; note?: string; onClick?: () => void; tone?: string }
 export function kpiTile(k: KpiSpec): HTMLElement {
     const val = h("div", { class: "mc-kpi-value", "data-count": k.value === null ? null : String(k.value) }, k.value === null ? "—" : k.format(k.value));
     (val as any).__fmt = k.format;
     const good = k.delta === null || k.delta === undefined ? null : (k.delta >= 0) === (k.deltaGood ?? true);
-    const tile = h("button", { class: `mc-kpi mc-tone-${k.tone ?? "accent"}`, type: "button", "aria-label": `${k.label}: ${k.value === null ? "no data" : k.format(k.value)}` },
-        h("div", "mc-kpi-icon", icon(k.icon, 20)),
+    const tile = h("button", { class: `mc-kpi mc-tone-${k.tone ?? "accent"}`, type: "button", "aria-label": `${k.label}: ${k.value === null ? "aucune donnée" : k.format(k.value)}` },
         h("div", "mc-kpi-main",
             h("div", "mc-kpi-label", k.label), val,
             h("div", "mc-kpi-foot",
                 k.delta === null || k.delta === undefined ? null : h("span", { class: `mc-delta ${good ? "mc-delta-good" : "mc-delta-bad"}` }, icon(k.delta >= 0 ? "ArrowUp" : "ArrowDown", 11), `${Math.abs(k.delta * 100).toFixed(1).replace(".", ",")} %`),
                 k.note ? h("span", "mc-kpi-note", k.note) : null)),
-        k.spark && k.spark.length > 1 ? sparkline(k.spark, 96, 34) : null);
+        k.spark && k.spark.length > 1 ? sparkline(k.spark, 160, 48) : null);
     tile.onclick = (): void => k.onClick?.();
     return tile;
 }
-/** Animates every [data-count] value under root from 0 (ease-out, 900 ms). Skipped for reduced motion. */
+/** Animates every [data-count] value under root from 0 (ease-out, 420 ms). Skipped for reduced motion. */
 export function countUp(root: HTMLElement, reduced: boolean): void {
     if (reduced) { return; }
     const els = Array.from(root.querySelectorAll("[data-count]")) as HTMLElement[];
     if (!els.length) { return; }
     const start = performance.now();
     const step = (now: number): void => {
-        const t = Math.min(1, (now - start) / 900), e = 1 - Math.pow(1 - t, 3);
+        const t = Math.min(1, (now - start) / 420), e = 1 - Math.pow(1 - t, 3);
         els.forEach(el => { const f = (el as any).__fmt as ((v: number) => string) | undefined; if (f && el.isConnected) { el.textContent = f(Number(el.dataset.count) * e); } });
         if (t < 1) { window.requestAnimationFrame(step); } else { els.forEach(el => { const f = (el as any).__fmt; if (f) { el.textContent = f(Number(el.dataset.count)); } }); }
     };

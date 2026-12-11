@@ -11,6 +11,8 @@ use App\Models\User;
  *  - Business and reference data (manager and up).
  *  - Organisation (admin): employees and departments.
  *  - activity_log is append-only: rows can be added, never changed or deleted.
+ *  - Decisions and approval requests: any analyst works on them, deleting one takes a manager (DELETE_ROLE).
+ *  - Comments: a user edits and deletes their own ones only, an administrator any of them (OWN_ROWS).
  * Every other table (dim_date, snapshots, analytics links, sources, scenarios, order lines, KPI targets) is read-only.
  */
 final class TableAccess
@@ -46,6 +48,23 @@ final class TableAccess
 
     /** @var list<string> */
     public const APPEND_ONLY = ['activity_log'];
+
+    /**
+     * Role needed to delete, when it is higher than the role needed to write.
+     *
+     * @var array<string, Role>
+     */
+    public const DELETE_ROLE = [
+        'approval_requests' => Role::Manager,
+        'decisions' => Role::Manager,
+    ];
+
+    /**
+     * Tables whose rows belong to the user who wrote them: table => column holding the user id.
+     *
+     * @var array<string, string>
+     */
+    public const OWN_ROWS = ['collaboration_comments' => 'author_user_id'];
 
     /** @var array<string, string> */
     public const LABELS = [
@@ -103,7 +122,26 @@ final class TableAccess
             return false;
         }
 
+        if ($action === 'delete' && ! self::role($user)->atLeast(self::deleteRole($table) ?? $minimum)) {
+            return false;
+        }
+
         return $action === 'create' || ! in_array($table, self::APPEND_ONLY, true);
+    }
+
+    public static function deleteRole(string $table): ?Role
+    {
+        return self::DELETE_ROLE[$table] ?? self::minimumRole($table);
+    }
+
+    /** Whether the user may change or delete this row: always true, except for other people's rows in OWN_ROWS tables. */
+    public static function canTouchRow(User $user, string $table, object $row): bool
+    {
+        $column = self::OWN_ROWS[$table] ?? null;
+
+        return $column === null
+            || self::role($user)->atLeast(Role::Admin)
+            || ($row->{$column} !== null && (int) $row->{$column} === (int) $user->getKey());
     }
 
     /**
@@ -123,10 +161,10 @@ final class TableAccess
         if (in_array($table, self::APPEND_ONLY, true) && $action !== 'create') {
             return "Le journal d'activité est en ajout seul : ses lignes ne peuvent être ni modifiées ni supprimées.";
         }
-        $minimum = self::minimumRole($table);
+        $minimum = $action === 'delete' ? self::deleteRole($table) : self::minimumRole($table);
 
         return $minimum === null
             ? 'Cette table est en lecture seule.'
-            : 'Votre rôle ne permet pas de modifier « '.(self::LABELS[$table] ?? $table).' » (rôle requis : '.$minimum->label().').';
+            : 'Votre rôle ne permet pas de '.($action === 'delete' ? 'supprimer' : 'modifier').' « '.(self::LABELS[$table] ?? $table).' » (rôle requis : '.$minimum->label().').';
     }
 }
