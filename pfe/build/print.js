@@ -1,4 +1,4 @@
-// Prints rapport.html to PDF with headless Chrome (A4, page numbers in the footer). Usage: node print.js out.pdf
+// Prints rapport.html to PDF with headless Chrome (A4, page numbers in the footer). Usage: node print.js out.pdf [page.html]
 "use strict";
 const { spawn } = require("child_process");
 const fs = require("fs"), path = require("path");
@@ -14,7 +14,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
     const js = async e => (await send("Runtime.evaluate", { expression: e, awaitPromise: true, returnByValue: true }))?.result?.value;
     await send("Page.enable");
-    await send("Page.navigate", { url: "file:///" + path.join(__dirname, "rapport.html").replace(/\\/g, "/") });
+    await send("Page.navigate", { url: "file:///" + path.join(__dirname, process.argv[3] || "rapport.html").replace(/\\/g, "/") });
     for (let i = 0; i < 120 && !(await js("document.readyState === 'complete' && Array.from(document.images).every(i => i.complete)")); i++) { await sleep(250); }
     const cm = v => v / 2.54;
     const r = await send("Page.printToPDF", {

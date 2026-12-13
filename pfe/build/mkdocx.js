@@ -3,12 +3,12 @@
 // table-of-contents field on opening. Usage: FOR_WORD=1 node report.js && node mkdocx.js out.docx
 "use strict";
 const fs = require("fs"), path = require("path"), zlib = require("zlib");
-const out = process.argv[2];
-let html = fs.readFileSync(path.join(__dirname, "rapport-docx.html"), "utf8");
+const out = process.argv[2], AR = process.env.AR === "1";
+let html = fs.readFileSync(path.join(__dirname, AR ? "rapport-ar-docx.html" : "rapport-docx.html"), "utf8");
 
 // Word field for the table of contents (headings 1-3), filled when Word updates fields on opening
-const field = code => `<p class="toc"><span style='mso-element:field-begin'></span>${code}<span style='mso-element:field-separator'></span>Clic droit, puis « Mettre à jour les champs » pour afficher la table.<span style='mso-element:field-end'></span></p>`;
-html = html.replace(/<table class="tocl">[\s\S]*?<\/table>/, field(` TOC \\o "1-3" \\h \\z \\u `));
+const field = code => `<p class="toc"><span style='mso-element:field-begin'></span>${code}<span style='mso-element:field-separator'></span>${AR ? "انقر بالزر الأيمن ثم اختر « تحديث الحقل » لعرض الفهرس." : "Clic droit, puis « Mettre à jour les champs » pour afficher la table."}<span style='mso-element:field-end'></span></p>`;
+html = html.replace(/<table\b[^>]*class="tocl"[^>]*>[\s\S]*?<\/table>/, field(` TOC \\o "1-3" \\h \\z \\u `));
 // lists of figures and tables: entries without page numbers (the numbers depend on Word's pagination)
 html = html.replace(/<td class="pn">[^<]*<\/td>/g, "");
 
@@ -30,7 +30,7 @@ const files = {
     "word/_rels/document.xml.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rChunk" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/aFChunk" Target="rapport.mht"/><Relationship Id="rSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rFooter" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>`,
     "word/settings.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="${W}"><w:updateFields w:val="true"/><w:defaultTabStop w:val="708"/></w:settings>`,
     "word/footer1.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="${W}"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`,
-    "word/document.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W}" xmlns:r="${R}"><w:body><w:altChunk r:id="rChunk"/><w:sectPr><w:footerReference w:type="default" r:id="rFooter"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1247" w:right="1247" w:bottom="1247" w:left="1417" w:header="567" w:footer="567" w:gutter="0"/><w:titlePg/></w:sectPr></w:body></w:document>`,
+    "word/document.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W}" xmlns:r="${R}"><w:body><w:altChunk r:id="rChunk"/><w:sectPr><w:footerReference w:type="default" r:id="rFooter"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1247" w:right="1247" w:bottom="1247" w:left="1417" w:header="567" w:footer="567" w:gutter="0"/><w:titlePg/>${AR ? "<w:bidi/>" : ""}</w:sectPr></w:body></w:document>`,
     "word/rapport.mht": mht
 };
 
