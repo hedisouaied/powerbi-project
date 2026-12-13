@@ -5,7 +5,8 @@
 const { spawn } = require("child_process");
 const fs = require("fs"), path = require("path");
 const { useCase } = require("./usecase");
-const OUT = path.join(__dirname, "img"); fs.mkdirSync(OUT, { recursive: true });
+const AR = process.env.AR === "1"; // Arabic labels (ar/diagrams.txt) into img/ar
+const OUT = path.join(__dirname, "img", AR ? "ar" : ""); fs.mkdirSync(OUT, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const UC = {};
@@ -158,25 +159,21 @@ K --> Z(["Fin"])`;
 
 // ---------------------------------------------------------------- sprint 2
 UC["uc-s2"] = {
-    system: "Sprint 2 — Base de données, import et API",
-    actors: [{ id: "op", label: "Exploitant (ligne de commande)" }, { id: "u", label: "Utilisateur connecté", side: "right" }],
+    system: "Sprint 2 — Base de données et API",
+    actors: [{ id: "op", label: "Développeur" }, { id: "u", label: "Utilisateur connecté", side: "right" }],
     uses: [
-        { id: "mig", label: "Créer le schéma (migrations)" }, { id: "imp", label: "Importer les fichiers CSV" }, { id: "tr", label: "Traduire les valeurs en français", col: 1 },
+        { id: "mig", label: "Créer le schéma (migrations)" }, { id: "imp", label: "Ajouter les données de démonstration" },
         { id: "chk", label: "Vérifier les valeurs de référence" }, { id: "feed", label: "Charger les flux de données", col: 1 }, { id: "cache", label: "Servir depuis le cache", col: 1 }
     ],
     links: [["op", "mig"], ["op", "imp"], ["op", "chk"], ["u", "feed"]],
-    rels: [{ from: "imp", to: "tr", type: "include" }, { from: "feed", to: "cache", type: "include" }]
+    rels: [{ from: "feed", to: "cache", type: "include" }]
 };
 M["class-s2"] = `classDiagram
 direction LR
-class ImportCommand { +signature: mc:import +handle() int +checkReferenceValues() bool +hasFrenchData() bool }
 class MissionData { +tables() array +feeds() array +version() int +bump() void +writableColumns(table) array +rules(table) array }
 class FeedController { +index() JsonResponse }
-class Translator { +values: dictionnaire +patterns: liste +keep: colonnes +translate(table, column, value) string }
 class Table { +name +primaryKey +columns +rows +editable: bool }
 class Relationship { +table +column +refTable +refColumn }
-ImportCommand ..> Translator : utilise
-ImportCommand ..> MissionData : bump()
 FeedController ..> MissionData : feeds()
 MissionData "1" o-- "32" Table
 MissionData "1" o-- "61" Relationship`;
@@ -201,20 +198,15 @@ MD-->>API: { table: { colonnes, lignes } }
 API-->>UI: 200 JSON compact
 UI->>UI: Construit les index et calcule les indicateurs`;
 M["act-s2"] = `flowchart TD
-A(["php artisan mc:import"]) --> B{"Option --if-empty ?"}
-B -- "Oui" --> C{"Base vide ou encore en anglais ?"}
-C -- "Non" --> Z1(["Rien à faire : données conservées"])
-C -- "Oui" --> D
-B -- "Non" --> D["Lire les 32 fichiers CSV"]
-D --> E["Typer chaque colonne : texte, date, montant, pourcentage"]
-E --> F["Traduire les textes avec translations_fr.json"]
-F --> G["Insérer par lots dans l'ordre des dépendances"]
-G --> H["Invalider le cache des flux"]
-H --> I{"Option --check ?"}
-I -- "Oui" --> J{"CA net, CA brut, incidents et alertes conformes ?"}
-J -- "Non" --> K["Signaler l'écart et sortir en erreur"]
-J -- "Oui" --> Z2(["Import réussi"])
-I -- "Non" --> Z2`;
+A(["Ouverture du tableau de bord"]) --> B["Demander les flux avec le jeton"]
+B --> C{"Jeton valide ?"}
+C -- "Non" --> Z1(["Écran de connexion"])
+C -- "Oui" --> D["Lire la version courante du cache"]
+D --> E{"Flux déjà en cache ?"}
+E -- "Oui" --> H["Renvoyer les flux"]
+E -- "Non" --> F["Lire les tables dans MySQL"]
+F --> G["Mettre les flux en cache"] --> H
+H --> I["Calculer les indicateurs dans l'interface"] --> Z2(["Tableau de bord affiché"])`;
 
 // ---------------------------------------------------------------- sprint 3
 UC["uc-s3"] = {
@@ -462,7 +454,7 @@ E --> F{"Tous réussis ?"}
 F -- "Non" --> A
 F -- "Oui" --> G["git commit et git push"]
 G --> H["git archive du projet"] --> I["railway up : image Docker en deux étapes"]
-I --> J["Démarrage : migrations, import --if-empty"]
+I --> J["Démarrage : migrations"]
 J --> K["Tests de bout en bout sur l'adresse en ligne"] --> Z(["Version livrée"])`;
 M["deploy"] = `flowchart LR
 subgraph G["GitHub"]
@@ -472,7 +464,7 @@ subgraph DK["Image Docker — Dockerfile"]
   S1["Étape 1 : Node 22<br/>npm ci + vite build"] --> S2["Étape 2 : PHP 8.5<br/>composer install, public/spa"]
 end
 subgraph RW["Railway"]
-  WEB["Service web<br/>migrate --force, mc:import --if-empty, serve"]
+  WEB["Service web<br/>migrations, puis serveur PHP"]
   DB[("Service MySQL")]
 end
 RP -- "git archive + railway up" --> S1
@@ -490,7 +482,23 @@ const classLines = src => src.replace(/^class (\w+) \{ (.*) \}$/gm, (_, name, bo
     return `class ${name} {\n  ${lines.join("\n  ")}\n}`;
 });
 for (const k of Object.keys(M)) { if (M[k].startsWith("classDiagram")) { M[k] = classLines(M[k]); } }
-const page = body => `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#fff;font-family:'Segoe UI',Arial,sans-serif}#d{display:inline-block;padding:18px}</style>
+// Arabic: every label goes through ar/diagrams.txt; embedding marks keep the reading order in SVG and HTML
+if (AR) {
+    const dict = new Map(fs.readFileSync(path.join(__dirname, "ar", "diagrams.txt"), "utf8").split(/\r?\n/).filter(Boolean).map(l => { const k = l.lastIndexOf("=>"); return [l.slice(0, k), l.slice(k + 2)]; }));
+    const miss = new Set(), rle = t => t.split("<br/>").map(x => /[\u0600-\u06ff]/.test(x) ? "\u202b" + x + "\u202c" : x).join("<br/>");
+    const raw = t => { const v = dict.get(t.trim()); if (v === undefined) { miss.add(t.trim()); return t; } return v === "=" ? t : v; }, tr = t => { const v = raw(t); return v === t ? t : rle(v); };
+    for (const d of Object.values(UC)) { d.system = raw(d.system); for (const x of [...d.actors, ...d.uses]) { x.label = raw(x.label); } }
+    for (const k of Object.keys(M)) {
+        let s = M[k];
+        if (s.startsWith("flowchart")) { s = s.replace(/"([^"]+)"/g, (_, t) => `"${tr(t)}"`); }
+        else if (s.startsWith("classDiagram")) { s = s.replace(/^([A-Z]\w+ .*[-.>]+ .*\w) : (.+)$/gm, (_, a, t) => `${a} : ${tr(t)}`); }
+        else if (s.startsWith("stateDiagram")) { s = s.replace(/^(.*-->.*?|\w+) ?: (.+)$/gm, (_, a, t) => a.includes("-->") ? `${a} : ${tr(t)}` : `${a}: ${tr(t)}`); }
+        else { s = s.replace(/^(\s*\S+-?->>\S+?: |(?:participant|actor) \w+ as |\s*(?:alt|else) )(.+)$/gm, (_, a, t) => a + tr(t)); }
+        M[k] = s;
+    }
+    console.log("sans traduction :", [...miss].join(" | "));
+}
+const page = body => `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#fff;font-family:'Segoe UI',Arial,sans-serif}#d{display:inline-block;padding:18px}${AR ? 'svg text{unicode-bidi:plaintext}' : ''}</style>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script></head><body><div id="d">${body}</div></body></html>`;
 
 (async () => {

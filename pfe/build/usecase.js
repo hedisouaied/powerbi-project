@@ -7,7 +7,7 @@ function wrap(label, max) {
     const words = label.split(" "), lines = []; let cur = "";
     for (const w of words) { if ((cur + " " + w).trim().length > max && cur) { lines.push(cur); cur = w; } else { cur = (cur + " " + w).trim(); } }
     if (cur) { lines.push(cur); }
-    return lines;
+    return lines.map(l => /[\u0600-\u06ff]/.test(l) ? "\u202b" + l + "\u202c" : l);
 }
 
 function useCase(d) {
@@ -40,7 +40,7 @@ function useCase(d) {
     }
     const parts = [];
     parts.push(`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#f7f9fc" stroke="#33475b" stroke-width="1.4"/>`);
-    parts.push(`<text x="${bx + bw / 2}" y="${by + 28}" text-anchor="middle" font-weight="700" font-size="15" fill="#1f2d3d">${esc(d.system)}</text>`);
+    parts.push(`<text x="${bx + bw / 2}" y="${by + 28}" text-anchor="middle" font-weight="700" font-size="15" fill="#1f2d3d">${esc(wrap(d.system, 200)[0])}</text>`);
     // associations
     for (const [a, u] of d.links) {
         const ap = actorPos[a], up = pos[u]; if (!ap || !up) { continue; }

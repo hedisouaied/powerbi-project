@@ -85,7 +85,7 @@ BR(); add(`<p class="fronth">Liste des tableaux</p>`); add(`<p class="toc">[[LOT
 H1("Liste des abréviations");
 add(`<table class="t abbr"><colgroup><col width="22%"><col width="78%"></colgroup>${[
     ["API", "Application Programming Interface (interface de programmation)"], ["CRUD", "Create, Read, Update, Delete (créer, lire, modifier, supprimer)"],
-    ["CSV", "Comma-Separated Values (fichier de valeurs séparées par des virgules)"], ["DSI", "Développement des Systèmes d'Information"],
+    ["DSI", "Développement des Systèmes d'Information"],
     ["ENUM", "Type énuméré MySQL (liste fermée de valeurs)"], ["ERP", "Enterprise Resource Planning (progiciel de gestion intégré)"],
     ["FK", "Foreign Key (clé étrangère)"], ["HTTP(S)", "HyperText Transfer Protocol (Secure)"], ["ISET", "Institut Supérieur des Études Technologiques"],
     ["JSON", "JavaScript Object Notation"], ["KPI", "Key Performance Indicator (indicateur clé de performance)"], ["MVC", "Modèle – Vue – Contrôleur"],
@@ -101,7 +101,7 @@ P(`La transformation numérique a profondément changé la manière dont les ent
   `Le présent rapport retrace les étapes de ce travail. Il s'articule autour de huit chapitres :`);
 UL([`le <b>premier chapitre</b> présente le cadre général du projet : l'organisme d'accueil, la problématique, l'étude de l'existant, la solution proposée et la méthodologie de travail ;`,
     `le <b>deuxième chapitre</b> est consacré à l'analyse et à la spécification des besoins, à l'architecture de la solution, au backlog du produit et à l'environnement de travail ;`,
-    `les <b>chapitres trois à huit</b> détaillent les six sprints de réalisation : authentification et comptes ; base de données, import et API ; tableau de bord et modules d'analyse ; gestion des opérations ; gestion des données et des rôles ; ergonomie, qualité et déploiement. Chaque sprint présente son backlog, ses diagrammes UML, son dictionnaire de données, sa réalisation et sa revue.`]);
+    `les <b>chapitres trois à huit</b> détaillent les six sprints de réalisation : authentification et comptes ; base de données et API ; tableau de bord et modules d'analyse ; gestion des opérations ; gestion des données et des rôles ; ergonomie, qualité et déploiement. Chaque sprint présente son backlog, ses diagrammes UML, son dictionnaire de données, sa réalisation et sa revue.`]);
 P(`Nous terminons par une conclusion générale qui dresse le bilan du travail réalisé et ouvre des perspectives d'évolution.`);
 
 // ================================================================== CHAPTER 1
@@ -116,12 +116,12 @@ H3("1.2.2 Organisation et services");
 P(`[À compléter : organigramme de l'entreprise, services ou cellules (développement, design, commercial…), et service dans lequel le stage s'est déroulé.]`);
 H2("1.3 Cadre du projet");
 H3("1.3.1 Contexte");
-P(`L'entreprise suit son activité à travers un ensemble de données couvrant toute son organisation : 75 clients, 450 commandes et leurs 872 lignes, les paiements, les dépenses et les fournisseurs pour l'activité commerciale et financière ; 8 départements et 20 employés pour l'organisation ; 8 projets, 15 missions, 100 tâches, 60 événements de calendrier, 25 demandes d'approbation et 25 décisions pour les opérations ; 55 incidents, 75 alertes, un registre de 45 risques, 25 dossiers d'enquête et un journal de 250 activités pour le contrôle. Les montants sont exprimés en dinars tunisiens (TND) et les régions sont tunisiennes (Tunis, Sfax, Sousse, Nabeul, Bizerte, Monastir, Gabès…).`,
-  `Au total, l'activité est décrite par <b>32 tables</b> reliées entre elles par <b>61 relations</b> (un client passe des commandes, une commande contient des lignes, une tâche appartient à un projet et à un employé, etc.). Dans le cadre de ce projet, ces données sont synthétiques afin de ne pas exposer d'informations réelles : elles décrivent une société tunisienne fictive qui vend du matériel informatique, des logiciels et des services. Les projets, les clients et les tâches portent des noms parlants (« Nouveau site de vente en ligne », « Certification qualité ISO 9001 »…) afin que chaque écran se lise sans explication.`);
+P(`Mission Control couvre toute l'organisation d'une entreprise. Pour le développement et la démonstration, la base contient 75 clients, 450 commandes et leurs 872 lignes, les paiements, les dépenses et les fournisseurs pour l'activité commerciale et financière ; 8 départements et 20 employés pour l'organisation ; 8 projets, 15 missions, 100 tâches, 60 événements de calendrier, 25 demandes d'approbation et 25 décisions pour les opérations ; 55 incidents, 75 alertes, un registre de 45 risques, 25 dossiers d'enquête et un journal de 250 activités pour le contrôle. Les montants sont exprimés en dinars tunisiens (TND) et les régions sont tunisiennes (Tunis, Sfax, Sousse, Nabeul, Bizerte, Monastir, Gabès…).`,
+  `Au total, l'activité est décrite par <b>32 tables</b> reliées entre elles par <b>61 relations</b> (un client passe des commandes, une commande contient des lignes, une tâche appartient à un projet et à un employé, etc.). Ces données de démonstration sont fictives : elles décrivent une société tunisienne fictive qui vend du matériel informatique, des logiciels et des services. Les projets, les clients et les tâches portent des noms parlants (« Nouveau site de vente en ligne », « Certification qualité ISO 9001 »…) afin que chaque écran se lise sans explication.`);
 H3("1.3.2 Problématique");
-P(`Avant le projet, ces données étaient tenues dans des fichiers CSV et des tableurs mis à jour par plusieurs services. Cette organisation pose plusieurs problèmes :`);
-UL([`<b>Dispersion des données :</b> chaque service tient ses propres fichiers ; les mêmes informations existent en plusieurs versions, ce qui produit des chiffres différents selon la source consultée.`,
-    `<b>Absence de contrôle d'accès :</b> un fichier partagé est soit modifiable par tous, soit par personne ; il est impossible de dire qu'un analyste peut mettre à jour une tâche mais pas un client.`,
+P(`Dans beaucoup d'entreprises, le suivi de l'activité est réparti entre plusieurs outils et documents, tenus séparément par chaque service. Cette organisation pose plusieurs problèmes :`);
+UL([`<b>Dispersion des données :</b> chaque service tient ses propres documents ; les mêmes informations existent en plusieurs versions, ce qui produit des chiffres différents selon la source consultée.`,
+    `<b>Absence de contrôle d'accès :</b> un document partagé est soit modifiable par tous, soit par personne ; il est impossible de dire qu'un analyste peut mettre à jour une tâche mais pas un client.`,
     `<b>Saisie non contrôlée :</b> les colonnes de statut, de priorité ou de gravité sont du texte libre ; des valeurs comme « en cours », « En Cours » ou « encours » coexistent et faussent les calculs.`,
     `<b>Indicateurs calculés à la main :</b> le chiffre d'affaires, le nombre d'incidents ouverts ou le taux d'avancement des projets sont recalculés manuellement, avec retard et avec un risque d'erreur.`,
     `<b>Pas de traçabilité :</b> on ne sait pas qui a modifié une donnée, ni quand.`,
@@ -173,7 +173,7 @@ UL([`le <b>diagramme de cas d'utilisation</b>, qui décrit les fonctionnalités 
 H2("1.6 Planification du projet");
 P(`Le projet a été planifié en une phase de lancement, six sprints de réalisation et une phase de clôture consacrée à la rédaction du rapport. Le Tableau ${nextTab()} présente le planning prévisionnel sous forme de diagramme de Gantt (une colonne par semaine). [Adapter les semaines aux dates réelles du stage.]`);
 {
-    const W = 16, rows = [["Étude du besoin et de l'existant", 1, 1], ["Analyse et conception globale", 2, 2], ["Sprint 1 — Authentification et comptes", 3, 4], ["Sprint 2 — Base de données, import et API", 5, 6],
+    const W = 16, rows = [["Étude du besoin et de l'existant", 1, 1], ["Analyse et conception globale", 2, 2], ["Sprint 1 — Authentification et comptes", 3, 4], ["Sprint 2 — Base de données et API", 5, 6],
         ["Sprint 3 — Tableau de bord et modules", 7, 8], ["Sprint 4 — Gestion des opérations", 9, 10], ["Sprint 5 — Gestion des données et rôles", 11, 12], ["Sprint 6 — Ergonomie, qualité et déploiement", 13, 14], ["Rédaction du rapport", 14, 16]];
     tabN++;
     add(`<p class="tcap">Tableau ${chap}.${tabN} : Diagramme de Gantt prévisionnel</p>`); toc.push({ k: "lot", l: 1, t: `Tableau ${chap}.${tabN} : Diagramme de Gantt prévisionnel` });
@@ -240,8 +240,8 @@ P(`Le backlog du produit regroupe l'ensemble des fonctionnalités sous forme de 
 const BL = [
     ["US-01", "En tant que visiteur, je veux créer un compte afin d'accéder à la plateforme.", "Haute", 3, 1], ["US-02", "En tant qu'utilisateur, je veux me connecter avec mon e-mail et mon mot de passe afin d'accéder à mon espace.", "Haute", 3, 1],
     ["US-03", "En tant qu'utilisateur, je veux me déconnecter afin de protéger mon compte.", "Haute", 1, 1], ["US-04", "En tant qu'utilisateur, je veux que mes préférences (thème, page d'accueil…) soient conservées sur mon compte.", "Moyenne", 2, 1],
-    ["US-05", "En tant qu'administrateur technique, je veux un schéma de 32 tables reliées par des clés étrangères afin de garantir la cohérence des données.", "Haute", 8, 2], ["US-06", "En tant qu'administrateur technique, je veux importer les fichiers CSV en français sans écraser les données existantes.", "Haute", 5, 2],
-    ["US-07", "En tant qu'administrateur technique, je veux vérifier automatiquement les valeurs de référence après l'import.", "Moyenne", 2, 2], ["US-08", "En tant qu'utilisateur, je veux que les données du tableau de bord se chargent rapidement.", "Moyenne", 3, 2],
+    ["US-05", "En tant qu'administrateur technique, je veux un schéma de 32 tables reliées par des clés étrangères afin de garantir la cohérence des données.", "Haute", 8, 2], ["US-06", "En tant que développeur, je veux remplir une base vide avec des données de démonstration afin de tester l'application.", "Haute", 5, 2],
+    ["US-07", "En tant que développeur, je veux vérifier automatiquement que les indicateurs calculés sont exacts.", "Moyenne", 2, 2], ["US-08", "En tant qu'utilisateur, je veux que les données du tableau de bord se chargent rapidement.", "Moyenne", 3, 2],
     ["US-09", "En tant qu'analyste, je veux consulter les indicateurs clés de l'entreprise.", "Haute", 5, 3], ["US-10", "En tant qu'analyste, je veux filtrer les analyses par période et par département.", "Haute", 3, 3],
     ["US-11", "En tant qu'analyste, je veux naviguer entre les 35 modules d'analyse.", "Haute", 8, 3], ["US-12", "En tant qu'analyste, je veux rechercher un élément depuis une palette de commandes.", "Moyenne", 3, 3],
     ["US-13", "En tant qu'analyste, je veux exporter un tableau.", "Basse", 2, 3], ["US-14", "En tant qu'utilisateur, je veux choisir un thème clair ou sombre.", "Basse", 1, 3],
@@ -256,7 +256,7 @@ const BL = [
 TAB("Backlog du produit", ["ID", "Récit utilisateur", "Priorité", "Points", "Sprint"], BL.map(r => [r[0], r[1], r[2], r[3], r[4]]), [9, 61, 12, 9, 9]);
 H3("2.8.3 Planification des sprints");
 TAB("Découpage en sprints", ["Sprint", "Objectif", "Récits", "Durée"], [
-    ["Sprint 1", "Authentification et comptes", "US-01 à US-04", "2 semaines"], ["Sprint 2", "Base de données, import et API", "US-05 à US-08", "2 semaines"],
+    ["Sprint 1", "Authentification et comptes", "US-01 à US-04", "2 semaines"], ["Sprint 2", "Base de données et API", "US-05 à US-08", "2 semaines"],
     ["Sprint 3", "Tableau de bord et modules d'analyse", "US-09 à US-14", "2 semaines"], ["Sprint 4", "Gestion des opérations", "US-15 à US-19", "2 semaines"],
     ["Sprint 5", "Gestion des données et des rôles", "US-20 à US-24", "2 semaines"], ["Sprint 6", "Ergonomie, qualité et déploiement", "US-25 à US-29", "2 semaines"]], [14, 46, 22, 18]);
 H2("2.9 Environnement de travail");
@@ -343,20 +343,20 @@ H2(`${chap}.10 Conclusion`);
 P(`Ce sprint a mis en place une authentification sécurisée et réutilisée par toutes les fonctionnalités suivantes. Le sprint 2 construit la base de données et l'API qui alimentent le tableau de bord.`);
 
 // ================================================================== SPRINT 2
-CH("Sprint 2 : Base de données, import et API");
+CH("Sprint 2 : Base de données et API");
 H2(`${chap}.1 Introduction`);
-P(`Ce sprint construit le cœur des données : le schéma de 32 tables et ses 61 relations, la commande d'import des fichiers CSV (avec traduction en français) et l'API qui fournit au tableau de bord toutes les données dont il a besoin, mises en cache pour la rapidité.`);
+P(`Ce sprint construit le cœur des données : le schéma de 32 tables, ses 61 relations et l'API qui fournit au tableau de bord toutes les données dont il a besoin, mises en cache pour la rapidité.`);
 H2(`${chap}.2 Backlog du sprint`);
 TAB("Backlog du sprint 2", ["ID", "Récit utilisateur", "Tâches", "Priorité"], [
     ["US-05", BL[4][1], "Description unique des tables et relations ; génération de la configuration ; migration des 32 tables ; clés étrangères", "Haute"],
-    ["US-06", BL[5][1], "Commande php artisan mc:import ; typage des colonnes ; dictionnaire de traduction ; option --if-empty", "Haute"],
-    ["US-07", BL[6][1], "Option --check : chiffre d'affaires net et brut, incidents et alertes ouverts", "Moyenne"],
+    ["US-06", BL[5][1], "Commande de remplissage exécutée seulement si la base est vide", "Haute"],
+    ["US-07", BL[6][1], "Comparaison à des valeurs de référence : chiffre d'affaires net et brut, incidents et alertes ouverts", "Moyenne"],
     ["US-08", BL[7][1], "Route GET /api/feeds ; format compact en colonnes ; cache versionné invalidé après chaque écriture", "Moyenne"]], [9, 36, 43, 12]);
 H2(`${chap}.3 Diagramme de cas d'utilisation`);
 FIG("d-uc-s2.png", "Diagramme de cas d'utilisation du sprint 2", 600);
-UCDESC("Importer les fichiers CSV", [["Acteur", "Exploitant (ligne de commande)"], ["Pré-condition", "Les migrations sont exécutées ; les 32 fichiers CSV sont disponibles"], ["Post-condition", "Les tables contiennent les données en français ; le cache des flux est invalidé"],
-    ["Scénario nominal", "1. L'exploitant lance php artisan mc:import.<br>2. Le système lit chaque fichier et type chaque colonne (texte, date, montant, pourcentage).<br>3. Il traduit les textes avec le dictionnaire français.<br>4. Il insère les lignes par lots, dans l'ordre des dépendances (départements avant employés, clients avant commandes…).<br>5. Il invalide le cache et affiche un résumé."],
-    ["Scénario alternatif", "1a. Avec --if-empty, si la base contient déjà des données en français, l'import ne fait rien : les modifications des utilisateurs sont conservées.<br>5a. Avec --check, si une valeur de référence ne correspond pas, la commande signale l'écart et se termine en erreur."]]);
+UCDESC("Charger les flux de données", [["Acteur", "Utilisateur connecté"], ["Pré-condition", "L'utilisateur possède un jeton d'accès valide"], ["Post-condition", "Le tableau de bord dispose des données à jour"],
+    ["Scénario nominal", "1. L'interface demande les flux avec le jeton de l'utilisateur.<br>2. L'API vérifie le jeton.<br>3. Elle lit la version courante du cache.<br>4. Les flux en cache sont renvoyés.<br>5. L'interface affiche le tableau de bord."],
+    ["Scénario alternatif", "2a. Jeton absent ou expiré : réponse 401 et retour à l'écran de connexion.<br>4a. Les données ont changé depuis la dernière lecture : les tables sont relues dans MySQL et le cache est renouvelé."]]);
 H2(`${chap}.4 Diagramme de classes`);
 P(`La Figure ${nextFig()} présente les classes de ce sprint. <i>MissionData</i> centralise la description des 32 tables et des 61 relations ; elle fournit les flux de données et les règles de validation, et gère la version du cache.`);
 FIG("d-class-s2.png", "Diagramme de classes du sprint 2");
@@ -374,14 +374,13 @@ H2(`${chap}.6 Diagramme de séquence`);
 P(`La Figure ${nextFig()} montre le chargement des flux de données. Si les données n'ont pas changé depuis la dernière lecture, elles sont servies directement depuis le cache ; sinon elles sont relues dans MySQL et mises en cache sous une nouvelle version.`);
 FIG("d-seq-s2.png", "Diagramme de séquence « Charger les flux de données »");
 H2(`${chap}.7 Diagramme d'activité`);
-FIG("d-act-s2.png", "Diagramme d'activité de la commande d'import", 400, 760);
+FIG("d-act-s2.png", "Diagramme d'activité du chargement des flux de données", 400, 760);
 H2(`${chap}.8 Réalisation`);
 H3(`${chap}.8.1 Schéma généré depuis une source unique`);
-P(`Plutôt que d'écrire à la main 32 migrations et leurs règles de validation, nous avons décrit une seule fois les tables (colonnes, types, clé primaire) et les relations. Un script Node.js génère à partir de cette description le fichier de configuration <i>config/mission_control.php</i>, utilisé à la fois par la migration, par l'import, par la validation de l'API et par l'interface. Ainsi, les quatre parties restent toujours cohérentes.`);
+P(`Plutôt que d'écrire à la main 32 migrations et leurs règles de validation, nous avons décrit une seule fois les tables (colonnes, types, clé primaire) et les relations. Un script Node.js génère à partir de cette description le fichier de configuration <i>config/mission_control.php</i>, utilisé à la fois par la migration, par la validation de l'API et par l'interface. Ainsi, les trois parties restent toujours cohérentes.`);
 P(`Les relations deviennent de vraies <b>clés étrangères</b> MySQL. Seules les relations secondaires vers le calendrier (dim_date) sont indexées sans être imposées, car une commande du jeu de données porte volontairement une date hors du calendrier, pour éprouver les contrôles de qualité.`);
-H3(`${chap}.8.2 Import et traduction`);
-P(`Dans les fichiers sources, les catégories et les statuts sont en anglais, tandis que les noms et les titres sont déjà en français. La commande <i>mc:import</i> traduit chaque valeur textuelle grâce au fichier <i>translations_fr.json</i>, qui contient un dictionnaire commun (« In Progress » → « En cours »), des modèles pour les textes numérotés et la liste des colonnes à ne pas traduire (noms de fichiers, références). Un script de contrôle vérifie qu'une valeur a toujours une seule traduction et que deux valeurs différentes ne donnent jamais la même traduction dans une colonne.`);
-P(`Le jeu de données compte 4 384 lignes. Il est produit par un script Node.js à graine fixe : deux exécutions donnent exactement les mêmes fichiers, et les valeurs de référence (chiffre d'affaires, incidents et alertes ouverts) sont recalculées en même temps. La commande <i>mc:import --check</i> compare ensuite ces valeurs à celles de la base. Deux anomalies sont placées volontairement, un montant brut de 99 999 TND et une livraison antérieure à la commande, afin de vérifier que le Docteur des données les détecte.`);
+H3(`${chap}.8.2 Données de démonstration et contrôle des calculs`);
+P(`Une commande remplit une base vide avec un petit jeu de données fictives, utile pour développer, tester et présenter l'application. Les principaux indicateurs obtenus sont comparés à des valeurs de référence, ce qui permet de vérifier que les calculs restent exacts. Deux anomalies y sont placées volontairement, un montant brut de 99 999 TND et une livraison antérieure à la commande, afin de vérifier que le Docteur des données les détecte.`);
 H3(`${chap}.8.3 API des flux et cache`);
 P(`La route <i>GET /api/feeds</i> renvoie les colonnes publiées de chaque table dans un format compact (la liste des colonnes une seule fois, puis les lignes sous forme de tableaux), ce qui réduit fortement la taille de la réponse. Le salaire des employés n'est jamais publié. Les flux sont mis en cache avec un numéro de version ; chaque écriture incrémente ce numéro, ce qui invalide le cache sans avoir à le vider.`);
 CODE("backend/app/Support/MissionData.php (extrait)", `public static function version(): int
@@ -394,10 +393,10 @@ public static function bump(): void
     Cache::forever('mc.feeds.version', self::version() + 1);
 }`);
 H2(`${chap}.9 Revue du sprint`);
-TAB("Revue du sprint 2", ["ID", "Récit", "État", "Validation"], [["US-05", "Schéma et relations", "Terminé", "Test « foreign keys are enforced and read-only tables are protected »"], ["US-06", "Import en français", "Terminé", "Test « data is imported in French »"],
-    ["US-07", "Valeurs de référence", "Terminé", "Test d'import des valeurs de référence ; commande mc:import --check"], ["US-08", "Flux et cache", "Terminé", "Tests « feeds return 31 tables in columnar format without salary » et « feeds reflect writes »"]], [10, 24, 14, 52]);
+TAB("Revue du sprint 2", ["ID", "Récit", "État", "Validation"], [["US-05", "Schéma et relations", "Terminé", "Test « foreign keys are enforced and read-only tables are protected »"], ["US-06", "Données de démonstration", "Terminé", "Base remplie au premier démarrage, inchangée aux suivants"],
+    ["US-07", "Valeurs de référence", "Terminé", "Test « import gives the expected totals »"], ["US-08", "Flux et cache", "Terminé", "Tests « feeds return 31 tables in columnar format without salary » et « feeds reflect writes »"]], [10, 24, 14, 52]);
 H2(`${chap}.10 Conclusion`);
-P(`À l'issue de ce sprint, la base de données est complète, cohérente et alimentée en français, et l'API fournit rapidement toutes les données nécessaires. Le sprint 3 exploite ces données dans le tableau de bord.`);
+P(`À l'issue de ce sprint, la base de données est complète et cohérente, et l'API fournit rapidement toutes les données nécessaires. Le sprint 3 exploite ces données dans le tableau de bord.`);
 
 // ================================================================== SPRINT 3
 CH("Sprint 3 : Tableau de bord et modules d'analyse");
@@ -643,17 +642,17 @@ app.onRoute = route => {
     if (window.location.pathname !== url) { window.history.pushState({ route }, "", url); }
 };`);
 H3(`${chap}.6.4 Interface en français`);
-P(`Toute l'application est en français : les textes de l'interface, les messages de validation de l'API (<i>APP_LOCALE=fr</i>), les actions du journal (Créé, Mis à jour, Supprimé) et les données elles-mêmes. Des scripts vérifient qu'aucune valeur n'a deux traductions et que les calculs donnent les mêmes résultats avant et après la traduction.`);
+P(`Toute l'application est en français : les textes de l'interface, les messages de validation de l'API (<i>APP_LOCALE=fr</i>), les actions du journal (Créé, Mis à jour, Supprimé) et les valeurs des listes (statuts, priorités, catégories). Les dates, les nombres et les montants suivent les formats français.`);
 H3(`${chap}.6.5 Tests automatisés`);
 TAB("Suites de tests automatisés", ["Suite", "Outil", "Ce qu'elle vérifie", "Résultat"], [
-    ["Tests fonctionnels de l'API", "PHPUnit", "Authentification, import, flux, CRUD, clés étrangères, ENUM, rôles, journal, gestion des comptes", "32 tests, 237 assertions réussis"],
+    ["Tests fonctionnels de l'API", "PHPUnit", "Authentification, valeurs de référence, flux, CRUD, clés étrangères, ENUM, rôles, journal, gestion des comptes", "32 tests, 237 assertions réussis"],
     ["Parcours principal", "Chrome sans interface", "Connexion, indicateurs, ouverture des 35 modules, création d'une tâche jusqu'en base, thème, déconnexion", "17 vérifications réussies"],
     ["Gestion des données et rôles", "Chrome sans interface", "Adresses par page, CRUD d'un client, refus d'une valeur ENUM, création d'un analyste, refus 403, compte protégé, défilement conservé", "28 vérifications réussies"],
     ["Pages métier et droits", "Chrome sans interface", "Projets, missions, décisions, approbations et commentaires gérés depuis leur page, pour chacun des trois rôles", "40 vérifications réussies"],
     ["Téléphone et tablette", "Chrome sans interface", "Chaque module tient dans la largeur de l'écran, menu en tiroir, formulaires", "18 vérifications réussies"]], [22, 16, 44, 18]);
 P(`Les tests de l'API utilisent une base dédiée (<i>mission_control_test</i>) et les tests dans le navigateur suppriment les données qu'ils créent ; ils peuvent viser l'environnement local ou l'adresse en ligne.`);
 H3(`${chap}.6.6 Déploiement`);
-P(`L'application est empaquetée dans une image <b>Docker</b> construite en deux étapes : une image Node.js 22 construit l'interface, puis une image PHP 8.5 installe les dépendances de Laravel et récupère l'interface construite. Au démarrage, le conteneur applique les migrations puis lance l'import seulement si la base est vide, ce qui garantit que les modifications des utilisateurs ne sont jamais écrasées. Lorsqu'un nouveau jeu de données doit remplacer l'ancien, une option explicite copie d'abord chaque table dans une table de sauvegarde, puis effectue le remplacement dans une transaction, une seule fois ; les comptes des utilisateurs sont conservés.`);
+P(`L'application est empaquetée dans une image <b>Docker</b> construite en deux étapes : une image Node.js 22 construit l'interface, puis une image PHP 8.5 installe les dépendances de Laravel et récupère l'interface construite. Au démarrage, le conteneur applique les migrations puis ajoute les données de démonstration seulement si la base est vide : une nouvelle version n'écrase donc pas les modifications des utilisateurs.`);
 CODE("Dockerfile (extrait)", `FROM node:22-bookworm-slim AS web
 WORKDIR /build/frontend
 COPY frontend/package.json frontend/package-lock.json ./
@@ -672,14 +671,14 @@ FIG("d-deploy.png", "Chaîne de construction et de déploiement");
 FIG("p-settings.png", "Paramètres et aide");
 H2(`${chap}.7 Revue du sprint`);
 TAB("Revue du sprint 6", ["ID", "Récit", "État", "Validation"], [["US-25", "Téléphone et tablette", "Terminé", "18 vérifications du test mobile"], ["US-26", "Adresse par page", "Terminé", "6 vérifications : adresse, titre, actualisation, Précédent, lien direct, page inconnue"],
-    ["US-27", "Interface en français", "Terminé", "Test « messages are in French » ; contrôles de traduction"], ["US-28", "Tests automatisés", "Terminé", "Cinq suites exécutées avant chaque livraison"], ["US-29", "Déploiement", "Terminé", "Tests de bout en bout réussis sur l'adresse en ligne"]], [10, 24, 14, 52]);
+    ["US-27", "Interface en français", "Terminé", "Test « messages are in French »"], ["US-28", "Tests automatisés", "Terminé", "Cinq suites exécutées avant chaque livraison"], ["US-29", "Déploiement", "Terminé", "Tests de bout en bout réussis sur l'adresse en ligne"]], [10, 24, 14, 52]);
 H2(`${chap}.8 Conclusion`);
 P(`Ce dernier sprint a livré une application soignée, entièrement en français, utilisable sur tous les écrans, couverte par des tests automatisés et disponible en ligne.`);
 
 // ================================================================== CONCLUSION
 H1("Conclusion générale");
 P(`Ce projet de fin d'études avait pour objectif de concevoir et de réaliser une plateforme web permettant à une entreprise de piloter son activité et de gérer ses données en un seul endroit, avec des droits adaptés au rôle de chacun.`,
-  `Pour y parvenir, nous avons d'abord étudié le contexte et les solutions existantes, puis spécifié les besoins et conçu l'architecture de la solution. La réalisation a suivi la méthode Scrum en six sprints : authentification et comptes ; base de données, import et API ; tableau de bord et modules d'analyse ; gestion des opérations ; gestion des données et des rôles ; ergonomie, qualité et déploiement.`,
+  `Pour y parvenir, nous avons d'abord étudié le contexte et les solutions existantes, puis spécifié les besoins et conçu l'architecture de la solution. La réalisation a suivi la méthode Scrum en six sprints : authentification et comptes ; base de données et API ; tableau de bord et modules d'analyse ; gestion des opérations ; gestion des données et des rôles ; ergonomie, qualité et déploiement.`,
   `Le résultat est une application complète et déployée : 32 tables métier reliées par des clés étrangères, 35 modules d'analyse, des écrans de gestion des données générés automatiquement, trois rôles, 67 colonnes contrôlées par des listes de valeurs, une traçabilité de chaque modification, une interface en français adaptée à tous les écrans, et une qualité vérifiée par 32 tests d'API et quatre suites de tests de bout en bout.`,
   `Sur le plan personnel, ce projet m'a permis de mettre en pratique et d'approfondir les compétences acquises pendant la Licence DSI : modélisation UML, conception d'une base de données relationnelle, développement d'une API REST sécurisée avec Laravel, développement d'une interface moderne avec React et TypeScript, tests automatisés, conteneurisation avec Docker et déploiement dans le cloud. Il m'a aussi appris à faire évoluer une base de données en production sans perdre de données et à toujours contrôler la sécurité côté serveur.`);
 P(`Plusieurs perspectives d'évolution sont envisageables :`);
@@ -704,7 +703,6 @@ FIG("p-whatif.png", "Simulation et laboratoire de scénarios");
 FIG("p-crisis.png", "Simulateur de crise");
 FIG("p-sandbox.png", "Bac à sable métier");
 FIG("p-compare.png", "Studio de comparaison");
-FIG("p-sources.png", "Sources de données");
 
 // ------------------------------------------------------------------ lists
 const stripTags = x => x.replace(/<[^>]+>/g, "");
