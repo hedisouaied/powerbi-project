@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mission Control — Pitch Deck</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --bg: #F7F7F4; --ink: #17201C; --muted: #5E6862; --line: #DCDDD6;
+    --green: #1E7A4C; --green-soft: #E3EFE7; --rust: #A9541B; --rust-soft: #F5E7DC;
+    --blue: #2563C9; --red: #B4232A; --dark: #13201A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); }
+  body { font-family: "Archivo", Arial, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .s { width: 1280px; height: 720px; padding: 56px 72px; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: var(--bg); }
+  .s:last-child { page-break-after: auto; break-after: auto; }
+  .dark { background: var(--dark); color: #EEF2EE; }
+  .kicker { font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--green); margin-bottom: 14px; }
+  .dark .kicker { color: #7FD1A2; }
+  h1 { font-size: 44px; font-weight: 700; line-height: 1.12; letter-spacing: -.01em; max-width: 1000px; }
+  h2 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  p, li { font-size: 18px; line-height: 1.45; color: var(--muted); }
+  .dark p { color: #B9C6BE; }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 26px; display: flex; justify-content: space-between; font-size: 13px; color: #8A938D; }
+  .dark .foot { color: #6F8378; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+  .logo svg { width: 28px; height: 28px; }
+  .shot { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(20,30,25,.14); background: #fff; }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  .grid { display: grid; gap: 22px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px 26px; }
+  .num { font-size: 15px; font-weight: 700; color: var(--green); background: var(--green-soft); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+  .num.rust { color: var(--rust); background: var(--rust-soft); }
+  .stat b { display: block; font-size: 56px; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -.02em; }
+  .stat span { font-size: 16px; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: 17px; }
+  th, td { padding: 13px 14px; text-align: center; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td { color: var(--ink); }
+  tr.us td { background: var(--green-soft); font-weight: 700; }
+  .yes { color: var(--green); font-weight: 700; }
+  .no { color: #B9BDB7; }
+  .part { color: var(--rust); font-weight: 600; }
+  .pill { display: inline-block; font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 99px; background: var(--green-soft); color: var(--green); }
+</style>
+</head>
+<body>
+
+<!-- 1. Couverture -->
+<section class="s dark">
+  <div class="logo" style="color:#fff">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#7FD1A2" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-4.7-7.3"/><path d="M12 12l6-6"/></svg>
+    Mission Control
+  </div>
+  <div style="display:grid;grid-template-columns:520px 1fr;gap:48px;margin-top:70px;align-items:start">
+    <div>
+      <div class="kicker">Candidature Prélabel Startup · 2027</div>
+      <h1 style="font-size:50px;color:#fff">Piloter toute l'entreprise depuis un seul écran</h1>
+      <p style="margin-top:22px;font-size:20px">La plateforme web qui réunit les indicateurs, les opérations et les données des PME tunisiennes, avec des droits par rôle et un suivi de chaque modification.</p>
+      <p style="margin-top:34px;font-size:16px;color:#7F9488">Hedi Souaied · Fondateur · Sousse, Tunisie</p>
+    </div>
+    <div class="shot" style="height:440px;border-color:#2A3A31"><img src="../build/img/p-command.png" alt="Centre de commande de Mission Control"></div>
+  </div>
+</section>
+
+<!-- 2. Problème -->
+<section class="s">
+  <div class="kicker">Le problème</div>
+  <h1>Les PME pilotent avec des chiffres en retard et peu fiables</h1>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:40px">
+    <div class="card"><div class="num rust">1</div><h2>Données dispersées</h2><p>Chaque service tient ses propres tableurs : les mêmes chiffres existent en plusieurs versions.</p></div>
+    <div class="card"><div class="num rust">2</div><h2>Indicateurs faits à la main</h2><p>Chiffre d'affaires, incidents, avancement des projets : recalculés manuellement, avec retard et erreurs.</p></div>
+    <div class="card"><div class="num rust">3</div><h2>Aucun contrôle d'accès</h2><p>Un fichier partagé est modifiable par tous ou par personne. Impossible de donner des droits par rôle.</p></div>
+    <div class="card"><div class="num rust">4</div><h2>Saisie non contrôlée</h2><p>« en cours », « En Cours », « encours » : les valeurs libres faussent les calculs.</p></div>
+    <div class="card"><div class="num rust">5</div><h2>Pas de traçabilité</h2><p>On ne sait pas qui a modifié une donnée, ni quand.</p></div>
+    <div class="card"><div class="num rust">6</div><h2>Pas de mobilité</h2><p>Rien n'est consultable confortablement depuis un téléphone ou une tablette.</p></div>
+  </div>
+  <div class="foot"><span>Mission Control</span><span>2</span></div>
+</section>
+
+<!-- 3. Solution -->
+<section class="s">
+  <div class="kicker">La solution</div>
+  <h1>Un outil unique : voir les indicateurs et agir au même endroit</h1>
+  <div style="display:grid;grid-template-columns:470px 1fr;gap:44px;margin-top:36px">
+    <div class="grid" style="gap:16px">
+      <div class="card" style="padding:18px 22px"><h2>Tableau de bord automatique</h2><p>35 modules d'analyse calculés directement depuis la base de données.</p></div>
+      <div class="card" style="padding:18px 22px"><h2>Opérations au quotidien</h2><p>Tâches en Kanban, calendrier, approbations, décisions, incidents, commentaires.</p></div>
+      <div class="card" style="padding:18px 22px"><h2>Données sécurisées</h2><p>Trois rôles, droits par table, valeurs contrôlées et journal d'activité.</p></div>
+    </div>
+    <div class="shot" style="height:440px"><img src="../build/img/p-tasks.png" alt="Gestionnaire de tâches en Kanban"></div>
+  </div>
+  <div class="foot"><span>Mission Control</span><span>3</span></div>
+</section>
+
+<!-- 4. Produit -->
+<section class="s">
+  <div class="kicker">Le produit</div>
+  <h1>Une version complète, en ligne, sur tous les écrans</h1>
+  <div style="display:grid;grid-template-columns:1fr 230px;gap:30px;margin-top:34px;height:450px">
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:22px">
+      <div><div class="shot" style="height:300px"><img src="../build/img/p-approvals.png" alt="Approbations"></div><p style="margin-top:12px;font-size:16px"><b style="color:var(--ink)">Approbations</b> · circuit de validation avec rôles</p></div>
+      <div><div class="shot" style="height:300px"><img src="../build/img/p-datamgmt.png" alt="Gestion des données"></div><p style="margin-top:12px;font-size:16px"><b style="color:var(--ink)">Gestion des données</b> · écrans générés automatiquement</p></div>
+    </div>
+    <div><div class="shot" style="height:350px;border-radius:24px"><img src="../build/img/phone-01-dashboard.png" alt="Version téléphone"></div><p style="margin-top:12px;font-size:16px"><b style="color:var(--ink)">Téléphone</b> · interface responsive</p></div>
+  </div>
+  <div class="foot"><span>Mission Control</span><span>4</span></div>
+</section>
+
+<!-- 5. Innovation -->
+<section class="s">
+  <div class="kicker">Ce qui est innovant</div>
+  <h1>Trois outils réunis en un produit léger et abordable</h1>
+  <div style="display:flex;align-items:center;gap:18px;margin-top:46px">
+    <div class="card" style="flex:1;text-align:center"><h2>Outil de reporting</h2><p>on voit, sans pouvoir agir</p></div>
+    <div style="font-size:34px;color:var(--muted)">+</div>
+    <div class="card" style="flex:1;text-align:center"><h2>Tableur partagé</h2><p>on agit, sans contrôle</p></div>
+    <div style="font-size:34px;color:var(--muted)">+</div>
+    <div class="card" style="flex:1;text-align:center"><h2>Gestion de projets</h2><p>tâches, sans vue globale</p></div>
+    <div style="font-size:34px;color:var(--green)">=</div>
+    <div class="card" style="flex:1.1;text-align:center;background:var(--green);border-color:var(--green)"><h2 style="color:#fff">Mission Control</h2><p style="color:#D6EEDF">voir, agir et tracer au même endroit</p></div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:40px">
+    <div><h2>Écrans générés automatiquement</h2><p>Un nouveau domaine métier s'ajoute à partir de la description de ses tables, sans développement spécifique.</p></div>
+    <div><h2>Un seul moteur de calcul</h2><p>Le même moteur TypeScript alimente l'application web et un visuel Power BI : les chiffres sont identiques partout.</p></div>
+    <div><h2>Pensé pour la Tunisie</h2><p>Interface en français, montants en dinars, régions tunisiennes, usage sur téléphone.</p></div>
+  </div>
+  <div class="foot"><span>Mission Control</span><span>5</span></div>
+</section>
+
+<!-- 6. Marché -->
+<section class="s">
+  <div class="kicker">Le marché</div>
+  <h1>Les PME tunisiennes d'abord, puis le Maghreb francophone</h1>
+  <div style="display:grid;grid-template-columns:520px 1fr;gap:50px;margin-top:36px;align-items:center">
+    <div style="position:relative;height:440px;margin-top:-10px">
+      <div style="position:absolute;left:0;top:0;width:440px;height:440px;border-radius:50%;background:#E9ECE6"></div>
+      <div style="position:absolute;left:60px;top:90px;width:320px;height:320px;border-radius:50%;background:#CFE3D6"></div>
+      <div style="position:absolute;left:120px;top:190px;width:200px;height:200px;border-radius:50%;background:var(--green)"></div>
+      <div style="position:absolute;left:120px;top:262px;width:200px;text-align:center;color:#fff;font-weight:700;font-size:17px;line-height:1.3">PME tunisiennes<br><span style="font-weight:400;font-size:14px">10 à 250 salariés</span></div>
+      <div style="position:absolute;left:60px;top:128px;width:320px;text-align:center;font-weight:700;font-size:16px;color:var(--green)">Cabinets comptables et de conseil</div>
+      <div style="position:absolute;left:0;top:36px;width:440px;text-align:center;font-weight:700;font-size:16px;color:var(--muted)">Maghreb et Afrique de l'Ouest francophones</div>
+    </div>
+    <div class="grid" style="gap:14px">
+      <div class="card" style="padding:18px 24px"><span class="pill">Cible 2027</span><h2 style="margin-top:12px">PME de 10 à 250 salariés</h2><p>Commerce, services, distribution, industrie légère et sociétés informatiques qui suivent encore leur activité avec des tableurs.</p></div>
+      <div class="card" style="padding:18px 24px"><h2>Utilisateurs et acheteur</h2><p>Le dirigeant et les responsables de service utilisent l'outil ; la direction paie l'abonnement.</p></div>
+      <div class="card" style="padding:18px 24px"><h2>Ensuite</h2><p>Les cabinets qui accompagnent plusieurs PME, puis les marchés francophones voisins : l'interface est déjà en français.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Mission Control</span><span>6</span></div>
+</section>
+
+<!-- 7. Concurrence -->
+<section class="s">
+  <div class="kicker">La concurrence</div>
+  <h1>Aucune solution ne réunit les quatre capacités à un coût PME</h1>
+  <table style="margin-top:34px">
+    <tr><th>Solution</th><th>Indicateurs automatiques</th><th>Agir sur les données</th><th>Droits par rôle</th><th>Coût et mise en place</th></tr>
+    <tr><td>Tableurs (Excel, Google Sheets)</td><td class="no">Non</td><td class="yes">Oui</td><td class="no">Non</td><td class="yes">Faible</td></tr>
+    <tr><td>Reporting (Power BI, Tableau)</td><td class="yes">Oui</td><td class="no">Non</td><td class="part">Partiel</td><td class="part">Licence par utilisateur</td></tr>
+    <tr><td>ERP (Odoo, SAP Business One)</td><td class="part">Partiel</td><td class="yes">Oui</td><td class="yes">Oui</td><td class="no">Élevé, intégration lourde</td></tr>
+    <tr><td>Gestion de projets (Trello, Jira)</td><td class="no">Non</td><td class="part">Tâches seulement</td><td class="part">Partiel</td><td class="yes">Faible</td></tr>
+    <tr class="us"><td>Mission Control</td><td class="yes">Oui, 35 modules</td><td class="yes">Oui</td><td class="yes">Oui, par table</td><td class="yes">Abonnement PME</td></tr>
+  </table>
+  <p style="margin-top:22px;font-size:16px">Le concurrent le plus sérieux : Odoo, bien implanté en Tunisie. Notre réponse : un outil de pilotage prêt en quelques jours, sans projet d'intégration.</p>
+  <div class="foot"><span>Mission Control</span><span>7</span></div>
+</section>
+
+<!-- 8. Business model -->
+<section class="s">
+  <div class="kicker">Le modèle économique</div>
+  <h1>Un abonnement SaaS par entreprise</h1>
+  <div style="display:grid;grid-template-columns:420px 1fr;gap:40px;margin-top:40px">
+    <div class="card" style="background:var(--green);border-color:var(--green);color:#fff;padding:36px">
+      <p style="color:#D6EEDF;font-size:16px">Abonnement mensuel ou annuel</p>
+      <div style="font-size:52px;font-weight:800;line-height:1.05;margin-top:10px;white-space:nowrap">150 à 250 DT</div>
+      <p style="color:#D6EEDF;font-size:18px;margin-top:6px">par mois et par entreprise</p>
+      <p style="color:#fff;font-size:17px;margin-top:26px">Selon le nombre d'utilisateurs et de modules activés. Essai gratuit pour démarrer.</p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:20px">
+      <div class="card"><div class="num">1</div><h2>Mise en place</h2><p>Import des données existantes et paramétrage des rôles, facturés une fois.</p></div>
+      <div class="card"><div class="num">2</div><h2>Formation</h2><p>Prise en main des équipes, sur site ou à distance.</p></div>
+      <div class="card"><div class="num">3</div><h2>Modules sur mesure</h2><p>Développement de domaines métier propres à un client.</p></div>
+      <div class="card"><div class="num">4</div><h2>Hébergement dédié</h2><p>Pour les organisations qui exigent leurs propres serveurs.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Mission Control</span><span>8</span></div>
+</section>
+
+<!-- 9. Avancement -->
+<section class="s">
+  <div class="kicker">Où en est le projet</div>
+  <h1>Un MVP complet, testé et déployé dans le cloud</h1>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:44px">
+    <div class="stat card"><b>35</b><span>modules d'analyse</span></div>
+    <div class="stat card"><b>32</b><span>tables métier reliées</span></div>
+    <div class="stat card"><b>3</b><span>rôles avec droits par table</span></div>
+    <div class="stat card"><b>6</b><span>sprints Scrum</span></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:26px">
+    <div class="card"><h2>Fait</h2><p>API Laravel sécurisée, base MySQL, interface React/TypeScript responsive, tests automatisés (fonctionnels et de bout en bout), déploiement Docker dans le cloud avec un compte de démonstration.</p></div>
+    <div class="card" style="background:var(--rust-soft);border-color:#EBD3C1"><h2>Prochaine étape</h2><p style="color:#6B4A33">Aucun client à ce jour. En 2027 : démonstrations et tests pilotes avec 5 PME de la région de Sousse.</p></div>
+  </div>
+  <div class="foot"><span>Mission Control</span><span>9</span></div>
+</section>
+
+<!-- 10. Go-to-market -->
+<section class="s">
+  <div class="kicker">La stratégie commerciale</div>
+  <h1>Du terrain local aux partenaires</h1>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:100px;position:relative">
+    <div style="position:absolute;left:30px;right:30px;top:29px;height:2px;background:var(--line)"></div>
+    <div style="padding-right:24px;position:relative"><div class="num" style="width:60px;height:60px;font-size:20px;background:var(--green);color:#fff">1</div><h2>Démonstrations</h2><p>Rencontres directes avec les PME de Sousse, puis du Sahel et du Grand Tunis.</p></div>
+    <div style="padding-right:24px;position:relative"><div class="num" style="width:60px;height:60px;font-size:20px;background:var(--green);color:#fff">2</div><h2>Essai et pilotes</h2><p>Essai gratuit, import des données du client, premiers clients de référence.</p></div>
+    <div style="padding-right:24px;position:relative"><div class="num" style="width:60px;height:60px;font-size:20px;background:var(--green);color:#fff">3</div><h2>Partenaires</h2><p>Cabinets d'expertise comptable et intégrateurs qui accompagnent plusieurs PME.</p></div>
+    <div style="position:relative"><div class="num" style="width:60px;height:60px;font-size:20px;background:var(--green);color:#fff">4</div><h2>Visibilité</h2><p>LinkedIn, événements de l'écosystème startup, cas clients publiés.</p></div>
+  </div>
+  <div class="foot"><span>Mission Control</span><span>10</span></div>
+</section>
+
+<!-- 11. Projections -->
+<section class="s">
+  <div class="kicker">Les projections à 3 ans</div>
+  <h1>60 entreprises clientes et 150 000 DT de chiffre d'affaires en 2029</h1>
+  <div style="display:grid;grid-template-columns:1fr 380px;gap:50px;margin-top:30px">
+    <div class="card" style="padding:26px 30px">
+      <p style="font-size:15px;font-weight:600;color:var(--ink)">Chiffre d'affaires prévu (DT)</p>
+      <div style="display:flex;align-items:flex-end;gap:44px;height:280px;margin-top:16px;border-bottom:1px solid var(--line);padding:0 20px">
+        <div style="flex:1;text-align:center"><div style="font-weight:700;font-size:18px;margin-bottom:8px">10 000</div><div style="height:16px;background:var(--green);border-radius:6px 6px 0 0;opacity:.55"></div></div>
+        <div style="flex:1;text-align:center"><div style="font-weight:700;font-size:18px;margin-bottom:8px">50 000</div><div style="height:79px;background:var(--green);border-radius:6px 6px 0 0;opacity:.75"></div></div>
+        <div style="flex:1;text-align:center"><div style="font-weight:700;font-size:18px;margin-bottom:8px">150 000</div><div style="height:236px;background:var(--green);border-radius:6px 6px 0 0"></div></div>
+      </div>
+      <div style="display:flex;gap:44px;padding:10px 20px 0"><div style="flex:1;text-align:center;font-size:16px;color:var(--muted)">2027</div><div style="flex:1;text-align:center;font-size:16px;color:var(--muted)">2028</div><div style="flex:1;text-align:center;font-size:16px;color:var(--muted)">2029</div></div>
+    </div>
+    <table style="align-self:start">
+      <tr><th></th><th>2027</th><th>2028</th><th>2029</th></tr>
+      <tr><td>Entreprises clientes</td><td>5</td><td>20</td><td>60</td></tr>
+      <tr><td>Utilisateurs</td><td>50</td><td>200</td><td>600</td></tr>
+      <tr><td>Équipe</td><td>1</td><td>3</td><td>5</td></tr>
+    </table>
+  </div>
+  <p style="position:absolute;left:72px;bottom:54px;font-size:14px">Hypothèses : abonnement moyen de 150 à 250 DT par mois, environ 10 utilisateurs par entreprise. Estimations du fondateur.</p>
+  <div class="foot"><span>Mission Control</span><span>11</span></div>
+</section>
+
+<!-- 12. Équipe -->
+<section class="s">
+  <div class="kicker">L'équipe</div>
+  <h1>Un fondateur qui a déjà livré le produit</h1>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:40px">
+    <div class="card" style="padding:32px">
+      <div style="display:flex;gap:22px;align-items:center">
+        <div style="width:92px;height:92px;border-radius:50%;background:var(--green);color:#fff;font-size:34px;font-weight:700;display:flex;align-items:center;justify-content:center">HS</div>
+        <div><h2 style="font-size:26px;margin:0">Hedi Souaied</h2><p>Fondateur · produit et technique</p></div>
+      </div>
+      <ul style="margin-top:24px;padding-left:20px">
+        <li>Licence Appliquée en Technologies de l'Informatique (DSI), ISET de Sousse</li>
+        <li>A conçu, développé, testé et mis en ligne seul l'ensemble de Mission Control</li>
+        <li>Laravel, React, TypeScript, MySQL, Docker, Power BI</li>
+        <li>Sur le projet depuis 3 mois, à mi-temps</li>
+      </ul>
+    </div>
+    <div class="grid" style="gap:20px;align-content:start">
+      <div class="card"><span class="pill">2028</span><h2 style="margin-top:12px">Un profil commercial</h2><p>Pour mener les démonstrations, les pilotes et les partenariats.</p></div>
+      <div class="card"><span class="pill">2028</span><h2 style="margin-top:12px">Un second développeur</h2><p>Pour accélérer les nouveaux modules et le support client.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Mission Control</span><span>12</span></div>
+</section>
+
+<!-- 13. Besoins / contact -->
+<section class="s dark">
+  <div class="kicker">Ce que nous demandons</div>
+  <h1 style="color:#fff">Le Label Startup pour passer du projet à l'entreprise</h1>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:44px">
+    <div><b style="font-size:48px;font-weight:800;color:#7FD1A2">150 000 DT</b><p style="margin-top:8px">à lever sur 3 ans : 50 000 DT en 2027 pour les pilotes, 100 000 DT en 2028 pour recruter et commercialiser.</p></div>
+    <div><b style="font-size:48px;font-weight:800;color:#7FD1A2">Plein temps</b><p style="margin-top:8px">La bourse Startup permettra au fondateur de se consacrer entièrement au projet.</p></div>
+    <div><b style="font-size:48px;font-weight:800;color:#7FD1A2">5 pilotes</b><p style="margin-top:8px">L'accès aux instruments comme AIR financera les tests avec les premières PME.</p></div>
+  </div>
+  <div style="position:absolute;left:72px;right:72px;bottom:60px;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #2A3A31;padding-top:24px">
+    <div class="logo" style="color:#fff">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#7FD1A2" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-4.7-7.3"/><path d="M12 12l6-6"/></svg>
+      Mission Control
+    </div>
+    <p style="font-size:16px;text-align:right">Hedi Souaied · Sousse, Tunisie<br>Démo : web-production-7ed674ac.up.railway.app</p>
+  </div>
+</section>
+
+</body>
+</html>
