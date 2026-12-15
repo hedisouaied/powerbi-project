@@ -1,0 +1,39 @@
+tts done
+narration 142.0 s
+chrome up
+recording
+step 0 intro
+0 intro 0.0 s
+step 1 login
+1 login 11.7 s
+step 2 command
+2 command 22.2 s
+step 3 scroll
+3 scroll 34.1 s
+step 4 [ 'nav', 'Gestionnaire de tâches' ]
+4 [ 'nav', 'Gestionnaire de tâches' ] 42.7 s
+step 5 taskcard
+5 taskcard 53.4 s
+step 6 [ 'nav', 'Projets' ]
+6 [ 'nav', 'Projets' ] 61.5 s
+step 7 [ 'nav', 'Approbations' ]
+7 [ 'nav', 'Approbations' ] 67.6 s
+step 8 [ 'nav', 'Calendrier' ]
+8 [ 'nav', 'Calendrier' ] 74.8 s
+step 9 [ 'nav', 'Collaboration' ]
+9 [ 'nav', 'Collaboration' ] 81.2 s
+step 10 assistant
+10 assistant 89.0 s
+step 11 [ 'nav', 'Gestion des données' ]
+11 [ 'nav', 'Gestion des données' ] 95.4 s
+step 12 dmnew
+12 dmnew 105.6 s
+step 13 [ 'nav', "Journal d'audit" ]
+13 [ 'nav', "Journal d'audit" ] 118.1 s
+step 14 users
+14 users 125.1 s
+step 15 [ 'nav', 'Paramètres et aide' ]
+15 [ 'nav', 'Paramètres et aide' ] 133.8 s
+step 16 outro
+16 outro 147.2 s
+video C:\Users\DELL\Downloads\powerBiProject\pfe\video\Demo_Mission_Control.mp4 3.3 MB, 155 s, 1248 frames
