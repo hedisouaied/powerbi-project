@@ -76,6 +76,19 @@ const results = []; const ok = (name, cond, info = "") => { results.push(`${cond
     for (const [t, i] of [["projects", "PR001"], ["missions", "MIS001"], ["decisions", "DEC0001"], ["approval_requests", "APR0001"]]) {
         const r = await probe(t, i, "DELETE"); ok(`API refuses the analyst's delete on ${t} (403)`, r.status === 403, String(r.status));
     }
+    // ---- analyst: a click on a calendar day opens the form on that day
+    await go("calendar"); const cell = n => `Array.from(document.querySelectorAll('.mc-cal-cell:not(.mc-cal-out)')).find(e => e.querySelector('.mc-cal-num').textContent === '${n}')`;
+    const dateIn = "document.querySelector('.mc-modal input[type=date]')?.value", monthOf = await js("document.querySelector('.mc-cal-nav input[type=date]').value.slice(0, 8)");
+    await click(`(${cell(17)}).querySelector('.mc-cal-num')`); await sleep(500); await shot("01b-calendar-day.png");
+    ok("calendar: a click on the 17th opens the form on the 17th", (await js(dateIn)) === monthOf + "17", String(await js(dateIn)));
+    ok("calendar: the title is ready to type", await js("document.activeElement?.dataset.focus === 'ev-title'"));
+    await send("Input.insertText", { text: `E2E jour ${stamp}` }); await inModal("Enregistrer");
+    const evt = (await rows("calendar_events")).find(r => r.event_title === `E2E jour ${stamp}`); if (evt) { made.push(["calendar_events", evt.event_id]); }
+    ok("calendar: event saved on that day in MySQL", evt?.start_datetime.slice(0, 10) === monthOf + "17", JSON.stringify(evt));
+    await click("document.querySelector('.mc-cal-cell .mc-ev')"); await sleep(400);
+    ok("calendar: a click on an event still opens the event", await js("!document.querySelector('.mc-modal') && !!document.querySelector('.mc-inspector')"));
+    await go("calendar"); await click(byText(".mc-tab", "Semaine")); await sleep(500); await click("Array.from(document.querySelectorAll('.mc-cal-slot')).slice(6 * 7, 7 * 7).find(e => !e.children.length)"); await sleep(500); await shot("01c-calendar-hour.png");
+    ok("calendar: a click on an hour of the week fills the hour", (await js("Array.from(document.querySelectorAll('.mc-modal input[type=time]')).map(e => e.value).join()")) === "13:00,14:00");
     // ---- analyst: own comments
     await go("collab");
     ok("analyst: no action on other people's comments", !(await count("Modifier COM")) && !(await count("Supprimer COM")));

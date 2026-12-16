@@ -48,6 +48,7 @@ Load the one that fits before starting the work (`.claude/skills/`):
 - Projects, missions, decisions, approvals and comments are managed on their own pages with `frontend/src/mc/modules/crud.ts`. Show a write button only when `c.app.can(table, action, id)` allows it; the API checks again.
 - Rights live in `backend/app/Support/TableAccess.php`; `activity_log` is append-only. Tables with a write route are `EDITABLE` in `tools/gen-schema.js`.
 - `GET /api/schema` gives the dashboard each table's columns, enum values, references and the user's rights. `/api/users` is admin only (`UserPolicy`).
+- Calendar: a click on a day (or a week hour, or a person's day) opens the create form pre-filled (`addOn` in `modules/ops.ts`); "+N de plus" opens the day view.
 - The demo account is an **admin** and is protected: nobody can edit or delete it. Registration always creates analysts.
 - Web-only modules live in `frontend/src/mc/modules/admin.ts` (Gestion des données, Utilisateurs et rôles). `crud.ts` and the create/edit/delete buttons of those pages are web-only too. They are not part of the Power BI visual.
 
