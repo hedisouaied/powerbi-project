@@ -8,11 +8,8 @@ use App\Models\PlatformAdmin;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
 use App\Notifications\ActivationLink;
-use App\Notifications\NewSignup;
-use App\Notifications\SignupWelcome;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
-use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
@@ -43,16 +40,22 @@ class PlatformTest extends TestCase
         $this->admin = PlatformAdmin::create(['name' => 'Équipe MC', 'email' => 'equipe@missioncontrol.local', 'password' => 'motdepasse-solide']);
     }
 
-    public function test_the_free_trial_creates_the_company_at_once_and_signs_in(): void
+    public function test_there_is_no_free_plan(): void
     {
-        $token = $this->postJson('/api/signup', ['plan' => 'Essai'] + $this->form)->assertCreated()->json('token');
+        $this->postJson('/api/signup', ['plan' => 'Essai'] + $this->form)->assertUnprocessable()->assertJsonValidationErrors('plan');
+        $ref = $this->postJson('/api/signup', ['plan' => 'Essentiel'] + $this->form)->assertCreated()->assertJsonMissingPath('token')->json('reference');
 
-        $company = Company::where('name', 'Clinique El Amal')->sole();
-        $this->assertSame(['Essai', now()->addDays(14)->toDateString()], [$company->plan, $company->subscription_ends_at->toDateString()]);
-        $this->withToken($token)->getJson('/api/auth/me')->assertOk()->assertJsonPath('user.company.name', 'Clinique El Amal')->assertJsonPath('user.role', 'admin');
-        $this->assertSame(['payé', 'gratuit', null], [SubscriptionPayment::sole()->status, SubscriptionPayment::sole()->provider, SubscriptionPayment::sole()->signup]);
-        Notification::assertSentOnDemand(SignupWelcome::class, fn ($n, $c, AnonymousNotifiable $to): bool => $to->routes['mail'] === 'salma@elamal.example');
-        Notification::assertSentOnDemand(NewSignup::class, fn ($n, $c, AnonymousNotifiable $to): bool => $to->routes['mail'] === 'equipe@missioncontrol.local');
+        $this->getJson("/api/checkout/{$ref}")->assertOk()->assertJsonPath('payment.amount', 79)->assertJsonPath('payment.plan', 'Essentiel');
+        $this->assertSame(1, Company::count());
+        $this->assertSame(['Essentiel', 'Standard', 'Pro'], array_column($this->getJson('/api/plans')->json('plans'), 'id'));
+    }
+
+    /** Signs up for a plan and pays with the test card; returns the new administrator's token. */
+    private function signUpAndPay(string $plan, array $extra = []): string
+    {
+        $ref = $this->postJson('/api/signup', ['plan' => $plan] + $extra + $this->form)->assertCreated()->json('reference');
+
+        return $this->postJson("/api/checkout/{$ref}/pay", $this->card)->assertOk()->json('token');
     }
 
     public function test_a_paid_plan_waits_for_the_payment_then_signs_in(): void
@@ -115,12 +118,12 @@ class PlatformTest extends TestCase
 
     public function test_plans_limit_the_number_of_accounts(): void
     {
-        $token = $this->postJson('/api/signup', ['plan' => 'Essai'] + $this->form)->json('token');
-        foreach (['a', 'b'] as $i) {
+        $token = $this->signUpAndPay('Essentiel');
+        foreach (['a', 'b', 'c', 'd'] as $i) {
             $this->withToken($token)->postJson('/api/users', ['name' => "Collègue {$i}", 'email' => "{$i}@elamal.example", 'role' => 'analyst', 'password' => 'Collegue2026'])->assertCreated();
         }
-        $this->withToken($token)->postJson('/api/users', ['name' => 'Quatrième', 'email' => 'd@elamal.example', 'role' => 'analyst', 'password' => 'Collegue2026'])
-            ->assertUnprocessable()->assertJsonPath('message', 'La formule Essai permet 3 comptes. Passez à une formule supérieure pour en ajouter.');
+        $this->withToken($token)->postJson('/api/users', ['name' => 'Sixième', 'email' => 'f@elamal.example', 'role' => 'analyst', 'password' => 'Collegue2026'])
+            ->assertUnprocessable()->assertJsonPath('message', 'La formule Essentiel permet 5 comptes. Passez à une formule supérieure pour en ajouter.');
     }
 
     public function test_company_accounts_and_platform_accounts_never_mix(): void
@@ -154,7 +157,7 @@ class PlatformTest extends TestCase
         $this->assertSame([$company->id, Role::Admin, 'Pro', 'EUR'], [$user->company_id, $user->role, $company->plan, $company->currency]);
         $this->assertDatabaseHas('platform_audit', ['action' => 'Entreprise créée', 'platform_admin_id' => $this->admin->id]);
         Notification::assertSentOnDemand(ActivationLink::class);
-        $api->postJson('/api/admin/companies', ['name' => 'Autre', 'currency' => 'TND', 'plan' => 'Essai', 'admin_name' => 'X Y', 'admin_email' => 'karim@atlas.example'])
+        $api->postJson('/api/admin/companies', ['name' => 'Autre', 'currency' => 'TND', 'plan' => 'Essentiel', 'admin_name' => 'X Y', 'admin_email' => 'karim@atlas.example'])
             ->assertJsonValidationErrors('admin_email');
         $this->assertSame('karim@atlas.example', $api->postJson("/api/admin/companies/{$company->id}/link")->assertOk()->json('email'));
 
@@ -198,12 +201,12 @@ class PlatformTest extends TestCase
 
     public function test_the_back_office_lists_the_payments(): void
     {
-        $this->postJson('/api/signup', ['plan' => 'Essai'] + $this->form);
+        $this->postJson('/api/signup', ['plan' => 'Essentiel'] + $this->form)->assertCreated();
         $ref = $this->postJson('/api/signup', ['email' => 'autre@elamal.example', 'company_name' => 'Autre'] + $this->form)->json('reference');
         $this->postJson("/api/checkout/{$ref}/pay", $this->card)->assertOk();
 
         $list = $this->actingAs($this->admin, 'platform')->getJson('/api/admin/payments')->assertOk();
-        $this->assertSame(2, $list->json('counts.payé'));
+        $this->assertSame([1, 1], [$list->json('counts.payé'), $list->json('counts.en_attente')]);
         $this->assertEquals(149, $list->json('revenue.TND'));
     }
 

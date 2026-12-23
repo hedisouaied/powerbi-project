@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\MediaController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,3 +20,18 @@ Route::get('/', $spa)->name('home');
 Route::get('/app/{path?}', $spa)->where('path', '.*')->name('dashboard');
 Route::get('/admin/{path?}', $spa)->where('path', '.*')->name('backoffice');
 Route::get('/inscription/{path?}', $spa)->where('path', '.*')->name('signup.page');
+Route::get('/media/{media}', [MediaController::class, 'show'])->whereNumber('media')->name('media.show');
+// the public website's pages (rendered by the SPA)
+Route::get('/{section}/{path?}', $spa)
+    ->whereIn('section', ['fonctionnalites', 'solutions', 'tarifs', 'guide', 'blog', 'clients', 'partenaires', 'contact', 'a-propos'])
+    ->where('path', '.*')->name('site.page');
+
+// any other address: the public site's "page not found", with a real 404 status
+Route::fallback(function (Request $request) {
+    abort_if($request->is('api/*', 'media/*') || $request->expectsJson(), 404);
+
+    $index = public_path('spa/index.html');
+    abort_unless(is_file($index), 404);
+
+    return response(file_get_contents($index), 404, ['Content-Type' => 'text/html; charset=utf-8', 'Cache-Control' => 'no-cache']);
+});

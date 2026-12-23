@@ -1,8 +1,8 @@
 import React, { FormEvent, useEffect, useState } from "react";
-import "./landing.css";
+import "./signup.css";
 import { api, fieldErrors, setToken } from "./api";
 import { Mark } from "./AuthPage";
-import { Plan, PLANS_FALLBACK, price } from "./Landing";
+import { Plan, PLANS_FALLBACK, price } from "./site/ui";
 
 interface Checkout { reference: string; company_name: string; email: string; plan: string; amount: number; currency: string; provider: string; status: string; failure: string | null }
 
@@ -45,9 +45,9 @@ const EMPTY = { company_name: "", sector: "", size: "", currency: "TND", name: "
 
 /** /inscription?plan=…: the company, the administrator's account, the plan. */
 export function Signup(): React.ReactElement {
-    const initial = new URLSearchParams(window.location.search).get("plan") ?? "Essai";
+    const initial = new URLSearchParams(window.location.search).get("plan") ?? "Standard";
     const [plans, setPlans] = useState<Plan[]>(PLANS_FALLBACK);
-    const [plan, setPlan] = useState(PLANS_FALLBACK.some(p => p.id === initial) ? initial : "Essai");
+    const [plan, setPlan] = useState(PLANS_FALLBACK.some(p => p.id === initial) ? initial : "Standard");
     const [form, setForm] = useState(EMPTY);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [busy, setBusy] = useState(false);
@@ -110,18 +110,16 @@ export function Signup(): React.ReactElement {
                             <label key={p.id} className={`su-plan${plan === p.id ? " on" : ""}`}>
                                 <input type="radio" name="plan" value={p.id} checked={plan === p.id} onChange={() => setPlan(p.id)} />
                                 <span className="su-plan-name">{p.name}<small>{p.max_users ? `${p.max_users} comptes` : "Comptes illimités"}</small></span>
-                                <b>{price(p.price, p.currency)}{p.price > 0 && <small> / mois</small>}</b>
+                                <b>{price(p.price, p.currency)}<small> / mois</small></b>
                             </label>
                         ))}
                     </div>
                     <dl className="su-total">
-                        <dt>À payer aujourd'hui</dt><dd>{chosen.price === 0 ? "0\u00a0TND" : money(chosen.price, chosen.currency)}</dd>
+                        <dt>À payer aujourd'hui</dt><dd>{money(chosen.price, chosen.currency)}</dd>
                     </dl>
-                    <p className="su-note">{chosen.price === 0
-                        ? `Essai de ${chosen.days} jours, sans carte : votre espace s'ouvre tout de suite.`
-                        : "Étape suivante : paiement par carte (mode test, aucune somme prélevée). Votre espace s'ouvre dès le paiement accepté."}</p>
+                    <p className="su-note">{"Étape suivante : paiement par carte (mode test, aucune somme prélevée). Votre espace s'ouvre dès le paiement accepté."}</p>
                     {errors.form && <p className="lp-error" role="alert">{errors.form}</p>}
-                    <button className="lp-btn lp-big su-go" type="submit" disabled={busy}>{busy ? "Veuillez patienter…" : chosen.price === 0 ? "Créer mon espace" : "Continuer vers le paiement"}</button>
+                    <button className="lp-btn lp-big su-go" type="submit" disabled={busy}>{busy ? "Veuillez patienter…" : "Continuer vers le paiement"}</button>
                     <p className="su-note">Déjà un compte ? <a href="/app/">Se connecter</a></p>
                 </aside>
             </form>

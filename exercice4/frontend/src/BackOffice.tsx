@@ -2,6 +2,7 @@ import React, { FormEvent, useCallback, useEffect, useState } from "react";
 import "./backoffice.css";
 import { fieldErrors, getPlatformToken, platformApi, setPlatformToken, setPlatformUnauthorizedHandler } from "./api";
 import { Mark } from "./AuthPage";
+import { Content, Messages } from "./BackOfficeContent";
 
 interface Admin { id: number; name: string; email: string }
 interface TeamMember extends Admin { me: boolean; last_seen: string | null; created_at: string }
@@ -15,13 +16,13 @@ interface Co {
 }
 interface Entry { id: number; action: string; target: string; details: string | null; created_at: string; admin: string | null }
 type Theme = "light" | "dark";
-type Tab = "payments" | "companies" | "admins" | "audit";
+type Tab = "payments" | "companies" | "content" | "messages" | "admins" | "audit";
 
 const THEME_KEY = "mc.bo.theme";
 const readTheme = (): Theme => { try { return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light"; } catch { return "light"; } };
 const STATUS_ONE: Record<string, string> = { en_attente: "En attente", "payé": "Payé", "échoué": "Échoué", active: "Active", suspendue: "Suspendue" };
 const PAY_FILTERS: Array<[string, string]> = [["", "Toutes"], ["payé", "Payées"], ["en_attente", "En attente"], ["échoué", "Échouées"]];
-const TABS: Array<[Tab, string]> = [["payments", "Inscriptions"], ["companies", "Entreprises"], ["admins", "Administrateurs"], ["audit", "Journal"]];
+const TABS: Array<[Tab, string]> = [["payments", "Inscriptions"], ["companies", "Entreprises"], ["content", "Contenu du site"], ["messages", "Messages"], ["admins", "Administrateurs"], ["audit", "Journal"]];
 const date = (s: string | null): string => s ? new Date(s.replace(" ", "T")).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
 const day = (s: string | null): string => s ? new Date(`${s}T00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "—";
 const num = (n: number): string => n.toLocaleString("fr-FR");
@@ -120,13 +121,15 @@ function SignIn({ toggle, onSignedIn }: { toggle: React.ReactElement; onSignedIn
 
 function Console({ admin, toggle, onSignOut }: { admin: Admin; toggle: React.ReactElement; onSignOut: () => void }): React.ReactElement {
     const [tab, setTab] = useState<Tab>("payments");
+    const [unread, setUnread] = useState(0);
+    useEffect(() => { platformApi<{ unread: number }>("/messages").then(r => setUnread(r.unread)).catch(() => undefined); }, []);
     return (
         <div className="bo-app">
             <header className="bo-top">
                 <a className="bo-brand" href="/admin/"><Mark className="bo-logo" /><span>Mission Control</span><small>Administration</small></a>
                 <nav className="bo-tabs" role="tablist" aria-label="Sections">
                     {TABS.map(([id, label]) => (
-                        <button key={id} role="tab" type="button" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>{label}</button>
+                        <button key={id} role="tab" type="button" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>{label}{id === "messages" && unread > 0 && <span className="bo-badge" aria-label={`${unread} non lu(s)`}>{unread}</span>}</button>
                     ))}
                 </nav>
                 <div className="bo-me">{toggle}<span title={admin.email}>{admin.name}</span><button type="button" className="bo-btn bo-ghost" onClick={onSignOut}>Se déconnecter</button></div>
@@ -134,6 +137,8 @@ function Console({ admin, toggle, onSignOut }: { admin: Admin; toggle: React.Rea
             <main className="bo-main">
                 {tab === "payments" && <Payments />}
                 {tab === "companies" && <Companies />}
+                {tab === "content" && <Content />}
+                {tab === "messages" && <Messages onUnread={setUnread} />}
                 {tab === "admins" && <Team />}
                 {tab === "audit" && <Audit />}
             </main>
@@ -190,7 +195,7 @@ function Payments(): React.ReactElement {
     );
 }
 
-const EMPTY_CO = { name: "", sector: "", size: "", currency: "TND", plan: "Essai", admin_name: "", admin_email: "" };
+const EMPTY_CO = { name: "", sector: "", size: "", currency: "TND", plan: "Essentiel", admin_name: "", admin_email: "" };
 
 function Companies(): React.ReactElement {
     const [list, setList] = useState<Co[] | null>(null);

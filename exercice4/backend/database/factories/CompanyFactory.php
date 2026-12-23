@@ -22,7 +22,7 @@ class CompanyFactory extends Factory
             'slug' => Company::uniqueSlug($name),
             'sector' => 'Services',
             'currency' => 'TND',
-            'plan' => 'Essai',
+            'plan' => 'Essentiel',
             'status' => 'active',
         ];
     }

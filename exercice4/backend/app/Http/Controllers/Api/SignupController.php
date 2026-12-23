@@ -21,8 +21,8 @@ use Throwable;
 
 /**
  * Self-service sign-up from the pricing page, no sign-in needed:
- * 1. POST /signup: the visitor gives the company, their name, e-mail and password, and a plan. The free trial creates
- *    the company at once; a paid plan creates a pending payment and returns the checkout page.
+ * 1. POST /signup: the visitor gives the company, their name, e-mail and password, and one of the three paid plans;
+ *    this creates a pending payment and returns the checkout page.
  * 2. The visitor pays: built-in test checkout (POST /checkout/{ref}/pay, test cards only) or Stripe Checkout, then
  *    GET /checkout/{ref}/complete asks Stripe whether it is paid.
  * 3. Once paid, the company and its administrator are created and the visitor is signed in.
@@ -65,7 +65,6 @@ class SignupController extends Controller
             throw ValidationException::withMessages(['email' => 'Un compte existe déjà avec cet e-mail : connectez-vous.']);
         }
         $plan = Plans::get($data['plan']);
-        $free = $plan['price'] === 0;
         $gateway = Payments::gateway();
         $payment = SubscriptionPayment::create([
             'reference' => Str::random(32),
@@ -74,7 +73,7 @@ class SignupController extends Controller
             'plan' => $data['plan'],
             'amount' => $plan['price'],
             'currency' => 'TND',
-            'provider' => $free ? 'gratuit' : $gateway->name(),
+            'provider' => $gateway->name(),
             'status' => SubscriptionPayment::PENDING,
             'ip' => $request->ip(),
             'signup' => [
@@ -82,9 +81,6 @@ class SignupController extends Controller
                 'currency' => $data['currency'], 'name' => $data['name'], 'password_hash' => Hash::make($data['password']),
             ],
         ]);
-        if ($free) {
-            return $this->signedIn(Onboarding::provision($payment), 201);
-        }
         try {
             $url = $gateway->start($payment);
         } catch (Throwable $e) {
@@ -145,7 +141,7 @@ class SignupController extends Controller
         if ($payment->isPaid()) {
             return response()->json(['status' => SubscriptionPayment::PAID, 'message' => 'Paiement confirmé : connectez-vous avec votre e-mail et votre mot de passe.']);
         }
-        abort_if($payment->provider === 'sandbox' || $payment->provider === 'gratuit', 404);
+        abort_if($payment->provider === 'sandbox', 404);
         if (! Payments::gateway()->isPaid($payment)) {
             return response()->json(['status' => $payment->status, 'message' => 'Le paiement n\'est pas confirmé.'], 402);
         }

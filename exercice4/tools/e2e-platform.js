@@ -1,7 +1,7 @@
 // End-to-end test of the multi-company flow, in headless Chrome:
-// landing page and prices -> sign-up -> test payment (declined, then accepted) -> the new company's empty space (every
+// public site (home, mega menu, every page, blog, clients, contact, prices) -> sign-up -> test payment (declined, then accepted) -> the new company's empty space (every
 // page renders, start guide) -> back office (light/dark, sign-ups, create a company whose admin activates the account,
-// administrators, suspend and delete, journal).
+// administrators, messages, site content, suspend and delete, journal).
 // Needs a back office account: MC_PLATFORM_EMAIL / MC_PLATFORM_PASSWORD. Usage: node tools/e2e-platform.js [outDir]
 "use strict";
 const { spawn } = require("child_process");
@@ -45,15 +45,62 @@ const results = []; const ok = (name, cond, info = "") => { results.push(`${cond
     const company2 = `E2E Logistique ${stamp}`, email2 = `e2e2.${stamp}@example.com`, adminEmail = `e2e.admin.${stamp}@missioncontrol.local`;
     const companyIds = [];
     try {
-        // ---- landing page
+        // ---- public website: home
         await go(ROOT); await js("localStorage.clear()"); await go(ROOT);
-        ok("landing: page and headline", await waitFor("document.querySelector('.lp-hero h1')?.textContent.includes('poste de pilotage')"));
-        ok("landing: screenshot of the app is shown", await waitFor("document.querySelector('.lp-shot img')?.naturalWidth > 0", 8000));
-        ok("landing: the 7 spaces and the FAQ are shown", (await js("document.querySelectorAll('.lp-space').length")) === 7 && (await js("document.querySelectorAll('.lp-faq details').length")) >= 5);
-        ok("landing: prices from the API", await waitFor("Array.from(document.querySelectorAll('.lp-price')).map(p => p.textContent).join('|').includes('149') && document.querySelector('.lp-plans').textContent.includes('390')"));
-        ok("landing: no horizontal overflow (desktop)", (await overflow()) <= 0, String(await overflow()));
-        await shot("01-landing.png");
-        await click(byText(".lp-plan .lp-btn", "Choisir Standard"));
+        ok("site: home page and headline", await waitFor("document.querySelector('.hero h1')?.textContent.includes('poste de pilotage')"));
+        ok("site: product screenshot is shown", await waitFor("document.querySelector('.hero-shot img')?.naturalWidth > 0", 8000));
+        ok("site: 3 paid plans from the API, no free plan", await waitFor("['79', '149', '390'].every(p => Array.from(document.querySelectorAll('.plan-price b')).some(b => b.textContent === p)) && document.querySelectorAll('.plan').length === 3 && !document.body.textContent.includes('Essai gratuit')"));
+        ok("site: sample references are labelled as examples", await waitFor("document.querySelectorAll('.ref').length >= 6 && document.querySelector('.refs-h').textContent.includes('fictives')"));
+        ok("site: FAQ shown", (await js("document.querySelectorAll('.faq details').length")) >= 5);
+        await click(byText(".tab", "Simulation"));
+        ok("site: the space explorer switches space and screenshot", await waitFor("document.querySelector('.tab.on')?.textContent === 'Simulation' && document.querySelector('.explorer-shot img')?.src.endsWith('/whatif.webp')"));
+        ok("site: no horizontal overflow (desktop)", (await overflow()) <= 0, String(await overflow()));
+        await shot("01-site-home.png");
+
+        // mega menu, then in-page navigation without reload
+        await js("window.__noReload = 1; window.scrollTo(0, 0)");
+        await click(byText(".hd-link", "Produit"));
+        ok("mega menu: the 7 spaces", await waitFor("document.querySelectorAll('.mg-product .mg-item').length === 7"));
+        await shot("02-mega-menu.png");
+        await click(byText(".mg-item", "Opérations"));
+        ok("mega menu: opens the Opérations page without reloading", await waitFor("location.pathname === '/fonctionnalites/operations' && window.__noReload === 1 && document.querySelectorAll('article.story').length === 10", 30000));
+        const pages = ["fonctionnalites", "fonctionnalites/pilotage", "fonctionnalites/intelligence", "fonctionnalites/simulation", "fonctionnalites/monde", "fonctionnalites/donnees", "fonctionnalites/systeme",
+            "solutions", "solutions/direction", "solutions/finance", "solutions/operations", "solutions/commercial", "tarifs", "guide", "guide/creer-votre-espace", "blog", "clients", "partenaires", "contact", "a-propos"];
+        const bad = [];
+        for (const p of pages) {
+            await go(ROOT + p);
+            if (!(await waitFor("!!document.querySelector('main h1')", 15000))) { bad.push(p + " (no title)"); continue; }
+            await sleep(500);
+            if ((await overflow()) > 0) { bad.push(p); }
+        }
+        ok(`site: the ${pages.length} pages render without overflow`, bad.length === 0, bad.join(", "));
+        await go(ROOT + "page-qui-nexiste-pas");
+        ok("site: an unknown page shows a way back", await waitFor("document.querySelector('main h1')?.textContent.includes('existe pas')"));
+
+        // blog, clients, contact
+        await go(ROOT + "blog");
+        ok("blog: published articles listed", await waitFor("document.querySelectorAll('a.post').length >= 5"));
+        await click("document.querySelector('a.post-big')");
+        ok("blog: an article opens with its headings", await waitFor("location.pathname.startsWith('/blog/') && document.querySelectorAll('.prose h2').length >= 2"));
+        await go(ROOT + "clients");
+        ok("clients: sample references carry the Exemple badge", await waitFor("document.querySelectorAll('.card').length >= 6 && document.querySelectorAll('.card .sample').length === document.querySelectorAll('.card').length"));
+        await go(ROOT + "contact");
+        await waitFor("!!document.querySelector('.contact-form button[type=submit]')");
+        await click("document.querySelector('.contact-form button[type=submit]')");
+        ok("contact: required fields are checked", await waitFor("document.querySelectorAll('.fld-bad').length >= 3"));
+        const contactName = `Contact${stamp}`;
+        await type("document.querySelectorAll('.fld input')[0]", "E2E"); await type("document.querySelectorAll('.fld input')[1]", contactName);
+        await type("document.querySelector('.fld input[type=email]')", `contact.${stamp}@example.com`);
+        await click(byText(".topics label", "Tarifs"));
+        await type("document.querySelector('.fld textarea')", "Bonjour, nous voulons comparer les formules pour 12 personnes.");
+        await click("document.querySelector('.contact-form button[type=submit]')");
+        ok("contact: message sent", await waitFor("!!document.querySelector('.sent')"));
+        await shot("03-contact.png");
+
+        // pricing page -> sign-up
+        await go(ROOT + "tarifs");
+        ok("pricing: comparison table", await waitFor("document.querySelectorAll('.compare tbody tr').length >= 6"));
+        await click(byText(".plan .btn", "Choisir Standard"));
         ok("pricing: Choisir Standard opens the sign-up with Standard selected", await waitFor("location.pathname === '/inscription' && document.querySelector('.su-plan.on')?.textContent.startsWith('Standard')"));
 
         // ---- sign-up
@@ -104,7 +151,7 @@ const results = []; const ok = (name, cond, info = "") => { results.push(`${cond
         // ---- sign-in page: link to the sign-up
         await js("localStorage.removeItem('mc.token')");
         await go(ROOT + "app/"); await waitFor("!!document.querySelector('.auth-submit')");
-        ok("sign-in: links to the sign-up, no open registration", !(await js("document.body.textContent.includes('Créer un compte')")) && (await js("!!document.querySelector('a[href=\"/inscription?plan=Essai\"]')")));
+        ok("sign-in: links to the sign-up, no open registration", !(await js("document.body.textContent.includes('Créer un compte')")) && (await js("!!document.querySelector('a[href=\"/tarifs\"]')")));
 
         // ---- back office: light by default, theme switch
         await go(ROOT + "admin/"); await waitFor("!!document.querySelector('.bo-login')");
@@ -182,11 +229,36 @@ const results = []; const ok = (name, cond, info = "") => { results.push(`${cond
         ok("journal: sign-up, creation, team and deletion are logged", await js(`['Inscription payée', 'Entreprise créée', 'Administrateur ajouté', 'Administrateur supprimé', 'Entreprise supprimée'].every(a => Array.from(document.querySelectorAll('.bo-table tbody tr')).some(r => r.textContent.includes(a)))`));
         await shot("10-journal.png");
 
+        // ---- back office: messages and site content
+        await click(byText(".bo-tabs button", "Messages")); await waitFor("!!document.querySelector('.bo-table')");
+        const mrow = `Array.from(document.querySelectorAll('.bo-table tbody tr')).find(r => r.textContent.includes(${JSON.stringify("E2E " + contactName)}))`;
+        ok("messages: the contact message arrived, unread", await waitFor(`!!${mrow} && ${mrow}.classList.contains('bo-unread')`));
+        await click(`${mrow}?.querySelector('.bo-linkbtn')`);
+        ok("messages: opened and marked read", (await waitFor("document.querySelector('.bo-message')?.textContent.includes('12 personnes')")) && (await waitFor(`!!${mrow} && !${mrow}.classList.contains('bo-unread')`)));
+        await shot("09-messages.png");
+        await click(byText(".bo-detail .bo-btn", "Supprimer"));
+        ok("messages: deleted", await waitFor(`!${mrow}`));
+        await click(byText(".bo-tabs button", "Contenu du site")); await waitFor("!!document.querySelector('.bo-table')");
+        await click(byText(".bo-seg button", "Clients")); await waitFor("document.querySelector('.bo-head .bo-btn')?.textContent === 'Nouveau client' && !!document.querySelector('.bo-table')");
+        await click("document.querySelector('.bo-head .bo-btn')");
+        const clientName = `E2E Client ${stamp}`;
+        await type("document.querySelector('.bo-detail input')", clientName);
+        await type("document.querySelectorAll('.bo-detail input')[1]", "Industrie");
+        await type("document.querySelector('.bo-detail textarea')", "Suit ses commandes et ses projets chaque semaine.");
+        await click(byText(".bo-detail .bo-btn", "Enregistrer"));
+        const siteRow = `Array.from(document.querySelectorAll('.bo-table tbody tr')).find(r => r.textContent.includes(${JSON.stringify(clientName)}))`;
+        ok("content: a client is added from the back office", await waitFor(`!!${siteRow}`));
+        const pub = await js("fetch('/api/site/clients').then(r => r.json()).then(j => j.clients.filter(c => !c.sample).map(c => c.name))");
+        ok("content: the new client is on the public site, not marked as an example", (pub || []).includes(clientName));
+        await shot("09b-content.png");
+        await click(`${siteRow}?.querySelector('.bo-danger')`);
+        ok("content: client deleted", await waitFor(`!${siteRow}`));
+
         // ---- phone
         await size(390, 844, true);
-        await go(ROOT); await waitFor("!!document.querySelector('.lp-hero h1')");
-        ok("phone: landing has no horizontal overflow", (await overflow()) <= 0, String(await overflow()));
-        await shot("11-phone-landing.png");
+        await go(ROOT); await waitFor("!!document.querySelector('.hero h1')");
+        ok("phone: home page has no horizontal overflow", (await overflow()) <= 0, String(await overflow()));
+        await shot("11-phone-home.png");
         await go(ROOT + "admin/"); await waitFor("!!document.querySelector('.bo-table')");
         ok("phone: back office has no horizontal overflow", (await overflow()) <= 0, String(await overflow()));
         await shot("12-phone-backoffice.png");

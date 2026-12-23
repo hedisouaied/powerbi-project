@@ -19,7 +19,7 @@ use Throwable;
 
 /**
  * Creating a company with its first administrator, in one transaction:
- * - provision(): after a sign-up is paid (or at once for the free trial), with the password the visitor chose;
+ * - provision(): after a sign-up is paid, with the password the visitor chose;
  * - createByAdmin(): from the back office, with a random password and an activation link valid 48 hours.
  */
 final class Onboarding
@@ -50,7 +50,7 @@ final class Onboarding
             $user = new User(['company_id' => $company->id, 'name' => $signup['name'], 'email' => $payment->email, 'role' => Role::Admin]);
             $user->forceFill(['password' => $signup['password_hash']])->save();
             $payment->forceFill(['status' => SubscriptionPayment::PAID, 'paid_at' => now(), 'company_id' => $company->id, 'signup' => null, 'failure' => null])->save();
-            self::audit(null, $payment->amount > 0 ? 'Inscription payée' : 'Inscription (essai)', "{$company->name} (#{$company->id})", "{$payment->plan} · {$payment->amountLabel()} · {$payment->reference}");
+            self::audit(null, 'Inscription payée', "{$company->name} (#{$company->id})", "{$payment->plan} · {$payment->amountLabel()} · {$payment->reference}");
 
             return $user;
         });

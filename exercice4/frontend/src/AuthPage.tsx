@@ -37,7 +37,7 @@ function Shell({ children, foot }: { children: React.ReactNode; foot: React.Reac
     );
 }
 
-/** Sign in. Accounts are created by each company's administrator; a new company asks for access on the landing page. */
+/** Sign in. Accounts are created by each company's administrator; a new company signs up from the public site. */
 export function AuthPage({ onSignedIn }: { onSignedIn: (user: User, token: string) => void }): React.ReactElement {
     const [form, setForm] = useState(DEMO_FORM);
     const [errors, setErrors] = useState<Errors>({});
@@ -52,7 +52,7 @@ export function AuthPage({ onSignedIn }: { onSignedIn: (user: User, token: strin
     }
 
     return (
-        <Shell foot={<>Pas encore client ? <a href="/inscription?plan=Essai">Créer l'espace de votre entreprise</a></>}>
+        <Shell foot={<>Pas encore client ? <a href="/tarifs">Créer l'espace de votre entreprise</a></>}>
             <h1>Connexion</h1>
             <p className="auth-lead">Le formulaire est prérempli avec le compte de démonstration.</p>
             <form onSubmit={submit} noValidate>

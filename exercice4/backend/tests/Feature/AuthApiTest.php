@@ -20,7 +20,7 @@ class AuthApiTest extends TestCase
 
     public function test_messages_are_in_french(): void
     {
-        $this->postJson('/api/signup', ['company_name' => 'Atlas', 'name' => '', 'email' => 'x@example.com', 'currency' => 'TND', 'plan' => 'Essai'])
+        $this->postJson('/api/signup', ['company_name' => 'Atlas', 'name' => '', 'email' => 'x@example.com', 'currency' => 'TND', 'plan' => 'Essentiel'])
             ->assertJsonPath('errors.name.0', 'Le champ votre nom est obligatoire.');
         $this->postJson('/api/auth/reset-password', ['token' => 'x', 'email' => 'x@example.com', 'password' => 'abcdefgh', 'password_confirmation' => 'abcdefgh'])
             ->assertJsonPath('errors.password.0', 'Le champ mot de passe doit contenir au moins un chiffre.');

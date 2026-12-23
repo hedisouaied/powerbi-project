@@ -5,10 +5,10 @@ import "./auth.css";
 import { api, getToken, setToken, setUnauthorizedHandler, User } from "./api";
 import { ActivatePage, AuthPage } from "./AuthPage";
 
-// Four parts share this build: the landing page (/), the sign-up and payment (/inscription/...), the company app
+// Four parts share this build: the public website (/, /fonctionnalites, /tarifs, /blog…), the sign-up and payment (/inscription/...), the company app
 // (/app/...) and the back office (/admin/...).
 // Each one loads only its own code.
-const Landing = lazy(() => import("./Landing").then(m => ({ default: m.Landing })));
+const Site = lazy(() => import("./site/Site").then(m => ({ default: m.Site })));
 const Signup = lazy(() => import("./Signup").then(m => ({ default: m.Signup })));
 const CheckoutPage = lazy(() => import("./Signup").then(m => ({ default: m.CheckoutPage })));
 const CheckoutReturn = lazy(() => import("./Signup").then(m => ({ default: m.CheckoutReturn })));
@@ -52,7 +52,7 @@ function Root(): React.ReactElement {
     if (pay) { return <Suspense fallback={<Loading />}><CheckoutPage reference={pay[1]} /></Suspense>; }
     if (path.startsWith("/inscription/retour")) { return <Suspense fallback={<Loading />}><CheckoutReturn /></Suspense>; }
     if (path.startsWith("/inscription")) { return <Suspense fallback={<Loading />}><Signup /></Suspense>; }
-    return <Suspense fallback={<Loading />}><Landing /></Suspense>;
+    return <Suspense fallback={<Loading />}><Site /></Suspense>;
 }
 
 createRoot(document.getElementById("root") as HTMLElement).render(<Root />);

@@ -21,7 +21,7 @@ class Company extends Model
 
     public const DEMO_ID = 1;
 
-    public const PLANS = ['Essai', 'Standard', 'Pro'];
+    public const PLANS = ['Essentiel', 'Standard', 'Pro'];
 
     public const STATUSES = ['active', 'suspendue'];
 
