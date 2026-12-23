@@ -2,27 +2,43 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Company;
+use App\Support\Calendar;
 use App\Support\MissionData;
+use App\Support\Tenant;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
  * Loads the 32 CSV files (database/data, built by tools/gen-data.js) into MySQL, then checks every foreign key
- * and the expected totals (expected.json). Run: php artisan mc:import
+ * and the expected totals (expected.json). The data goes to one company (--company, the demonstration company by
+ * default); the other companies' rows are never touched. Run: php artisan mc:import
  */
 class ImportMissionControl extends Command
 {
-    protected $signature = 'mc:import {--check : only run the checks} {--if-empty : import only when the database has no orders yet (safe on every deploy)} {--replace= : replace existing data once, after copying every table to backup_<name>_*}';
+    protected $signature = 'mc:import {--check : only run the checks} {--if-empty : import only when the database has no orders yet (safe on every deploy)} {--replace= : replace existing data once, after copying every table to backup_<name>_*} {--company=1 : the company that receives the data}';
 
     protected $description = 'Importe les fichiers CSV Mission Control (traduits en français) et vérifie relations et totaux';
 
     public function handle(): int
     {
+        $companyId = (int) $this->option('company');
+        if (! Company::whereKey($companyId)->exists()) {
+            $this->error("Entreprise #{$companyId} introuvable.");
+
+            return self::FAILURE;
+        }
+
+        return Tenant::run($companyId, fn (): int => $this->importInto());
+    }
+
+    private function importInto(): int
+    {
         if ($this->option('replace')) {
             return $this->replaceOnce((string) $this->option('replace'));
         }
-        if ($this->option('if-empty') && DB::table('sales_orders')->exists() && $this->hasFrenchData()) {
+        if ($this->option('if-empty') && Tenant::table('sales_orders')->exists() && $this->hasFrenchData()) {
             $this->info('Données déjà chargées : import ignoré (les modifications des utilisateurs sont conservées).');
 
             return self::SUCCESS;
@@ -67,7 +83,7 @@ class ImportMissionControl extends Command
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0');
         foreach (MissionData::tables() as $name => $t) {
-            DB::table($name)->delete();
+            Tenant::table($name)->delete();
             $fh = fopen(database_path("data/{$name}.csv"), 'r');
             $head = array_map(fn ($h) => trim(preg_replace('/^\xEF\xBB\xBF/', '', $h)), fgetcsv($fh, escape: ''));
             $types = MissionData::types($name);
@@ -91,7 +107,7 @@ class ImportMissionControl extends Command
                         default => $v,
                     };
                 }
-                $batch[] = $row;
+                $batch[] = Tenant::stamp($name, $row);
                 $n++;
                 if (count($batch) === 500) {
                     DB::table($name)->insert($batch);
@@ -104,6 +120,7 @@ class ImportMissionControl extends Command
             fclose($fh);
             $this->line(sprintf('  %-26s %6d lignes', $name, $n));
         }
+        Calendar::extend();
         DB::statement('SET FOREIGN_KEY_CHECKS=1');
         MissionData::bump();
     }
@@ -136,7 +153,7 @@ class ImportMissionControl extends Command
     /** True when the database already holds the French data (used by --if-empty to re-import English data once). */
     private function hasFrenchData(): bool
     {
-        return DB::table('departments')->where('department_name', 'Ventes')->exists();
+        return Tenant::table('departments')->where('department_name', 'Ventes')->exists();
     }
 
     private function check(): bool
@@ -144,8 +161,9 @@ class ImportMissionControl extends Command
         $ok = true;
         $orphans = 0;
         foreach (config('mission_control.relationships') as $r) {
-            $n = DB::table($r['table'].' as a')->whereNotNull('a.'.$r['column'])
-                ->whereNotExists(fn ($q) => $q->from($r['refTable'].' as b')->whereColumn('b.'.$r['refColumn'], 'a.'.$r['column']))->count();
+            $n = Tenant::table($r['table'], 'a')->whereNotNull('a.'.$r['column'])
+                ->whereNotExists(fn ($q) => $q->from($r['refTable'].' as b')->whereColumn('b.'.$r['refColumn'], 'a.'.$r['column'])
+                    ->when(! Tenant::isShared($r['refTable']), fn ($q) => $q->whereColumn('b.company_id', 'a.company_id')))->count();
             if ($n && $r['refTable'] === 'dim_date' && ! $r['activeInPowerBI']) {
                 $this->line("  hors calendrier (lien indexé, comme dans Power BI): {$r['table']}.{$r['column']}: {$n}");
             } elseif ($n) {
@@ -157,10 +175,10 @@ class ImportMissionControl extends Command
         $this->info('relations : '.count(config('mission_control.relationships')).' vérifiées, '.$orphans.' ligne(s) orpheline(s) sur les clés étrangères');
         // totals written by tools/gen-data.js with the CSV files
         $want = json_decode((string) file_get_contents(database_path('data/expected.json')), true);
-        $rev = (float) DB::table('sales_orders')->whereIn('order_status', ['Terminé', 'En traitement'])->sum('net_amount_tnd');
-        $gross = (float) DB::table('sales_orders')->whereIn('order_status', ['Terminé', 'En traitement'])->sum('gross_amount_tnd');
-        $inc = DB::table('incidents')->whereIn('incident_status', ['Ouvert', 'En investigation'])->count();
-        $alerts = DB::table('alerts')->whereIn('alert_status', ['Nouveau', 'En cours', 'Pris en compte'])->count();
+        $rev = (float) Tenant::table('sales_orders')->whereIn('order_status', ['Terminé', 'En traitement'])->sum('net_amount_tnd');
+        $gross = (float) Tenant::table('sales_orders')->whereIn('order_status', ['Terminé', 'En traitement'])->sum('gross_amount_tnd');
+        $inc = Tenant::table('incidents')->whereIn('incident_status', ['Ouvert', 'En investigation'])->count();
+        $alerts = Tenant::table('alerts')->whereIn('alert_status', ['Nouveau', 'En cours', 'Pris en compte'])->count();
         $checks = [
             ['CA net', round($rev, 2), $want['net_revenue']],
             ['CA brut', round($gross, 2), $want['gross_revenue']],

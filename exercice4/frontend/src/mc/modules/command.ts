@@ -82,6 +82,7 @@ const WIDGETS: Record<string, W> = {
     health: (c, el) => {
         const hs = deptHealth(c.ix, c.ec); const score = companyHealth(hs);
         const { el: cd, body } = card("Santé de l'entreprise", { icon: "Activity", actions: [iconBtn("Info", "Formule : moyenne des scores des départements (100 moins des pénalités pour incidents critiques, tâches en retard, projets à risque, exposition aux risques ouverts)", () => c.go("warroom"))] });
+        if (!hs.length) { body.appendChild(empty("Ajoutez vos départements pour calculer la santé de l'entreprise.", "Activity")); el.appendChild(cd); return; }
         body.appendChild(gauge(score, 100, `${score} %`, score >= 75 ? "Excellent" : score >= 60 ? "Bon" : score >= 45 ? "Sous surveillance" : "Critique", score >= 60 ? "good" : score >= 45 ? "warn" : "bad"));
         const trend = monthlyRevenue(c, 12).map(x => x.v); body.appendChild(sparkline(trend, 220, 34, "mc-spark mc-spark-good"));
         el.appendChild(cd);
@@ -196,7 +197,7 @@ export function warroom(c: Ctx, el: HTMLElement): void {
     el.appendChild(h("div", "mc-page-title", h("h1", null, "Salle de crise de direction"), h("span", "mc-muted", "Santé consolidée, alertes critiques, risques majeurs, missions, décisions en attente, incidents et priorités recommandées.")));
     const sit = h("div", "mc-situation"); el.appendChild(sit);
     const g = h("div", "mc-grid mc-g-war"); el.appendChild(g);
-    const a = h("div", "mc-situation-score", gauge(score, 100, `${score}`, "santé sur 100", score >= 60 ? "good" : score >= 45 ? "warn" : "bad"), h("div", "mc-small mc-muted", `${hs.filter(x => x.status === "Critique").length} critiques · ${hs.filter(x => x.status === "Sous surveillance").length} sous surveillance · ${hs.filter(x => x.status === "Sain").length} départements sains`)); sit.appendChild(a);
+    const a = h("div", "mc-situation-score", !hs.length ? empty("Ajoutez vos départements pour calculer la santé de l'entreprise.", "Activity") : gauge(score, 100, `${score}`, "santé sur 100", score >= 60 ? "good" : score >= 45 ? "warn" : "bad"), h("div", "mc-small mc-muted", `${hs.filter(x => x.status === "Critique").length} critiques · ${hs.filter(x => x.status === "Sous surveillance").length} sous surveillance · ${hs.filter(x => x.status === "Sain").length} départements sains`)); sit.appendChild(a);
     const tiles = [["Alertes critiques", k.criticalAlerts, "risk"], ["Incidents critiques", k.criticalIncidents, "queue"], ["Tâches en retard", k.overdueTasks, "tasks"], ["Approbations en attente", c.d.approval_requests.filter(r => r.approval_status === "En attente" || r.approval_status === "Informations requises").length, "approvals"], ["Décisions proposées", c.d.decisions.filter(r => r.decision_status === "Proposé").length, "decisions"], ["Missions bloquées", c.d.missions.filter(m => m.mission_status === "Bloqué").length, "missions"]] as Array<[string, number, string]>;
     sit.appendChild(h("div", "mc-stat-grid", ...tiles.map(([l, v, r]) => { const b = h("button", { class: "mc-stat", type: "button" }, h("b", { "data-count": String(v) }, String(v)), h("span", null, l)); (b.querySelector("b") as any).__fmt = (x: number) => fmt.int(x); b.onclick = (): void => c.go(r); return b; })));
     const rr = card("Risques majeurs (ouverts, plus forte exposition)", { icon: "ShieldAlert" });

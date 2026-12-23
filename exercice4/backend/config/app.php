@@ -94,6 +94,11 @@ return [
 
     'demo_password' => env('DEMO_PASSWORD', 'Demo12345'),
 
+    // first Mission Control back office account, created on start when both are set (php artisan mc:platform-admin)
+    'platform_admin_email' => env('PLATFORM_ADMIN_EMAIL'),
+
+    'platform_admin_password' => env('PLATFORM_ADMIN_PASSWORD'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

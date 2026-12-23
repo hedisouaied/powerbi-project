@@ -2,20 +2,53 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FeedController;
+use App\Http\Controllers\Api\Platform\AdminController;
+use App\Http\Controllers\Api\Platform\AuthController as PlatformAuthController;
+use App\Http\Controllers\Api\Platform\CompanyController;
+use App\Http\Controllers\Api\Platform\PaymentController;
 use App\Http\Controllers\Api\PreferenceController;
 use App\Http\Controllers\Api\RecordController;
 use App\Http\Controllers\Api\SchemaController;
+use App\Http\Controllers\Api\SignupController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => ['ok' => true, 'app' => config('app.name')])->name('health');
 
 Route::middleware('throttle:10,1')->group(function () {
-    Route::post('/auth/register', [AuthController::class, 'register'])->name('auth.register');
     Route::post('/auth/login', [AuthController::class, 'login'])->name('auth.login');
+    Route::post('/auth/reset-password', [AuthController::class, 'resetPassword'])->name('auth.reset');
+    Route::post('/admin/login', [PlatformAuthController::class, 'login'])->name('platform.login');
 });
 
-Route::middleware('auth:sanctum')->group(function () {
+// self-service sign-up from the pricing page (no sign-in)
+Route::get('/plans', [SignupController::class, 'plans'])->name('plans');
+Route::post('/signup', [SignupController::class, 'store'])->middleware('throttle:10,60')->name('signup');
+Route::middleware('throttle:20,1')->group(function () {
+    Route::get('/checkout/{reference}', [SignupController::class, 'show'])->name('checkout.show');
+    Route::post('/checkout/{reference}/pay', [SignupController::class, 'pay'])->name('checkout.pay');
+    Route::get('/checkout/{reference}/complete', [SignupController::class, 'complete'])->name('checkout.complete');
+});
+
+// Mission Control back office: platform_admins only
+Route::middleware('auth:platform')->prefix('admin')->name('platform.')->group(function () {
+    Route::get('/me', [PlatformAuthController::class, 'me'])->name('me');
+    Route::post('/logout', [PlatformAuthController::class, 'logout'])->name('logout');
+    Route::put('/me/password', [AdminController::class, 'password'])->name('password');
+    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+    Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
+    Route::post('/companies', [CompanyController::class, 'store'])->name('companies.store');
+    Route::post('/companies/{company}/link', [CompanyController::class, 'link'])->name('companies.link');
+    Route::patch('/companies/{company}', [CompanyController::class, 'update'])->name('companies.update');
+    Route::delete('/companies/{company}', [CompanyController::class, 'destroy'])->name('companies.destroy');
+    Route::get('/audit', [CompanyController::class, 'audit'])->name('audit');
+    Route::get('/admins', [AdminController::class, 'index'])->name('admins.index');
+    Route::post('/admins', [AdminController::class, 'store'])->name('admins.store');
+    Route::delete('/admins/{admin}', [AdminController::class, 'destroy'])->name('admins.destroy');
+});
+
+// a company's own data and accounts
+Route::middleware(['auth:sanctum', 'company'])->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me'])->name('auth.me');
     Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
     Route::get('/feeds', [FeedController::class, 'index'])->name('feeds');

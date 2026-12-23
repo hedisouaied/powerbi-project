@@ -10,26 +10,19 @@ class AuthApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_a_user_can_register_and_receives_a_token(): void
+    public function test_open_registration_is_closed(): void
     {
-        $response = $this->postJson('/api/auth/register', [
+        $this->postJson('/api/auth/register', [
             'name' => 'Amira Ben Salah', 'email' => 'amira@example.com', 'password' => 'secret123', 'password_confirmation' => 'secret123',
-        ]);
-
-        $response->assertCreated()->assertJsonPath('user.email', 'amira@example.com')->assertJsonStructure(['token']);
-        $this->assertDatabaseHas('users', ['email' => 'amira@example.com']);
-    }
-
-    public function test_registration_validates_input(): void
-    {
-        $this->postJson('/api/auth/register', ['name' => '', 'email' => 'not-an-email', 'password' => 'short', 'password_confirmation' => 'other'])
-            ->assertUnprocessable()->assertJsonValidationErrors(['name', 'email', 'password']);
+        ])->assertNotFound();
+        $this->assertDatabaseMissing('users', ['email' => 'amira@example.com']);
     }
 
     public function test_messages_are_in_french(): void
     {
-        $this->postJson('/api/auth/register', ['name' => '', 'email' => 'x@example.com', 'password' => 'abcdefgh', 'password_confirmation' => 'abcdefgh'])
-            ->assertJsonPath('errors.name.0', 'Le champ nom est obligatoire.')
+        $this->postJson('/api/signup', ['company_name' => 'Atlas', 'name' => '', 'email' => 'x@example.com', 'currency' => 'TND', 'plan' => 'Essai'])
+            ->assertJsonPath('errors.name.0', 'Le champ votre nom est obligatoire.');
+        $this->postJson('/api/auth/reset-password', ['token' => 'x', 'email' => 'x@example.com', 'password' => 'abcdefgh', 'password_confirmation' => 'abcdefgh'])
             ->assertJsonPath('errors.password.0', 'Le champ mot de passe doit contenir au moins un chiffre.');
         $this->postJson('/api/auth/login', ['email' => 'nobody@example.com', 'password' => 'secret123'])
             ->assertJsonPath('errors.email.0', 'Ces identifiants ne correspondent à aucun compte.');

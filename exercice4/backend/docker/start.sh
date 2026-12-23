@@ -8,4 +8,5 @@ php artisan mc:import --if-empty --no-interaction
 # one-time replacement of the data (backup first); remove the variable afterwards
 if [ -n "$MC_REPLACE_DATA" ]; then php artisan mc:import --replace="$MC_REPLACE_DATA" --no-interaction; fi
 php artisan mc:demo-user --no-interaction
+php artisan mc:platform-admin --no-interaction
 exec php artisan serve --host=0.0.0.0 --port="${PORT:-8080}" --no-reload

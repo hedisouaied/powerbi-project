@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SetCompany;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Railway (and other hosts) terminate HTTPS at a proxy: trust its X-Forwarded-* headers for correct https URLs.
         $middleware->trustProxies(at: '*');
+        $middleware->alias(['company' => SetCompany::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

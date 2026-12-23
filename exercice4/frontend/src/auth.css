@@ -46,3 +46,8 @@ html, body, #root { margin: 0; height: 100%; background: #101516; }
 @keyframes auth-spin { to { transform: rotate(360deg); } }
 .mc-load-error { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); z-index: 5; }
 @media (prefers-reduced-motion: reduce) { .auth-spinner { animation-duration: 2.4s; } .auth-page * { transition: none !important; } }
+.auth-brand { color: inherit; text-decoration: none; width: fit-content; }
+.auth-lead { margin: -10px 0 22px; color: #b3bfbc; }
+.auth-after { margin: 18px 0 0; }
+.auth-foot a, .auth-lead a { color: #e9eeec; text-underline-offset: 3px; }
+.auth-foot a:hover { color: #d09a38; }

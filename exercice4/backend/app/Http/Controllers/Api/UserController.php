@@ -7,7 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
+use App\Support\Plans;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -15,16 +17,19 @@ use Illuminate\Support\Facades\Gate;
  */
 class UserController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         Gate::authorize('viewAny', User::class);
 
-        return response()->json(['users' => User::orderBy('name')->get()->map(fn (User $u): array => $this->present($u))->all()]);
+        return response()->json(['users' => User::where('company_id', $request->user()->company_id)->orderBy('name')->get()->map(fn (User $u): array => $this->present($u))->all()]);
     }
 
     public function store(StoreUserRequest $request): JsonResponse
     {
-        $user = User::create($request->validated());
+        $company = $request->user()->company;
+        $max = Plans::maxUsers($company);
+        abort_if($max !== null && $company->users()->count() >= $max, 422, "La formule {$company->plan} permet {$max} comptes. Passez à une formule supérieure pour en ajouter.");
+        $user = User::create($request->validated() + ['company_id' => $company->id]);
 
         return response()->json(['user' => $this->present($user)], 201);
     }

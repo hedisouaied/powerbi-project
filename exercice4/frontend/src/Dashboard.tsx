@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
+import "./mc/visual.less";
 import { api, ApiError, User } from "./api";
 import { App, ROUTES } from "./mc/app";
 import { decode, emptyDataset, TABLES } from "./mc/core/data";
 import type { CommentAuthors, Schema } from "./mc/core/web";
 
-interface FeedsResponse { version: number; comment_authors: CommentAuthors; feeds: Record<string, { c: string[]; r: unknown[][] }> }
+interface FeedsResponse { version: number; company?: { users?: number }; comment_authors: CommentAuthors; feeds: Record<string, { c: string[]; r: unknown[][] }> }
 interface PrefsResponse { preferences: Record<string, unknown>; workspace: Record<string, unknown> }
 
 const MIN_W = 1280, MIN_H = 720;
@@ -36,6 +37,7 @@ export function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => vo
                 api("/me/preferences", { method: "PUT", body }).catch(() => app.toast("Impossible d'enregistrer vos préférences", "bad"));
             }, 500);
         });
+        app.company = { name: user.company?.name ?? "", demo: user.company?.id === 1 };
         app.user = { name: user.name, email: user.email, role: ({ analyst: "analyste", admin: "administrateur", manager: "responsable" } as Record<string, string>)[user.role] ?? user.role };
         app.onLogout = () => { window.history.replaceState(null, "", BASE); document.title = TITLE; onSignOut(); };
         // One URL per page (/app/tasks, /app/datamgmt…): refresh keeps the page, links can be shared, Back/Forward work.
@@ -89,7 +91,7 @@ export function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => vo
             if (!alive) { return; }
             const d = emptyDataset(); const sizes: Record<string, number> = {}; const issues: string[] = [];
             TABLES.forEach(t => { d[t] = decode(f.feeds[t]); sizes[t] = f.feeds[t]?.r?.length ?? 0; if (!f.feeds[t]) { issues.push(`${t} (aucune donnée)`); } });
-            app.feedSizes = sizes; app.feedIssues = issues; app.schema = schema; app.commentAuthors = { ...f.comment_authors };
+            app.feedSizes = sizes; app.feedIssues = issues; app.schema = schema; app.commentAuthors = { ...f.comment_authors }; app.companyUsers = f.company?.users ?? 0;
             app.setData(d);
             const prefs = p.preferences && Object.keys(p.preferences).length ? JSON.stringify(p.preferences) : "";
             app.loadState(prefs, JSON.stringify({ ws: {}, extras: { acks: [], reviewed: [], log: [], ...(p.workspace?.extras as object ?? {}) } }));
