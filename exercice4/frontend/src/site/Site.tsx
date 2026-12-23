@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import "./site.css";
 import { Mark } from "../AuthPage";
 import { SOLUTIONS, SPACES } from "./content";
-import { A, Icon, usePath } from "./ui";
+import { A, DEMO_VIDEO, DemoButton, Icon, useDemoModal, usePath } from "./ui";
 import { Home } from "./Home";
 
 // The public website (every path that is not /app, /admin or /inscription). Pages other than the home page load on
@@ -163,10 +163,40 @@ function Footer(): React.ReactElement {
                 <div><p className="ft-h">Produit</p>{SPACES.map(s => <A key={s.slug} to={`/fonctionnalites/${s.slug}`}>{s.name}</A>)}</div>
                 <div><p className="ft-h">Solutions</p>{SOLUTIONS.map(s => <A key={s.slug} to={`/solutions/${s.slug}`}>{s.name}</A>)}</div>
                 <div><p className="ft-h">Ressources</p>{RESOURCES.map(([to, name]) => <A key={to} to={to}>{name}</A>)}</div>
-                <div><p className="ft-h">Commencer</p><A to="/tarifs">Tarifs</A><a href="/inscription?plan=Standard">Créer mon espace</a><a href="/app/">Voir la démo</a><a href="/app/">Se connecter</a><A to="/contact">Contact</A></div>
+                <div><p className="ft-h">Commencer</p><A to="/tarifs">Tarifs</A><a href="/inscription?plan=Standard">Créer mon espace</a><DemoButton className="ft-btn">Voir la démo</DemoButton><a href="/app/">Se connecter</a><A to="/contact">Contact</A></div>
             </div>
             <div className="ft-base"><span>© 2026 Mission Control</span><span>Paiement en ligne en mode test : aucune somme n'est prélevée.</span></div>
         </footer>
+    );
+}
+
+/** The demo video in a modal dialog. The player is only mounted while open, so closing it stops the video. */
+function DemoModal(): React.ReactElement {
+    const [open, close] = useDemoModal();
+    const ref = useRef<HTMLDialogElement>(null);
+    useEffect(() => {
+        const d = ref.current;
+        if (!d) { return; }
+        if (open && !d.open) { d.showModal(); }
+        if (!open && d.open) { d.close(); }
+    }, [open]);
+    return (
+        <dialog ref={ref} className="vid" aria-label="Vidéo de démonstration" onClose={close} onClick={e => { if (e.target === ref.current) { close(); } }}>
+            <div className="vid-box">
+                <div className="vid-head">
+                    <b>Mission Control en vidéo</b>
+                    <button type="button" className="vid-x" aria-label="Fermer la vidéo" onClick={close}><Icon name="X" size={20} /></button>
+                </div>
+                <div className="vid-frame">
+                    {open && <iframe src={`https://www.youtube-nocookie.com/embed/${DEMO_VIDEO}?autoplay=1&rel=0&modestbranding=1`} title="Vidéo de démonstration de Mission Control" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />}
+                </div>
+                <div className="vid-foot">
+                    <span>Envie d'essayer vous-même ?</span>
+                    <a href="/app/" className="btn btn-quiet btn-sm">Ouvrir l'espace de démonstration</a>
+                    <A to="/tarifs" className="btn btn-primary btn-sm" onClick={close}>Choisir ma formule</A>
+                </div>
+            </div>
+        </dialog>
     );
 }
 
@@ -219,6 +249,7 @@ export function Site(): React.ReactElement {
                 <Suspense fallback={<div className="pg-loading" aria-label="Chargement" />}><Page key={path} path={path} /></Suspense>
             </main>
             <Footer />
+            <DemoModal />
         </div>
     );
 }

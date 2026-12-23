@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { GUIDE, HOME_FAQ, MODULE_COUNT, SPACES } from "./content";
 import { ClosingBand, Faq, PlanCards } from "./blocks";
-import { A, FEATURED_PLAN, Icon, Reveal, Shot, useApi, usePageMeta, usePlans } from "./ui";
+import { A, DemoButton, FEATURED_PLAN, Icon, Reveal, Shot, useApi, usePageMeta, usePlans } from "./ui";
 
 interface ClientCard { id: number; name: string; sector: string; city: string | null; logo: string | null; sample: boolean }
 
@@ -60,7 +60,7 @@ function Hero(): React.ReactElement {
                     <p className="lead">Ventes, marge, projets, tâches, risques et équipes : Mission Control réunit vos chiffres et votre travail dans un même espace, en français, en dinars.</p>
                     <div className="cta-row">
                         <A to="/tarifs" className="btn btn-primary btn-lg">Choisir ma formule<Icon name="ArrowRight" size={18} /></A>
-                        <a href="/app/" className="btn btn-quiet btn-lg"><Icon name="Play" size={16} />Voir la démo</a>
+                        <DemoButton className="btn btn-quiet btn-lg"><Icon name="Play" size={16} />Voir la démo</DemoButton>
                     </div>
                     <ul className="hero-plans" aria-label="Formules">
                         {plans.map(p => (

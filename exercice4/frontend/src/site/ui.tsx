@@ -130,3 +130,24 @@ export function usePageMeta(title: string, description?: string): void {
         }
     }, [title, description]);
 }
+
+// ---------------------------------------------------------------- demo video
+const DEMO_EVENT = "site:demo";
+export const DEMO_VIDEO = "KxuqbdrALBg";
+export const openDemo = (): void => { window.dispatchEvent(new Event(DEMO_EVENT)); };
+
+/** Every "Voir la démo" button: opens the demo video in a modal (see DemoModal in Site.tsx). */
+export function DemoButton({ className = "", children }: { className?: string; children: React.ReactNode }): React.ReactElement {
+    return <button type="button" className={className} onClick={openDemo} aria-haspopup="dialog">{children}</button>;
+}
+
+/** Listens for openDemo(); returns [open, close]. */
+export function useDemoModal(): [boolean, () => void] {
+    const [open, setOpen] = useState(false);
+    useEffect(() => {
+        const show = (): void => setOpen(true);
+        window.addEventListener(DEMO_EVENT, show);
+        return () => window.removeEventListener(DEMO_EVENT, show);
+    }, []);
+    return [open, () => setOpen(false)];
+}

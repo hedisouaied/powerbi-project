@@ -1,7 +1,7 @@
 import React from "react";
 import { findModule, MODULE_COUNT, SOLUTIONS, SPACES } from "./content";
 import { ClosingBand, PageHero } from "./blocks";
-import { A, Icon, Reveal, Shot, usePageMeta } from "./ui";
+import { A, DemoButton, Icon, Reveal, Shot, usePageMeta } from "./ui";
 
 /** /fonctionnalites: the seven spaces and every page in them. */
 export function Features(): React.ReactElement {
@@ -10,7 +10,7 @@ export function Features(): React.ReactElement {
         <>
             <PageHero crumbs={[["/fonctionnalites", "Fonctionnalités"]]} title={`${MODULE_COUNT} pages pour piloter toute l'entreprise`}
                 lead="Rangées en sept espaces, toutes dans chaque formule. Chaque page lit les mêmes données : un chiffre saisi une fois sert partout.">
-                <div className="cta-row"><A to="/tarifs" className="btn btn-primary">Voir les tarifs</A><a href="/app/" className="btn btn-quiet"><Icon name="Play" size={16} />Ouvrir la démo</a></div>
+                <div className="cta-row"><A to="/tarifs" className="btn btn-primary">Voir les tarifs</A><DemoButton className="btn btn-quiet"><Icon name="Play" size={16} />Voir la démo</DemoButton></div>
             </PageHero>
             <section className="sec">
                 <div className="wrap overview">
@@ -52,7 +52,7 @@ export function SpacePage({ slug }: { slug: string }): React.ReactElement {
                                 <h2>{m.label}</h2>
                                 <p>{m.text}</p>
                                 <ul className="checks">{m.points.map(p => <li key={p}><Icon name="Check" size={16} />{p}</li>)}</ul>
-                                <a className="link-arrow" href={`/app/${m.id}`}>Ouvrir dans la démo<Icon name="ArrowUpRight" size={16} /></a>
+                                <DemoButton className="link-arrow"><Icon name="Play" size={15} />Voir la démo</DemoButton>
                             </Reveal>
                             <Reveal className="story-shot" delay={80}><Shot id={m.id} alt={`${m.label} dans Mission Control`} /></Reveal>
                         </article>
@@ -103,7 +103,7 @@ export function SolutionPage({ slug }: { slug: string }): React.ReactElement {
     return (
         <>
             <PageHero tone={s.tone} icon={s.icon} crumbs={[["/solutions", "Solutions"], [`/solutions/${s.slug}`, s.name]]} title={s.title} lead={s.intro}>
-                <div className="cta-row"><A to="/tarifs" className="btn btn-primary">Choisir ma formule</A><a href={`/app/${mods[0]?.m.id ?? ""}`} className="btn btn-quiet"><Icon name="Play" size={16} />Voir dans la démo</a></div>
+                <div className="cta-row"><A to="/tarifs" className="btn btn-primary">Choisir ma formule</A><DemoButton className="btn btn-quiet"><Icon name="Play" size={16} />Voir la démo</DemoButton></div>
             </PageHero>
             <section className="sec">
                 <div className="wrap">

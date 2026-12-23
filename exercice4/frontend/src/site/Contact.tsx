@@ -2,7 +2,7 @@ import React, { FormEvent, useState } from "react";
 import { api, fieldErrors } from "../api";
 import { MODULE_COUNT, SPACES } from "./content";
 import { ClosingBand, PageHero } from "./blocks";
-import { A, Icon, Reveal, usePageMeta } from "./ui";
+import { A, DemoButton, Icon, Reveal, usePageMeta } from "./ui";
 
 const TOPICS = ["Démonstration", "Tarifs", "Question sur une fonction", "Partenariat", "Autre"];
 const SIZES = ["1-10", "11-50", "51-200", "201-500", "500+"];
@@ -48,7 +48,7 @@ export function Contact(): React.ReactElement {
                                 <span className="chip chip-lg"><Icon name="CircleCheck" size={26} /></span>
                                 <h2>Message envoyé</h2>
                                 <p>{sent}</p>
-                                <div className="cta-row"><button type="button" className="btn btn-quiet" onClick={() => setSent(null)}>Écrire un autre message</button><a href="/app/" className="btn btn-primary">Ouvrir la démo en attendant</a></div>
+                                <div className="cta-row"><button type="button" className="btn btn-quiet" onClick={() => setSent(null)}>Écrire un autre message</button><DemoButton className="btn btn-primary"><Icon name="Play" size={16} />Voir la démo</DemoButton></div>
                             </div>
                         ) : (
                             <form onSubmit={submit} noValidate>
@@ -85,8 +85,8 @@ export function Contact(): React.ReactElement {
                             <li><b>Démonstration sur vos questions</b><span>Nous parcourons ensemble les pages qui vous concernent.</span></li>
                         </ol>
                         <div className="side-box">
-                            <p><b>Envie de voir tout de suite ?</b> L'espace de démonstration est ouvert : {MODULE_COUNT} pages remplies avec une entreprise fictive.</p>
-                            <a href="/app/" className="btn btn-ink btn-sm"><Icon name="Play" size={15} />Ouvrir la démo</a>
+                            <p><b>Envie de voir tout de suite ?</b> Regardez la vidéo de démonstration : {MODULE_COUNT} pages en quelques minutes.</p>
+                            <DemoButton className="btn btn-ink btn-sm"><Icon name="Play" size={15} />Voir la démo</DemoButton>
                         </div>
                         <div className="side-links">
                             <A to="/guide"><Icon name="BookOpen" size={16} />Lire le guide de prise en main</A>

@@ -1,6 +1,6 @@
 import React from "react";
 import { Tone } from "./content";
-import { A, FEATURED_PLAN, Icon, Plan, Reveal } from "./ui";
+import { A, DemoButton, FEATURED_PLAN, Icon, Plan, Reveal } from "./ui";
 
 /** The three paid plans as cards; the featured one (Standard) is raised. */
 export function PlanCards({ plans }: { plans: Plan[] }): React.ReactElement {
@@ -38,7 +38,7 @@ export function Faq({ items, id }: { items: Array<[string, string]>; id?: string
 }
 
 /** The closing band on the animated gradient: prices or the demo. */
-export function ClosingBand({ title = "Prêt à piloter votre entreprise au même endroit ?", text = "Choisissez une formule, créez votre espace en deux minutes, ou parcourez d'abord l'espace de démonstration." }: { title?: string; text?: string }): React.ReactElement {
+export function ClosingBand({ title = "Prêt à piloter votre entreprise au même endroit ?", text = "Choisissez une formule, créez votre espace en deux minutes, ou regardez d'abord la vidéo de démonstration." }: { title?: string; text?: string }): React.ReactElement {
     return (
         <section className="band">
             <div className="mesh" aria-hidden="true"><i /><i /><i /><i /></div>
@@ -47,7 +47,7 @@ export function ClosingBand({ title = "Prêt à piloter votre entreprise au mêm
                 <p>{text}</p>
                 <div className="cta-row">
                     <A to="/tarifs" className="btn btn-ink btn-lg">Voir les tarifs<Icon name="ArrowRight" size={18} /></A>
-                    <a href="/app/" className="btn btn-glass btn-lg"><Icon name="Play" size={16} />Ouvrir la démo</a>
+                    <DemoButton className="btn btn-glass btn-lg"><Icon name="Play" size={16} />Voir la démo</DemoButton>
                 </div>
             </Reveal>
         </section>

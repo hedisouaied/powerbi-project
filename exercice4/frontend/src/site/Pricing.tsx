@@ -50,7 +50,7 @@ export function Pricing(): React.ReactElement {
                     <p className="center muted">Une autre question ? <A to="/contact" className="inline">Écrivez-nous</A>.</p>
                 </div>
             </section>
-            <ClosingBand title="Pas encore décidé ?" text="Parcourez l'espace de démonstration, rempli avec les données d'une entreprise fictive, ou demandez-nous une présentation." />
+            <ClosingBand title="Pas encore décidé ?" text="Regardez la vidéo de démonstration, ou demandez-nous une présentation sur vos propres questions." />
         </>
     );
 }
