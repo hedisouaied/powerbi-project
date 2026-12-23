@@ -9,8 +9,7 @@ const THEME = { name: "Mission Control", headFontFace: "Arial", bodyFontFace: "A
     accent1: "D9A036", accent2: "1F7A55", accent3: "2A62B8", accent4: "B3262E", accent5: "55625F", accent6: "C9D3D0", hlink: "2A62B8", folHlink: "55625F" } };
 // AR=1: Arabic deck. Texts come from ar/slides.txt, the layout is mirrored, paragraphs run right to left.
 const AR = process.env.AR === "1", missing = new Set(), dict = new Map();
-const TITLES = ["Mission Control", "مخطط العرض", "بيانات مشتتة، بلا مراقبة ولا أثر", "لا توجد أداة تجمع المتابعة والتدخل والصلاحيات", "الحل: المتابعة والتدخل والمراقبة معا", "ست مراحل Scrum، مدة كل واحدة أسبوعان", "كل دور يرث صلاحيات الدور السابق", "البنية: React وLaravel وMySQL",
-    "قاعدة البيانات: 32 جدولا", "مركز القيادة يعرض حالة المؤسسة", "وحدات التحليل تفسر الأرقام وتتوقع", "التدخل مباشرة من الصفحات", "ثلاث مراقبات قبل كل حفظ", "تطبيق واحد للحاسوب واللوحة الرقمية والهاتف", "135 اختبارا آليا للتحقق من التطبيق", "النشر دون فقدان بيانات المستخدمين", "العرض المباشر", "الحصيلة والآفاق", "شكرا", "ملحق: مخطط حالات الاستعمال", "ملحق: مخطط الأصناف", "ملحق: مخطط التسلسل"];
+const TITLES = ["Mission Control", "مخطط العرض", "بيانات مشتتة، بلا مراقبة ولا أثر", "لا توجد أداة تجمع المتابعة والتدخل والصلاحيات", "الحل: المتابعة والتدخل والمراقبة معا", "سبع مراحل Scrum، مدة كل واحدة أسبوعان", "كل دور يرث صلاحيات الدور السابق", "البنية: React وLaravel وMySQL", "قاعدة البيانات: 32 جدولا", "مركز القيادة يعرض حالة المؤسسة", "وحدات التحليل تفسر الأرقام وتتوقع", "التدخل مباشرة من الصفحات", "ثلاث مراقبات قبل كل حفظ", "تطبيق واحد للحاسوب واللوحة الرقمية والهاتف", "لكل مؤسسة فضاؤها الخاص", "موقع عمومي يقدم المنتج ويبيع الاشتراك", "اشترك، ادفع، وفضاؤك جاهز", "واجهة الإدارة تسير المنصة", "219 اختبارا آليا للتحقق من التطبيق", "النشر دون فقدان بيانات المستخدمين", "العرض المباشر", "الحصيلة والآفاق", "شكرا", "ملحق: مخطط حالات الاستعمال", "ملحق: مخطط الأصناف", "ملحق: الاشتراك والدفع", "ملحق: مخطط التسلسل"];
 if (AR) { for (const l of fs.readFileSync(path.join(__dirname, "ar", "slides.txt"), "utf8").split(/\r?\n/).filter(Boolean)) { const k = l.indexOf("=>"), a = l.slice(0, k).replace(/\\n/g, "\n"), b = l.slice(k + 2).replace(/\\n/g, "\n"); dict.set(a, b === "=" ? a : b); } }
 const tr = t => { if (!AR || typeof t !== "string" || !/[a-zà-ÿ]{2}/i.test(t) || /[\u0600-\u06ff]/.test(t)) { return t; } if (dict.has(t)) { return dict.get(t); } if (!/^(web-production|UML|Mission Control$)/.test(t)) { missing.add(t); } return t; };
 const nb = t => typeof t === "string" ? t.replace(/(\d) (?=\d{3})/g, "$1\u00a0").replace(/: $/, ":\u00a0") : t;
@@ -79,8 +78,8 @@ dial(s, 8.35, 1.55, 4.3);
 // ------------------------------------------------------------------ 2. plan
 s = slide("Contenu", "Plan de la présentation");
 [["Contexte et problématique", "Le besoin, l'existant et la solution proposée"], ["Analyse et conception", "Méthode Scrum, rôles, architecture et modèle de données"], ["Réalisation", "Tableau de bord, opérations, données et sécurité"],
-    ["Qualité et mise en ligne", "Tests automatisés et déploiement"], ["Démonstration et bilan", "L'application en direct, les acquis et la suite"]].forEach(([a, b], i) => {
-    const y = 1.65 + i * 1.02; badge(s, String(i + 1), M, y, 0.62); T(s, a, M + 1.0, y - 0.02, 10, 0.36, { fontSize: 20, bold: true }); T(s, b, M + 1.0, y + 0.36, 10, 0.32, { color: C.accent5 });
+    ["Plateforme et site public", "Plusieurs entreprises, abonnement en ligne et back office"], ["Qualité et mise en ligne", "Tests automatisés et déploiement"], ["Démonstration et bilan", "L'application en direct, les acquis et la suite"]].forEach(([a, b], i) => {
+    const y = 1.65 + i * 0.86; badge(s, String(i + 1), M, y, 0.62); T(s, a, M + 1.0, y - 0.02, 10, 0.36, { fontSize: 20, bold: true }); T(s, b, M + 1.0, y + 0.36, 10, 0.32, { color: C.accent5 });
 });
 
 // ------------------------------------------------------------------ 3. problem
@@ -114,12 +113,12 @@ img(s, "p-command", M, 1.7, 8.3, "Centre de commande de Mission Control");
 
 // ------------------------------------------------------------------ 6. scrum
 section("Analyse et conception");
-s = slide("Contenu", "Six sprints Scrum de deux semaines, chacun livré et testé");
-s.addShape(S.line, { x: M + 0.95, y: 2.2, w: 10.3, h: 0, line: { color: C.accent6, width: 2 }, objectName: "Ligne de temps" });
-[["Comptes", "Inscription, connexion, préférences"], ["Données et API", "Schéma, relations, flux en cache"], ["Tableau de bord", "Filtres, recherche, modules"], ["Opérations", "Tâches, calendrier, approbations"], ["Données et rôles", "Gestion des tables, droits, comptes"], ["Qualité", "Mobile, français, tests, mise en ligne"]].forEach(([a, b], i) => {
-    const x = M + i * 2.046; badge(s, String(i + 1), x + 0.62, 1.87, 0.66); box(s, x, 2.85, 1.9, 2.0); T(s, a, x + 0.15, 3.02, 1.68, 0.55, { bold: true }); T(s, b, x + 0.15, 3.66, 1.65, 1.1, { fontSize: 14, color: C.accent5 });
+s = slide("Contenu", "Sept sprints Scrum de deux semaines, chacun livré et testé");
+s.addShape(S.line, { x: M + 0.8, y: 2.2, w: 10.53, h: 0, line: { color: C.accent6, width: 2 }, objectName: "Ligne de temps" });
+[["Comptes", "Inscription, connexion, préférences"], ["Données et API", "Schéma, relations, flux en cache"], ["Tableau de bord", "Filtres, recherche, modules"], ["Opérations", "Tâches, calendrier, approbations"], ["Données et rôles", "Gestion des tables, droits, comptes"], ["Qualité", "Mobile, français, tests, mise en ligne"], ["Plateforme", "Entreprises, abonnements, site public"]].forEach(([a, b], i) => {
+    const x = M + i * 1.755; badge(s, String(i + 1), x + 0.47, 1.87, 0.66); box(s, x, 2.85, 1.6, 2.0); T(s, a, x + 0.12, 3.0, 1.4, 0.6, { fontSize: 14, bold: true }); T(s, b, x + 0.12, 3.62, 1.4, 1.15, { fontSize: 14, color: C.accent5 });
 });
-[["29", "récits utilisateur dans le backlog"], ["6", "revues de sprint avec démonstration"], ["UML", "cas d'utilisation, classes, séquences, activités"]].forEach(([a, b], i) => {
+[["36", "récits utilisateur dans le backlog"], ["7", "revues de sprint avec démonstration"], ["UML", "cas d'utilisation, classes, séquences, activités"]].forEach(([a, b], i) => {
     const x = M + i * 4.11; const w = [0.8, 0.5, 1.25][i]; T(s, a, x, 5.4, w, 0.9, { fontSize: 32, bold: true, valign: "middle" }); T(s, b, x + w + 0.05, 5.4, 2.6, 0.9, { valign: "middle" });
 });
 
@@ -204,14 +203,57 @@ s = slide("Contenu", "La même application sur ordinateur, tablette et télépho
     const y = 1.7 + i * 1.27; T(s, a, M, y, 3.7, 0.4, { fontSize: 22, bold: true }); T(s, b, M, y + 0.45, 3.7, 0.35, { color: C.accent5 });
 });
 
-// ------------------------------------------------------------------ 15. tests
+// ------------------------------------------------------------------ 15. several companies
+section("Plateforme et site public");
+s = slide("Contenu", "Chaque entreprise travaille dans son propre espace");
+[["Entreprise de démonstration", "Formule Pro · protégée", true], ["Atelier Ben Salah", "Formule Standard · 15 comptes"], ["Votre entreprise", "Formule Essentiel · 5 comptes"]].forEach(([a, b, dark], i) => {
+    const x = M + i * 2.62; box(s, x, 1.75, 2.42, 1.35, dark ? C.text2 : C.background2);
+    T(s, a, x + 0.2, 1.88, 2.05, 0.62, { bold: true, color: dark ? C.background1 : C.text1 }); T(s, b, x + 0.2, 2.55, 2.05, 0.4, { fontSize: 14, color: dark ? C.accent6 : C.accent5 });
+    arrow(s, x + 1.21, 3.15, x + 1.21, 3.85);
+});
+box(s, M, 3.9, 7.66, 1.05, C.text2);
+T(s, [{ text: "Une seule base MySQL : ", options: { bold: true, color: C.accent1 } }, { text: "chaque ligne porte le numéro de son entreprise", options: { color: C.background1 } }], M + 0.25, 3.9, 7.2, 1.05, { valign: "middle" });
+T(s, "Une nouvelle entreprise démarre vide, avec un guide « Démarrer » : départements, employés, collègues, clients, produits, projets.", M, 5.3, 7.66, 0.8, { color: C.accent5 });
+[["Classe Tenant", "Chaque lecture est limitée à l'entreprise du compte connecté"], ["Clés composites", "Une ligne ne peut pas désigner la ligne d'une autre entreprise"], ["L'entreprise vient du compte", "Jamais de la requête envoyée par le navigateur"]].forEach(([a, b], i) => {
+    const y = 1.75 + i * 1.45; T(s, a, 8.75, y, 3.98, 0.4, { fontSize: 18, bold: true }); T(s, b, 8.75, y + 0.45, 3.98, 0.75, { color: C.accent5 });
+});
+
+// ------------------------------------------------------------------ 16. public website
+s = slide("Contenu", "Un site public présente le produit et vend l'abonnement");
+img(s, "s-site-home", M, 1.65, 7.4, "Page d'accueil du site public");
+T(s, "Méga-menu, 7 espaces et 35 pages de fonctionnalités, 4 solutions métier, guide, blog, clients, partenaires, contact et vidéo de démonstration.", M, 6.15, 7.4, 0.7, { fontSize: 14, color: C.accent5 });
+[["Essentiel", "79", "5 comptes"], ["Standard", "149", "15 comptes"], ["Pro", "390", "Comptes illimités"]].forEach(([a, p, b], i) => {
+    const y = 1.65 + i * 1.45, f = i === 1; box(s, 8.3, y, 4.43, 1.25, f ? C.text2 : C.background2);
+    T(s, a, 8.55, y + 0.2, 2.0, 0.4, { fontSize: 20, bold: true, color: f ? C.background1 : C.text1 }); T(s, b, 8.55, y + 0.68, 2.0, 0.35, { fontSize: 14, color: f ? C.accent6 : C.accent5 });
+    T(s, [{ text: p, options: { fontSize: 30, bold: true } }, { text: " TND / mois", options: { fontSize: 14 } }], 10.35, y, 2.2, 1.25, { valign: "middle", align: "right", color: f ? C.accent1 : C.text1 });
+});
+T(s, "Trois formules payantes, sans essai gratuit", 8.3, 6.15, 4.43, 0.4, { fontSize: 14, color: C.accent5 });
+
+// ------------------------------------------------------------------ 17. sign-up and payment
+s = slide("Contenu", "S'abonner, payer, et l'espace est prêt");
+[["s-signup", "Choisir une formule et remplir le formulaire"], ["s-payment", "Payer par carte"], ["s-app-start", "L'entreprise et son administrateur sont créés"]].forEach(([f, a], i) => {
+    const x = M + i * 4.11; badge(s, String(i + 1), x, 1.68, 0.5); T(s, a, x + 0.65, 1.6, 3.25, 0.66, { bold: true, valign: "middle" });
+    const h = img(s, f, x, 2.45, 3.91, a); if (i < 2) { arrow(s, x + 3.94, 2.45 + h / 2, x + 4.08, 2.45 + h / 2); }
+});
+box(s, M, 5.1, W - 2 * M, 1.45);
+T(s, [{ text: "Mode test : ", options: { bold: true } }, { text: "aucune somme n'est prélevée. La carte 4242\u00a04242\u00a04242\u00a04242 est acceptée, la carte 4000\u00a00000\u00a00000\u00a00002 est refusée et son motif s'affiche. Stripe Checkout en mode test est prêt pour la production." }], M + 0.3, 5.1, W - 2 * M - 0.6, 1.45, { valign: "middle" });
+
+// ------------------------------------------------------------------ 18. back office
+s = slide("Contenu", "Le back office fait tourner la plateforme");
+img(s, "s-bo-companies", M, 1.65, 7.4, "Back office : entreprises");
+T(s, "L'équipe de la plateforme ne voit jamais les données d'une entreprise : seulement ses nombres de comptes et de lignes.", M, 6.15, 7.4, 0.7, { fontSize: 14, color: C.accent5 });
+[["Inscriptions", "Paiements en attente, payés ou échoués"], ["Entreprises", "Créer, activer, changer la formule, suspendre"], ["Contenu du site", "Articles, partenaires et clients"], ["Messages", "Reçus par le formulaire de contact"], ["Administrateurs et journal", "Qui a fait quoi, et quand"]].forEach(([a, b], i) => {
+    const y = 1.65 + i * 0.95; T(s, a, 8.3, y, 4.43, 0.38, { fontSize: 18, bold: true }); T(s, b, 8.3, y + 0.42, 4.43, 0.35, { fontSize: 14, color: C.accent5 });
+});
+
+// ------------------------------------------------------------------ 19. tests
 section("Qualité et mise en ligne");
-s = slide("Contenu", "135 contrôles automatiques valident l'application");
-s.addChart(pres.charts.BAR, [{ name: "Vérifications", labels: ["Pages métier et droits", "API (PHPUnit)", "Gestion des données et rôles", "Téléphone et tablette", "Parcours principal"], values: [40, 32, 28, 18, 17] }], {
+s = slide("Contenu", "219 contrôles automatiques valident l'application");
+s.addChart(pres.charts.BAR, [{ name: "Vérifications", labels: ["API (PHPUnit)", "Plateforme et site public", "Pages métier et droits", "Gestion des données et rôles", "Téléphone et tablette", "Parcours principal"], values: [61, 55, 40, 28, 18, 17] }], {
     x: M, y: 1.65, w: 7.9, h: 5.0, barDir: "bar", barGapWidthPct: 55, chartColors: [C.accent2], catAxisOrientation: "maxMin", showValue: true, dataLabelPosition: "outEnd", dataLabelColor: C.text1, dataLabelFontSize: 16, dataLabelFontBold: true, dataLabelFontFace: "+mn-lt",
     catAxisLabelColor: C.text1, catAxisLabelFontSize: 14, catAxisLabelFontFace: "+mn-lt", valAxisHidden: true, valAxisMinVal: 0, valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: false,
-    showTitle: true, title: "Nombre de contrôles par suite, tous réussis", titleFontSize: 14, titleColor: C.accent5, titleFontFace: "+mn-lt", altText: "Contrôles par suite de tests : 40, 32, 28, 18 et 17", objectName: "Contrôles par suite" });
-[["237", "assertions dans les 32 tests de l'API"], ["4", "suites dans un vrai navigateur Chrome"], ["3", "rôles testés sur les pages métier"]].forEach(([a, b], i) => {
+    showTitle: true, title: "Nombre de contrôles par suite, tous réussis", titleFontSize: 14, titleColor: C.accent5, titleFontFace: "+mn-lt", altText: "Contrôles par suite de tests : 61, 55, 40, 28, 18 et 17", objectName: "Contrôles par suite" });
+[["471", "assertions dans les 61 tests de l'API"], ["5", "suites dans un vrai navigateur Chrome"], ["3", "rôles testés sur les pages métier"]].forEach(([a, b], i) => {
     const y = 1.75 + i * 1.65; box(s, 8.95, y, 3.78, 1.45); T(s, a, 9.2, y, 1.2, 1.45, { fontSize: 36, bold: true, valign: "middle" }); T(s, b, 10.45, y, 2.15, 1.45, { valign: "middle" });
 });
 
@@ -229,15 +271,15 @@ T(s, [{ text: "web-production-7ed674ac.up.railway.app", options: { hyperlink: { 
 // ------------------------------------------------------------------ 17. demo
 section("Démonstration et bilan");
 s = slide("Sombre", "Démonstration");
-[["Filtrer", "le Centre de commande par période et département"], ["Créer", "une tâche, puis actualiser la page"], ["Modifier", "le statut d'un client dans la gestion des données"], ["Retrouver", "ces actions dans le journal d'audit"], ["Comparer", "avec un compte analyste : clients en lecture seule"]].forEach(([a, b], i) => {
-    const y = 1.75 + i * 0.98; badge(s, String(i + 1), M, y, 0.6); T(s, [{ text: a + " ", options: { bold: true, color: C.accent1 } }, { text: b, options: { color: C.background1 } }], M + 0.95, y, 7.0, 0.6, { fontSize: 18, color: C.background1, valign: "middle" });
+[["Filtrer", "le Centre de commande par période et département"], ["Créer", "une tâche, puis actualiser la page"], ["Modifier", "le statut d'un client dans la gestion des données"], ["Retrouver", "ces actions dans le journal d'audit"], ["Comparer", "avec un compte analyste : clients en lecture seule"], ["S'abonner", "depuis le site avec la carte de test"]].forEach(([a, b], i) => {
+    const y = 1.6 + i * 0.86; badge(s, String(i + 1), M, y, 0.6); T(s, [{ text: a + " ", options: { bold: true, color: C.accent1 } }, { text: b, options: { color: C.background1 } }], M + 0.95, y, 7.0, 0.6, { fontSize: 18, color: C.background1, valign: "middle" });
 });
 dial(s, 9.0, 1.9, 3.6);
 
 // ------------------------------------------------------------------ 18. conclusion
 s = slide("Contenu", "Les objectifs sont atteints et la suite est tracée");
-[["Réalisé", ["Une source unique de 32 tables", "Des droits selon trois rôles", "Des indicateurs automatiques", "Une trace de chaque modification", "Une application testée et en ligne"]], ["Appris", ["Modéliser avec UML", "Sécuriser une API côté serveur", "Construire une interface React", "Automatiser les tests", "Faire évoluer une base en production"]],
-    ["À venir", ["Notifications par e-mail", "Import et export Excel", "Historique des versions", "Double authentification", "Application installable"]]].forEach(([a, l], i) => {
+[["Réalisé", ["Une source unique de 32 tables", "Plusieurs entreprises isolées", "Des droits selon trois rôles", "Des indicateurs automatiques", "Une trace de chaque modification", "Une application testée et en ligne"]], ["Appris", ["Modéliser avec UML", "Sécuriser une API côté serveur", "Construire une interface React", "Automatiser les tests", "Faire évoluer une base en production"]],
+    ["À venir", ["Paiement réel et factures", "Envoi des e-mails", "Import et export Excel", "Historique des versions", "Double authentification"]]].forEach(([a, l], i) => {
     const x = M + i * 4.11, dark = i === 2, col = dark ? C.background1 : C.text1; box(s, x, 1.75, 3.91, 4.6, dark ? C.text2 : C.background2); T(s, a, x + 0.3, 2.0, 3.3, 0.45, { fontSize: 24, bold: true, color: dark ? C.accent1 : col }); T(s, bullets(l, 12), x + 0.3, 2.7, 3.45, 3.5, { color: col });
 });
 
@@ -252,8 +294,9 @@ const annex = (title, f, points) => {
     const t = slide("Contenu", title), H = 6.4, w = Math.min(H * dim(f), 7.6), h = w / dim(f);
     t.addImage({ path: IMG(f), x: W - M - w, y: 0.4 + (H - h) / 2, w, h, altText: title, objectName: title }); T(t, bullets(points, 12), M, 1.75, 4.2, 4.2);
 };
-annex("Annexe : cas d'utilisation", "d-uc-global", ["Quatre acteurs : visiteur, analyste, responsable, administrateur", "Le responsable hérite de l'analyste", "L'administrateur hérite du responsable"]);
+annex("Annexe : cas d'utilisation", "d-uc-global", ["Cinq acteurs : visiteur, trois rôles d'entreprise, administrateur de la plateforme", "Le responsable hérite de l'analyste", "L'administrateur hérite du responsable"]);
 annex("Annexe : classes", "d-class-global", ["Principales entités du modèle", "Une commande est composée de lignes", "L'employé est au centre des opérations", "Version lisible dans le rapport, chapitre 2"]);
+annex("Annexe : inscription et paiement", "d-seq-s7", ["Le formulaire attend le paiement, chiffré", "L'entreprise est créée après une carte acceptée", "Une carte refusée affiche son motif"]);
 annex("Annexe : séquence", "d-seq-s5", ["Modification d'un client", "Contrôle du rôle, de la valeur, puis des clés étrangères", "Écriture, puis journal d'activité"]);
 
 if (missing.size) { console.error("sans traduction :", [...missing].join("\n")); process.exit(1); }

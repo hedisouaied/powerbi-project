@@ -34,4 +34,4 @@ Route::fallback(function (Request $request) {
     abort_unless(is_file($index), 404);
 
     return response(file_get_contents($index), 404, ['Content-Type' => 'text/html; charset=utf-8', 'Cache-Control' => 'no-cache']);
-});
+})->where('fallbackPlaceholder', '^(?!api/|media/).*'); // API and media paths stay plain 404s, whatever the method

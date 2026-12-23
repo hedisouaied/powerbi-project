@@ -15,16 +15,17 @@ const M = {};
 // ---------------------------------------------------------------- global
 UC["uc-global"] = {
     system: "Mission Control — plateforme web",
-    actors: [{ id: "v", label: "Visiteur" }, { id: "an", label: "Analyste" }, { id: "ma", label: "Responsable" }, { id: "ad", label: "Administrateur" }],
+    actors: [{ id: "v", label: "Visiteur" }, { id: "an", label: "Analyste" }, { id: "ma", label: "Responsable" }, { id: "ad", label: "Administrateur" }, { id: "pa", label: "Administrateur de la plateforme", side: "right" }],
     gen: [["ma", "an"], ["ad", "ma"]],
     uses: [
-        { id: "auth", label: "S'authentifier" }, { id: "reg", label: "Créer un compte" },
+        { id: "auth", label: "S'authentifier" }, { id: "site", label: "Consulter le site public" }, { id: "reg", label: "S'abonner et payer une formule" },
         { id: "dash", label: "Consulter le tableau de bord" }, { id: "ops", label: "Gérer les opérations (tâches, calendrier, approbations, incidents)" },
         { id: "sim", label: "Simuler et comparer des scénarios" }, { id: "pref", label: "Personnaliser l'interface" },
         { id: "ref", label: "Gérer les données métier (clients, commandes, projets…)" }, { id: "org", label: "Gérer l'organisation (employés, départements)" },
-        { id: "users", label: "Gérer les comptes et les rôles" }
+        { id: "users", label: "Gérer les comptes et les rôles" },
+        { id: "bo", label: "Gérer les entreprises et les inscriptions", col: 1 }, { id: "cms", label: "Gérer le contenu du site et les messages", col: 1 }
     ],
-    links: [["v", "auth"], ["v", "reg"], ["an", "dash"], ["an", "ops"], ["an", "sim"], ["an", "pref"], ["ma", "ref"], ["ad", "org"], ["ad", "users"]],
+    links: [["v", "auth"], ["v", "site"], ["v", "reg"], ["pa", "bo"], ["pa", "cms"], ["an", "dash"], ["an", "ops"], ["an", "sim"], ["an", "pref"], ["ma", "ref"], ["ad", "org"], ["ad", "users"]],
     rels: []
 };
 
@@ -456,6 +457,92 @@ F -- "Oui" --> G["git commit et git push"]
 G --> H["git archive du projet"] --> I["railway up : image Docker en deux étapes"]
 I --> J["Démarrage : migrations"]
 J --> K["Tests de bout en bout sur l'adresse en ligne"] --> Z(["Version livrée"])`;
+
+// ---------------------------------------------------------------- sprint 7
+UC["uc-s7"] = {
+    system: "Sprint 7 — Plateforme multi-entreprises et site public",
+    actors: [{ id: "v", label: "Visiteur" }, { id: "pa", label: "Administrateur de la plateforme", side: "right" }],
+    uses: [
+        { id: "site", label: "Consulter le site (fonctionnalités, tarifs, guide, blog)" }, { id: "demo", label: "Regarder la vidéo de démonstration" }, { id: "msg", label: "Envoyer un message de contact" },
+        { id: "sub", label: "Choisir une formule et s'inscrire" }, { id: "pay", label: "Payer par carte" },
+        { id: "co", label: "Gérer les entreprises", col: 1 }, { id: "ins", label: "Suivre les inscriptions et les paiements", col: 1 }, { id: "cms", label: "Gérer les articles, partenaires et clients", col: 1 },
+        { id: "inbox", label: "Lire et traiter les messages", col: 1 }, { id: "adm", label: "Gérer les administrateurs", col: 1 }, { id: "jr", label: "Consulter le journal", col: 1 }
+    ],
+    links: [["v", "site"], ["v", "demo"], ["v", "msg"], ["v", "sub"], ["pa", "co"], ["pa", "ins"], ["pa", "cms"], ["pa", "inbox"], ["pa", "adm"], ["pa", "jr"]],
+    rels: [{ from: "sub", to: "pay", type: "include" }]
+};
+M["class-s7"] = `classDiagram
+direction LR
+class Company { +id: bigint +name: string +slug: string +sector: string +currency: string +plan: string +status: string +subscription_ends_at: date +isDemo() bool }
+class User { +id: bigint +company_id: bigint +name: string +email: string +role: Role }
+class SubscriptionPayment { +reference: string +company_name: string +email: string +plan: string +amount: decimal +provider: string +status: string +card_last4: string +signup: texte_chiffre +paid_at: datetime +isPaid() bool }
+class PlatformAdmin { +id: bigint +name: string +email: string +password: string_hache }
+class PlatformAudit { +action: string +target: string +details: string +created_at: datetime }
+class Tenant { +set(companyId) +table(table) Builder +stamp(table, row) array }
+Company "1" -- "*" User : emploie
+Company "0..1" -- "*" SubscriptionPayment : règle
+PlatformAdmin "0..1" -- "*" PlatformAudit : trace
+Tenant ..> Company`;
+M["class-s7-site"] = `classDiagram
+direction LR
+class SitePost { +slug: string +title: string +category: string +excerpt: string +body: texte +status: string +published_at: datetime }
+class SitePartner { +name: string +kind: string +description: string +is_sample: bool +visible: bool +position: int }
+class SiteClient { +name: string +sector: string +city: string +story: string +is_sample: bool +visible: bool }
+class SiteMedia { +name: string +mime: string +size: int +data: binaire }
+class SiteMessage { +first_name: string +last_name: string +email: string +topic: string +message: texte +read_at: datetime }
+SitePost "*" --> "0..1" SiteMedia : couverture
+SitePartner "*" --> "0..1" SiteMedia : logo
+SiteClient "*" --> "0..1" SiteMedia : logo`;
+M["seq-s7"] = `sequenceDiagram
+autonumber
+actor V as Visiteur
+participant UI as Site et inscription (React)
+participant API as SignupController
+participant G as Passerelle de paiement
+participant O as Onboarding
+participant DB as MySQL
+V->>UI: Choisit la formule Standard, remplit le formulaire
+UI->>API: POST /api/signup
+API->>API: Validation (e-mail libre, mot de passe)
+API->>DB: INSERT subscription_payments « en attente » (formulaire chiffré)
+API-->>UI: Référence du paiement
+UI-->>V: Page de paiement (149,00 TND)
+V->>UI: Saisit la carte de test
+UI->>API: POST /api/checkout/{référence}/pay
+API->>G: charge(carte)
+alt Carte refusée ou fonds insuffisants
+  G-->>API: Motif du refus
+  API->>DB: statut « échoué »
+  API-->>UI: 422 message sous le champ
+else Carte acceptée
+  G-->>API: Paiement accepté
+  API->>O: provision(paiement)
+  O->>DB: INSERT companies, users (rôle admin)
+  O->>DB: statut « payé », journal de la plateforme
+  API-->>UI: Jeton de connexion
+  UI-->>V: Espace vide de l'entreprise et guide « Démarrer »
+end`;
+M["state-s7"] = `stateDiagram-v2
+direction LR
+[*] --> EnAttente : formulaire validé
+EnAttente: En attente
+Paye: Payé
+Echoue: Échoué
+EnAttente --> Paye : carte acceptée
+EnAttente --> Echoue : carte refusée
+Echoue --> Paye : nouvelle carte acceptée
+Paye --> [*] : entreprise créée`;
+M["act-s7"] = `flowchart TD
+A(["Requête de l'application avec un jeton"]) --> B{"Jeton valide ?"}
+B -- "Non" --> X["401 : se reconnecter"] --> Z
+B -- "Oui" --> C["Middleware company : entreprise de l'utilisateur"]
+C --> D{"Entreprise suspendue ?"}
+D -- "Oui" --> Y["Accès refusé, jetons révoqués"] --> Z
+D -- "Non" --> E["Tenant::set(entreprise)"]
+E --> F["Tenant::table() ajoute « company_id = entreprise »"]
+F --> G{"Écriture ?"}
+G -- "Oui" --> H["Tenant::stamp() ajoute company_id à la ligne"] --> I
+G -- "Non" --> I["Réponse limitée aux lignes de l'entreprise"] --> Z(["Fin"])`;
 M["deploy"] = `flowchart LR
 subgraph G["GitHub"]
   RP["Dépôt Git<br/>branche du projet"]
