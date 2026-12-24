@@ -26,11 +26,12 @@ export interface Ctx {
 export const NAV: Array<{ group: string; items: Array<{ id: string; label: string; icon: string; feature?: string; adminOnly?: boolean }> }> = [
     { group: "Pilotage", items: [
         { id: "command", label: "Centre de commande", icon: "LayoutDashboard", feature: "3" }, { id: "warroom", label: "Salle de crise de direction", icon: "Siren", feature: "28" },
-        { id: "terminal", label: "Terminal financier", icon: "ChartCandlestick", feature: "22" }, { id: "story", label: "Récit des données", icon: "BookOpen", feature: "23" },
+        { id: "terminal", label: "Terminal financier", icon: "ChartCandlestick", feature: "22" }, { id: "cash", label: "Trésorerie", icon: "Wallet" }, { id: "story", label: "Récit des données", icon: "BookOpen", feature: "23" },
         { id: "synthesis", label: "Synthèse de direction", icon: "FileText" }] },
     { group: "Opérations", items: [
         { id: "queue", label: "File des missions", icon: "ListChecks" }, { id: "missions", label: "Missions", icon: "Target", feature: "26" },
         { id: "tasks", label: "Gestionnaire de tâches", icon: "SquareKanban", feature: "13" }, { id: "projects", label: "Projets", icon: "ChartGantt", feature: "14" },
+        { id: "team", label: "Charge de l'équipe", icon: "Gauge" },
         { id: "approvals", label: "Approbations", icon: "CheckCheck", feature: "15" }, { id: "calendar", label: "Calendrier", icon: "CalendarDays", feature: "16" },
         { id: "decisions", label: "Registre des décisions", icon: "Scale", feature: "12" }, { id: "notifications", label: "Notifications", icon: "Bell", feature: "2" },
         { id: "collab", label: "Collaboration", icon: "MessagesSquare", feature: "18" }, { id: "audit", label: "Journal d'audit", icon: "ScrollText", feature: "17" }] },

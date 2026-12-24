@@ -9,11 +9,12 @@ import { compare, crisisSim, sandbox, timemachine, whatif } from "./sim";
 import { geo, twin } from "./world";
 import { doctor, explorer, settings, sources } from "./datamods";
 import { datamgmt, users } from "./admin";
+import { cash, team } from "./manage";
 
 export type Module = (c: Ctx, el: HTMLElement) => void;
 export const MODULES: Record<string, Module> = {
-    command, warroom, terminal, story, synthesis,
-    queue, missions, tasks, projects, approvals, calendar, decisions, notifications, collab, audit,
+    command, warroom, terminal, cash, story, synthesis,
+    queue, missions, tasks, projects, team, approvals, calendar, decisions, notifications, collab, audit,
     assistant, detective, network, risk, rootcause, forecast, profiles,
     whatif, crisis: crisisSim, sandbox, timemachine, compare,
     twin, geo, explorer, doctor, sources, datamgmt, settings, users,
