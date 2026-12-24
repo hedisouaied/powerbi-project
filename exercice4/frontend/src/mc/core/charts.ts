@@ -123,6 +123,8 @@ export class Charts {
         }, onClick);
     }
     public radar(el: HTMLElement, indicators: Array<{ name: string; max: number }>, series: Array<{ name: string; values: number[]; color?: string }>, onClick?: Click): void {
+        // a radar needs at least three axes (a new company has no risks yet)
+        if (indicators.length < 3) { const none = document.createElement("div"); none.className = "mc-empty"; none.textContent = "Pas encore assez de données pour ce graphique."; el.replaceChildren(none); return; }
         this.queue(el, {
             tooltip: this.tooltip({ trigger: "item" }),
             legend: series.length > 1 ? { bottom: 0, textStyle: { color: this.t.soft, fontSize: 10 }, itemWidth: 10, itemHeight: 7 } : undefined,

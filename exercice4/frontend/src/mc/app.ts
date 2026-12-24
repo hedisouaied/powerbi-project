@@ -65,6 +65,9 @@ export class App {
     public feedIssues: string[] = [];
     /** Signed-in user and sign-out (set by the React shell). */
     public user: { name: string; email: string; role: string } = { name: "Analyste", email: "", role: "analyst" };
+    /** Web app: the signed-in user's company (several companies share the application, each with its own data). */
+    public company: { name: string; demo: boolean } | null = null;
+    public companyUsers = 0;
     /** Web app: table metadata and rights (GET /api/schema) and the API client, for data management and users. */
     public schema: Schema | null = null;
     public commentAuthors: CommentAuthors = {};
@@ -140,7 +143,7 @@ export class App {
         const route = ROUTES.find(r => r.id === this.s.route) ?? ROUTES[0];
         const outlet = h("main", { class: `mc-outlet${this.animateNext ? " mc-enter" : ""}`, "aria-label": route.label });
         const issues = this.feedIssues.length ? h("div", { class: "mc-feed-alert", role: "alert" }, icon("TriangleAlert", 15), h("span", null, h("b", null, `${this.feedIssues.length} table(s) n'ont pas été reçues : `), this.feedIssues.join(", "), ". Les chiffres qui en dépendent s'affichent à zéro. Rechargez la page ; si cela persiste, lancez php artisan mc:import --check sur le serveur.")) : null;
-        const frame = h("div", "mc-frame", this.sidebar(ctx), h("div", { class: "mc-nav-veil", onclick: () => { this.s.m.navOpen = false; this.render(); } }), h("div", "mc-stage", this.header(ctx, route), this.ribbon(ctx), issues, outlet), overlay);
+        const frame = h("div", "mc-frame", this.sidebar(ctx), h("div", { class: "mc-nav-veil", onclick: () => { this.s.m.navOpen = false; this.render(); } }), h("div", "mc-stage", this.header(ctx, route), this.ribbon(ctx), issues, this.startGuide(d), outlet), overlay);
         const restoreScroll = this.keepScroll(this.s.route === this.lastRoute);
         this.root.replaceChildren(frame);
         if (this.toastEl) { this.root.appendChild(this.toastEl); }
@@ -155,6 +158,31 @@ export class App {
         if (this.lastRoute !== this.s.route) { this.showActiveNav(); }
         this.animateNext = false; this.lastRoute = this.s.route;
         if (focusKey) { const el = this.root.querySelector(`[data-focus="${focusKey}"]`) as HTMLInputElement | null; if (el) { el.focus(); if (caret !== null && el.setSelectionRange) { try { el.setSelectionRange(caret, caret); } catch { /* not a text input */ } } } }
+    }
+
+    /**
+     * A new company starts with no data: a short guide above every page until its organisation, team and first business
+     * records exist. Each step opens the page where it is done (Gestion des données on the right table, Utilisateurs).
+     */
+    private startGuide(d: Dataset): HTMLElement | null {
+        if (!this.company || this.company.demo || this.s.m.startHidden) { return null; }
+        const steps: Array<{ label: string; done: boolean; table?: string; route: string }> = [
+            { label: "Départements", done: d.departments.length > 0, table: "departments", route: "datamgmt" },
+            { label: "Employés", done: d.employees.length > 0, table: "employees", route: "datamgmt" },
+            { label: "Inviter vos collègues", done: this.companyUsers > 1, route: "users" },
+            { label: "Clients", done: d.customers.length > 0, table: "customers", route: "datamgmt" },
+            { label: "Produits", done: d.products.length > 0, table: "products", route: "datamgmt" },
+            { label: "Projets", done: d.projects.length > 0, table: "projects", route: "datamgmt" }];
+        if (steps.filter(s => s.table).every(s => s.done)) { return null; }
+        const admin = this.schema?.role === "admin";
+        return h("section", { class: "mc-start", "aria-label": "Démarrer" },
+            h("div", "mc-start-head", h("b", null, `Démarrer avec ${this.company.name}`), h("span", null, admin ? "Votre espace est vide : ajoutez votre organisation, puis vos données." : "Votre espace est vide : votre administrateur ajoute l'organisation et les données."),
+                iconBtn("X", "Masquer le guide", () => { this.s.m.startHidden = true; this.render(); })),
+            h("ol", "mc-start-steps", ...steps.map((s, i) => {
+                const b = h("button", { class: `mc-start-step${s.done ? " mc-done" : ""}`, type: "button" }, h("span", "mc-start-n", s.done ? icon("Check", 13) : String(i + 1)), s.label);
+                b.onclick = (): void => { if (s.table) { this.s.m.dmTable = s.table; this.s.m.dmForm = undefined; } this.go(s.route); };
+                return h("li", null, b);
+            })));
     }
 
     /**
@@ -218,14 +246,14 @@ export class App {
     private ribbon(c: Ctx): HTMLElement {
         const k = kpis(c.ix, c.ec);
         const crit = c.d.incidents.filter(i => i.severity === "Critique" && (i.incident_status === "Ouvert" || i.incident_status === "En investigation")).length;
-        const health = companyHealth(deptHealth(c.ix, c.ec));
+        const healthParts = deptHealth(c.ix, c.ec), health = companyHealth(healthParts); // no department yet (new company): no score
         const item = (label: string, value: string, tone = "", go?: string): HTMLElement => {
             const e = h("button", { class: `mc-rib-item ${tone}`, type: "button", disabled: !go, title: label }, h("span", "mc-rib-label", label), h("b", null, value));
             if (go) { e.onclick = (): void => this.go(go); }
             return e;
         };
         return h("div", { class: "mc-ribbon", role: "status" },
-            item("Santé de l'entreprise", `${health}/100`, health >= 60 ? "mc-tone-good" : health >= 45 ? "mc-tone-warn" : "mc-tone-bad", "warroom"),
+            item("Santé de l'entreprise", healthParts.length ? `${health}/100` : "—", !healthParts.length ? "" : health >= 60 ? "mc-tone-good" : health >= 45 ? "mc-tone-warn" : "mc-tone-bad", "warroom"),
             item("Alertes ouvertes", fmt.int(k.openAlerts), k.criticalAlerts ? "mc-tone-warn" : "", "risk"),
             item("Incidents actifs", `${fmt.int(k.openIncidents)} · ${crit} critiques`, crit ? "mc-tone-bad" : "", "queue"),
             item("Pouls du CA", fmt.compact(k.netRevenue), "", "terminal"),
@@ -240,7 +268,7 @@ export class App {
         const prefs = this.store.prefs;
         const nav = h("nav", { class: "mc-side", "aria-label": "Modules" });
         nav.appendChild(h("div", "mc-side-top",
-            h("div", "mc-brand", this.logo(), h("div", "mc-brand-name", "Mission Control")),
+            h("div", "mc-brand", this.logo(), h("div", "mc-brand-text", h("div", "mc-brand-name", "Mission Control"), this.company && !this.company.demo ? h("div", { class: "mc-brand-co", title: this.company.name }, this.company.name) : null)),
             iconBtn("PanelLeft", prefs.sidebar === "collapsed" ? "Déplier la barre latérale" : "Replier la barre latérale", () => { prefs.sidebar = prefs.sidebar === "collapsed" ? "expanded" : "collapsed"; this.store.savePrefs(); this.render(); })));
         const list = h("div", "mc-side-nav"); nav.appendChild(list);
         NAV.forEach(g => {
@@ -256,7 +284,7 @@ export class App {
         });
         const total = Object.values(c.d).reduce((s, t) => s + t.length, 0).toLocaleString("fr-FR");
         nav.appendChild(h("div", "mc-side-foot",
-            h("div", { class: "mc-live", title: `${total} lignes · 31 tables · jeu de données synthétique en TND, pas des données réelles` }, h("span", "mc-live-dot"), h("span", null, "MySQL connecté · données de démonstration")),
+            h("div", { class: "mc-live", title: this.company && !this.company.demo ? `${this.company.name} · ${total} lignes · 31 tables` : `${total} lignes · 31 tables · jeu de données synthétique en TND, pas des données réelles` }, h("span", "mc-live-dot"), h("span", null, `MySQL connecté · ${this.company && !this.company.demo ? this.company.name : "données de démonstration"}`)),
             h("div", "mc-side-user",
                 h("div", { class: "mc-profile", title: this.user.email }, h("div", "mc-avatar", this.user.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase() || icon("User", 16)), h("div", "mc-profile-text", h("div", "mc-profile-name", this.user.name), h("div", "mc-profile-role", `Espace ${this.user.role}`))),
                 iconBtn("LogOut", "Se déconnecter", () => this.onLogout()))));

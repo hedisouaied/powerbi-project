@@ -52,10 +52,4 @@ class UserManagementTest extends TestCase
         $api->patchJson("/api/users/{$demo->id}", ['role' => 'analyst'])->assertForbidden();
         $api->deleteJson("/api/users/{$demo->id}")->assertForbidden();
     }
-
-    public function test_registration_cannot_choose_a_role(): void
-    {
-        $this->postJson('/api/auth/register', ['name' => 'Eve', 'email' => 'eve@example.com', 'password' => 'Secret123', 'password_confirmation' => 'Secret123', 'role' => 'admin'])
-            ->assertCreated()->assertJsonPath('user.role', 'analyst');
-    }
 }

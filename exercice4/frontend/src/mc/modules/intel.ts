@@ -292,23 +292,31 @@ function forecast2(c: Ctx, el: HTMLElement): void {
     const months = monthRange(month(c.ix.first), month(addMonths(c.ix.ref, -1)));
     const rm = revenueByMonth(c.ix, c.ec.dept);
     const series = (k: string): Array<{ m: string; v: number }> => months.map(m => ({ m, v: k === "revenue" ? rm.get(m)?.net ?? 0 : k === "orders" ? rm.get(m)?.orders ?? 0 : k === "expenses" ? sum(c.d.expenses.filter(e => month(e.expense_date) === m && e.approval_status !== "Rejeté" && (!c.ec.dept || e.department_id === c.ec.dept)), e => e.amount_tnd) : c.d.customer_interactions.filter(i => month(i.interaction_date) === m).length }));
-    const res = runForecast(series(metric), 3); const best = res.filter(r => r.mape !== null).sort((a, b) => (a.mape as number) - (b.mape as number))[0] ?? res[0];
-    title(el, "Analyse prédictive · graphe des dépendances des KPI", `Mois complets uniquement (${monthLabel(months[0])} – ${monthLabel(months[months.length - 1])}) ; le mois en cours, incomplet, est exclu.`, chip("Référence statistique — pas de l'IA", "warn"));
+    // a forecast needs history: a new company has none yet
+    const enough = months.length >= 3 && series(metric).some(x => x.v !== 0);
+    title(el, "Analyse prédictive · graphe des dépendances des KPI", months.length ? `Mois complets uniquement (${monthLabel(months[0])} – ${monthLabel(months[months.length - 1])}) ; le mois en cours, incomplet, est exclu.` : "Mois complets uniquement ; le mois en cours, incomplet, est exclu.", chip("Référence statistique — pas de l'IA", "warn"));
     el.appendChild(tabs([["revenue", "Chiffre d'affaires"], ["orders", "Commandes"], ["expenses", "Dépenses"], ["interactions", "Interactions clients"]].map(([id, l]) => ({ id, label: l })), metric, v => { c.s.m.fcMetric = v; c.rerender(); }));
     const g = h("div", "mc-grid mc-g-2"); el.appendChild(g);
-    const fc = card(`Réel vs prévision · meilleur backtest : ${best.method}`, { icon: "Telescope", sub: best.note }); const fEl = h("div", "mc-chart mc-h280"); fc.body.appendChild(fEl); g.appendChild(fc.el);
-    const cats = [...best.history.map(x => monthLabel(x.m)), ...best.future.map(x => monthLabel(x.m))];
-    const nH = best.history.length;
-    c.ch.line(fEl, cats, [
-        { name: "Réel", data: [...best.history.map(x => x.v), ...best.future.map(() => null)] },
-        { name: `Ajusté (${best.method})`, data: [...best.fitted.map(x => x.v), ...best.future.map(() => null)], dashed: true, area: false },
-        { name: "Prévision", data: [...Array(nH - 1).fill(null), best.history[nH - 1]?.v ?? null, ...best.future.map(x => x.v)], dashed: true, area: false, band: [[...Array(nH).fill(null), ...best.future.map(x => x.lo)] as number[], [...Array(nH).fill(null), ...best.future.map(x => x.hi)] as number[]] }
-    ], undefined, v => (metric === "orders" || metric === "interactions" ? String(Math.round(v)) : c.ch.short(v)));
-    const mt = card("Méthodologie et backtest", { icon: "FlaskConical" });
-    res.forEach(r => mt.body.appendChild(h("div", `mc-ins-row${r === best ? " mc-on" : ""}`, h("span", null, h("b", null, r.method), h("div", "mc-small mc-muted", r.note.split(" Bande")[0])), h("span", null, `MAPE ${r.mape === null ? "n.d." : fmt.pct(r.mape)}`))));
-    mt.body.appendChild(h("div", "mc-small mc-muted", "MAPE = moyenne |réel − ajusté| ÷ réel sur les mois où la méthode disposait d'assez d'historique. Bandes = ±1,96 × RMSE des résidus du backtest ; elles supposent des erreurs stables et restent indicatives. Limites : 22 mois de données synthétiques, aucun facteur externe, pas de test de saisonnalité."));
-    mt.body.appendChild(h("div", "mc-stat-grid", ...best.future.map(f => h("div", "mc-stat", h("span", null, monthLabel(f.m)), h("b", null, metric === "orders" || metric === "interactions" ? fmt.int(f.v) : fmt.compact(f.v)), h("span", "mc-small mc-muted", `${metric === "orders" || metric === "interactions" ? fmt.int(f.lo) : fmt.compact(f.lo)} – ${metric === "orders" || metric === "interactions" ? fmt.int(f.hi) : fmt.compact(f.hi)}`)))));
-    g.appendChild(mt.el);
+    if (enough) {
+        const res = runForecast(series(metric), 3); const best = res.filter(r => r.mape !== null).sort((a, b) => (a.mape as number) - (b.mape as number))[0] ?? res[0];
+        const fc = card(`Réel vs prévision · meilleur backtest : ${best.method}`, { icon: "Telescope", sub: best.note }); const fEl = h("div", "mc-chart mc-h280"); fc.body.appendChild(fEl); g.appendChild(fc.el);
+        const cats = [...best.history.map(x => monthLabel(x.m)), ...best.future.map(x => monthLabel(x.m))];
+        const nH = best.history.length;
+        c.ch.line(fEl, cats, [
+            { name: "Réel", data: [...best.history.map(x => x.v), ...best.future.map(() => null)] },
+            { name: `Ajusté (${best.method})`, data: [...best.fitted.map(x => x.v), ...best.future.map(() => null)], dashed: true, area: false },
+            { name: "Prévision", data: [...Array(nH - 1).fill(null), best.history[nH - 1]?.v ?? null, ...best.future.map(x => x.v)], dashed: true, area: false, band: [[...Array(nH).fill(null), ...best.future.map(x => x.lo)] as number[], [...Array(nH).fill(null), ...best.future.map(x => x.hi)] as number[]] }
+        ], undefined, v => (metric === "orders" || metric === "interactions" ? String(Math.round(v)) : c.ch.short(v)));
+        const mt = card("Méthodologie et backtest", { icon: "FlaskConical" });
+        res.forEach(r => mt.body.appendChild(h("div", `mc-ins-row${r === best ? " mc-on" : ""}`, h("span", null, h("b", null, r.method), h("div", "mc-small mc-muted", r.note.split(" Bande")[0])), h("span", null, `MAPE ${r.mape === null ? "n.d." : fmt.pct(r.mape)}`))));
+        mt.body.appendChild(h("div", "mc-small mc-muted", "MAPE = moyenne |réel − ajusté| ÷ réel sur les mois où la méthode disposait d'assez d'historique. Bandes = ±1,96 × RMSE des résidus du backtest ; elles supposent des erreurs stables et restent indicatives. Limites : 22 mois de données synthétiques, aucun facteur externe, pas de test de saisonnalité."));
+        mt.body.appendChild(h("div", "mc-stat-grid", ...best.future.map(f => h("div", "mc-stat", h("span", null, monthLabel(f.m)), h("b", null, metric === "orders" || metric === "interactions" ? fmt.int(f.v) : fmt.compact(f.v)), h("span", "mc-small mc-muted", `${metric === "orders" || metric === "interactions" ? fmt.int(f.lo) : fmt.compact(f.lo)} – ${metric === "orders" || metric === "interactions" ? fmt.int(f.hi) : fmt.compact(f.hi)}`)))));
+        g.appendChild(mt.el);
+    } else {
+        const none = card("Réel vs prévision", { icon: "Telescope" });
+        none.body.appendChild(empty("Pas encore assez d'historique : la prévision a besoin d'au moins 3 mois complets de données.", "Telescope"));
+        g.appendChild(none.el);
+    }
     // KPI dependency graph
     const sel = c.m<string>("depSel", () => "margin");
     const cur = kpis(c.ix, c.ec), prev = kpis(c.ix, c.prev);

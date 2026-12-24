@@ -33,7 +33,7 @@ function TAB(caption, head, rows, widths) {
     tabN++;
     add(`<p class="tcap">Tableau ${chap}.${tabN} : ${caption}</p>`); toc.push({ k: "lot", l: 1, t: `Tableau ${chap}.${tabN} : ${caption}` });
     const col = widths ? `<colgroup>${widths.map(w => `<col width="${w}%">`).join("")}</colgroup>` : "";
-    add(`<table class="t">${col}<tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`);
+    add(`<table class="t"${rows.length <= 9 ? " style=\"break-inside:avoid\"" : ""}>${col}<tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`);
     return `${chap}.${tabN}`;
 }
 function UCDESC(title, rows) { TAB(`Description textuelle du cas « ${title} »`, ["Rubrique", "Description"], rows, [24, 76]); }
@@ -70,13 +70,13 @@ P(`Au terme de ce projet de fin d'études, je tiens à exprimer ma profonde grat
   `Enfin, je remercie les membres du jury qui ont accepté d'évaluer ce travail.`);
 
 H1("Résumé");
-P(`Ce rapport présente la conception et la réalisation de <b>Mission Control</b>, une plateforme web de pilotage et de gestion d'entreprise. L'application réunit, dans une seule interface en français, un tableau de bord de 35 modules d'analyse calculés à partir de 32 tables métier, la gestion des opérations quotidiennes (tâches, calendrier, approbations, incidents) et des écrans de gestion des données protégés par trois rôles : analyste, responsable et administrateur.`,
-  `La solution repose sur une API REST développée avec <b>Laravel 13</b> (PHP 8.5) et sécurisée par <b>Laravel Sanctum</b>, une base de données <b>MySQL 8</b> dont 67 colonnes catégorielles sont contrôlées par des types ENUM, et une interface monopage <b>React</b> et <b>TypeScript</b> construite avec Vite et adaptée au téléphone et à la tablette. Le projet a été mené selon la méthode agile <b>Scrum</b> en six sprints, modélisé avec <b>UML</b>, validé par des tests automatisés (tests fonctionnels PHPUnit et tests de bout en bout dans un navigateur) puis déployé sur la plateforme cloud <b>Railway</b> à l'aide de Docker.`);
-P(`<b>Mots-clés :</b> application web, tableau de bord, API REST, Laravel, React, TypeScript, MySQL, gestion des rôles, Scrum, UML, Docker, Railway.`);
+P(`Ce rapport présente la conception et la réalisation de <b>Mission Control</b>, une plateforme web de pilotage et de gestion d'entreprise. L'application réunit, dans une seule interface en français, un tableau de bord de 35 modules d'analyse calculés à partir de 32 tables métier, la gestion des opérations quotidiennes (tâches, calendrier, approbations, incidents) et des écrans de gestion des données protégés par trois rôles : analyste, responsable et administrateur. La plateforme accueille plusieurs entreprises, chacune dans un espace dont les données sont séparées des autres ; un site public présente le produit et permet de s'abonner en ligne à l'une des trois formules payantes, et un back office permet à l'équipe de la plateforme de gérer les entreprises, les inscriptions et le contenu du site.`,
+  `La solution repose sur une API REST développée avec <b>Laravel 13</b> (PHP 8.5) et sécurisée par <b>Laravel Sanctum</b>, une base de données <b>MySQL 8</b> dont 67 colonnes catégorielles sont contrôlées par des types ENUM, et une interface monopage <b>React</b> et <b>TypeScript</b> construite avec Vite et adaptée au téléphone et à la tablette. Le projet a été mené selon la méthode agile <b>Scrum</b> en sept sprints, modélisé avec <b>UML</b>, validé par des tests automatisés (tests fonctionnels PHPUnit et tests de bout en bout dans un navigateur) puis déployé sur la plateforme cloud <b>Railway</b> à l'aide de Docker.`);
+P(`<b>Mots-clés :</b> application web, tableau de bord, API REST, Laravel, React, TypeScript, MySQL, gestion des rôles, plateforme multi-entreprises, paiement en ligne, Scrum, UML, Docker, Railway.`);
 add(`<h1 class="nonum">Abstract</h1>`);
-P(`This report presents the design and development of <b>Mission Control</b>, a web platform for business monitoring and management. In a single French-language interface, the application brings together a dashboard of 35 analysis modules computed from 32 business tables, the management of day-to-day operations (tasks, calendar, approvals, incidents) and data management screens protected by three roles: analyst, manager and administrator.`,
-  `The solution relies on a REST API built with <b>Laravel 13</b> (PHP 8.5) and secured with <b>Laravel Sanctum</b>, a <b>MySQL 8</b> database whose 67 categorical columns are constrained by ENUM types, and a single-page <b>React</b> and <b>TypeScript</b> interface built with Vite and adapted to phones and tablets. The project followed the agile <b>Scrum</b> method over six sprints, was modelled with <b>UML</b>, validated by automated tests (PHPUnit feature tests and end-to-end browser tests) and deployed on the <b>Railway</b> cloud platform with Docker.`);
-P(`<b>Keywords:</b> web application, dashboard, REST API, Laravel, React, TypeScript, MySQL, role management, Scrum, UML, Docker, Railway.`);
+P(`This report presents the design and development of <b>Mission Control</b>, a web platform for business monitoring and management. In a single French-language interface, the application brings together a dashboard of 35 analysis modules computed from 32 business tables, the management of day-to-day operations (tasks, calendar, approvals, incidents) and data management screens protected by three roles: analyst, manager and administrator. The platform hosts several companies, each in a space whose data is kept apart from the others; a public website presents the product and lets a company subscribe online to one of three paid plans, and a back office lets the platform team manage companies, sign-ups and the website content.`,
+  `The solution relies on a REST API built with <b>Laravel 13</b> (PHP 8.5) and secured with <b>Laravel Sanctum</b>, a <b>MySQL 8</b> database whose 67 categorical columns are constrained by ENUM types, and a single-page <b>React</b> and <b>TypeScript</b> interface built with Vite and adapted to phones and tablets. The project followed the agile <b>Scrum</b> method over seven sprints, was modelled with <b>UML</b>, validated by automated tests (PHPUnit feature tests and end-to-end browser tests) and deployed on the <b>Railway</b> cloud platform with Docker.`);
+P(`<b>Keywords:</b> web application, dashboard, REST API, Laravel, React, TypeScript, MySQL, role management, multi-tenant platform, online payment, Scrum, UML, Docker, Railway.`);
 
 BR(); add(`<p class="fronth">Table des matières</p>`); add(`<p class="toc">[[TOC]]</p>`);
 BR(); add(`<p class="fronth">Liste des figures</p>`); add(`<p class="toc">[[LOF]]</p>`);
@@ -89,7 +89,7 @@ add(`<table class="t abbr"><colgroup><col width="22%"><col width="78%"></colgrou
     ["ENUM", "Type énuméré MySQL (liste fermée de valeurs)"], ["ERP", "Enterprise Resource Planning (progiciel de gestion intégré)"],
     ["FK", "Foreign Key (clé étrangère)"], ["HTTP(S)", "HyperText Transfer Protocol (Secure)"], ["ISET", "Institut Supérieur des Études Technologiques"],
     ["JSON", "JavaScript Object Notation"], ["KPI", "Key Performance Indicator (indicateur clé de performance)"], ["MVC", "Modèle – Vue – Contrôleur"],
-    ["ORM", "Object-Relational Mapping"], ["PFE", "Projet de Fin d'Études"], ["PHP", "PHP: Hypertext Preprocessor"], ["REST", "Representational State Transfer"],
+    ["ORM", "Object-Relational Mapping"], ["PFE", "Projet de Fin d'Études"], ["PHP", "PHP: Hypertext Preprocessor"], ["REST", "Representational State Transfer"], ["SaaS", "Software as a Service (logiciel en ligne, vendu par abonnement)"],
     ["SPA", "Single Page Application (application monopage)"], ["SQL", "Structured Query Language"], ["TND", "Dinar tunisien"],
     ["UI / UX", "User Interface / User Experience"], ["UML", "Unified Modeling Language"], ["URL", "Uniform Resource Locator (adresse web)"], ["US", "User Story (récit utilisateur)"]
 ].map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join("")}</table>`);
@@ -98,10 +98,10 @@ H1("Introduction générale");
 P(`La transformation numérique a profondément changé la manière dont les entreprises pilotent leur activité. Chaque jour, les services commerciaux, financiers, opérationnels et des ressources humaines produisent des données : commandes, paiements, dépenses, tâches, incidents, risques, décisions. Bien exploitées, ces données permettent de détecter tôt un retard, un risque ou une baisse du chiffre d'affaires et d'agir avant qu'il ne soit trop tard.`,
   `Dans beaucoup d'entreprises, pourtant, ces données restent dispersées dans des fichiers et des outils séparés. Les responsables passent un temps considérable à consolider des chiffres, chaque service dispose de sa propre version de la vérité, et personne ne sait exactement qui a le droit de modifier quoi. Les outils de reporting classiques améliorent la visualisation mais restent en lecture seule : on observe un problème sans pouvoir le traiter au même endroit.`,
   `C'est dans ce contexte que s'inscrit notre projet de fin d'études, réalisé au sein de <b>[Nom de l'entreprise]</b> en vue de l'obtention de la Licence Appliquée en Technologies de l'Informatique, parcours Développement des Systèmes d'Information, à l'ISET de Sousse. Il consiste à concevoir et à réaliser <b>Mission Control</b>, une plateforme web qui réunit en un seul endroit le suivi des indicateurs clés, la gestion des opérations quotidiennes et la gestion sécurisée des données de l'entreprise, accessible depuis un ordinateur, une tablette ou un téléphone.`,
-  `Le présent rapport retrace les étapes de ce travail. Il s'articule autour de huit chapitres :`);
+  `Le présent rapport retrace les étapes de ce travail. Il s'articule autour de neuf chapitres :`);
 UL([`le <b>premier chapitre</b> présente le cadre général du projet : l'organisme d'accueil, la problématique, l'étude de l'existant, la solution proposée et la méthodologie de travail ;`,
     `le <b>deuxième chapitre</b> est consacré à l'analyse et à la spécification des besoins, à l'architecture de la solution, au backlog du produit et à l'environnement de travail ;`,
-    `les <b>chapitres trois à huit</b> détaillent les six sprints de réalisation : authentification et comptes ; base de données et API ; tableau de bord et modules d'analyse ; gestion des opérations ; gestion des données et des rôles ; ergonomie, qualité et déploiement. Chaque sprint présente son backlog, ses diagrammes UML, son dictionnaire de données, sa réalisation et sa revue.`]);
+    `les <b>chapitres trois à neuf</b> détaillent les sept sprints de réalisation : authentification et comptes ; base de données et API ; tableau de bord et modules d'analyse ; gestion des opérations ; gestion des données et des rôles ; ergonomie, qualité et déploiement ; plateforme multi-entreprises, inscription payante et site public. Chaque sprint présente son backlog, ses diagrammes UML, son dictionnaire de données, sa réalisation et sa revue.`]);
 P(`Nous terminons par une conclusion générale qui dresse le bilan du travail réalisé et ouvre des perspectives d'évolution.`);
 
 // ================================================================== CHAPTER 1
@@ -145,6 +145,9 @@ UL([`un <b>tableau de bord</b> de 35 modules d'analyse, regroupés en Pilotage, 
     `des <b>listes de valeurs contrôlées</b> (type ENUM) pour 67 colonnes catégorielles, sans modifier les données existantes ;`,
     `la <b>traçabilité</b> de chaque modification dans un journal d'activité en ajout seul ;`,
     `une interface entièrement <b>en français</b>, adaptée au <b>téléphone</b> et à la <b>tablette</b>, avec une adresse web propre à chaque page ;`,
+    `une <b>plateforme multi-entreprises</b> : chaque entreprise cliente dispose de son propre espace, et ses données sont strictement séparées de celles des autres ;`,
+    `un <b>site public</b> qui présente le produit (fonctionnalités, solutions, tarifs, guide, blog, contact) et permet de <b>s'abonner en ligne</b> à l'une des trois formules payantes ;`,
+    `un <b>back office</b> réservé à l'équipe de la plateforme : inscriptions et paiements, entreprises, contenu du site, messages, administrateurs et journal ;`,
     `un <b>déploiement en ligne</b> sur la plateforme cloud Railway.`]);
 H3("1.3.6 Périmètre de ma contribution");
 P(`J'ai réalisé l'ensemble du projet : l'analyse des besoins, la conception de la base de données et de l'architecture, le développement de l'API Laravel et de l'interface React, la traduction, les tests automatisés et le déploiement. [À adapter si une partie du travail a été réalisée en équipe.]`);
@@ -171,10 +174,10 @@ UL([`le <b>diagramme de cas d'utilisation</b>, qui décrit les fonctionnalités 
     `le <b>diagramme de séquence</b>, qui décrit les échanges de messages entre les objets dans le temps ;`, `le <b>diagramme d'activité</b>, qui décrit l'enchaînement des actions et des décisions d'un traitement ;`,
     `le <b>diagramme d'états-transitions</b>, qui décrit le cycle de vie d'un objet.`]);
 H2("1.6 Planification du projet");
-P(`Le projet a été planifié en une phase de lancement, six sprints de réalisation et une phase de clôture consacrée à la rédaction du rapport. Le Tableau ${nextTab()} présente le planning prévisionnel sous forme de diagramme de Gantt (une colonne par semaine). [Adapter les semaines aux dates réelles du stage.]`);
+P(`Le projet a été planifié en une phase de lancement, sept sprints de réalisation et une phase de clôture consacrée à la rédaction du rapport. Le Tableau ${nextTab()} présente le planning prévisionnel sous forme de diagramme de Gantt (une colonne par semaine). [Adapter les semaines aux dates réelles du stage.]`);
 {
-    const W = 16, rows = [["Étude du besoin et de l'existant", 1, 1], ["Analyse et conception globale", 2, 2], ["Sprint 1 — Authentification et comptes", 3, 4], ["Sprint 2 — Base de données et API", 5, 6],
-        ["Sprint 3 — Tableau de bord et modules", 7, 8], ["Sprint 4 — Gestion des opérations", 9, 10], ["Sprint 5 — Gestion des données et rôles", 11, 12], ["Sprint 6 — Ergonomie, qualité et déploiement", 13, 14], ["Rédaction du rapport", 14, 16]];
+    const W = 18, rows = [["Étude du besoin et de l'existant", 1, 1], ["Analyse et conception globale", 2, 2], ["Sprint 1 — Authentification et comptes", 3, 4], ["Sprint 2 — Base de données et API", 5, 6],
+        ["Sprint 3 — Tableau de bord et modules", 7, 8], ["Sprint 4 — Gestion des opérations", 9, 10], ["Sprint 5 — Gestion des données et rôles", 11, 12], ["Sprint 6 — Ergonomie, qualité et déploiement", 13, 14], ["Sprint 7 — Plateforme multi-entreprises et site public", 15, 16], ["Rédaction du rapport", 16, 18]];
     tabN++;
     add(`<p class="tcap">Tableau ${chap}.${tabN} : Diagramme de Gantt prévisionnel</p>`); toc.push({ k: "lot", l: 1, t: `Tableau ${chap}.${tabN} : Diagramme de Gantt prévisionnel` });
     add(`<table class="t gantt"><tr><th class="gl">Tâche</th>${Array.from({ length: W }, (_, i) => `<th>S${i + 1}</th>`).join("")}</tr>${rows.map(([t, a, b], ri) => `<tr><td class="gl">${t}</td>${Array.from({ length: W }, (_, i) => `<td${i + 1 >= a && i + 1 <= b ? ` class="${ri < 2 ? "g1" : ri === rows.length - 1 ? "g3" : "g2"}"` : ""}>&nbsp;</td>`).join("")}</tr>`).join("")}</table>`);
@@ -187,16 +190,19 @@ CH("Analyse et spécification des besoins");
 H2("2.1 Introduction");
 P(`L'analyse des besoins est une étape essentielle : elle fixe ce que le système doit faire et dans quelles conditions. Dans ce chapitre, nous identifions les acteurs, puis nous détaillons les besoins fonctionnels et non fonctionnels. Nous présentons ensuite les diagrammes globaux de cas d'utilisation et de classes, l'architecture de la solution, l'application de Scrum au projet (rôles, backlog, sprints) et enfin l'environnement de travail.`);
 H2("2.2 Identification des acteurs");
-P(`Un acteur est une entité externe qui interagit avec le système. Mission Control distingue quatre acteurs ; les trois rôles connectés sont hiérarchisés, chacun héritant des droits du rôle inférieur.`);
+P(`Un acteur est une entité externe qui interagit avec le système. Mission Control distingue cinq acteurs : le visiteur, les trois rôles d'un compte d'entreprise, hiérarchisés (chacun hérite des droits du rôle inférieur), et l'administrateur de la plateforme, qui gère la plateforme elle-même sans jamais voir les données des entreprises.`);
 TAB("Acteurs du système", ["Acteur", "Description", "Tables modifiables"], [
-    ["Visiteur", "Personne non connectée", "Aucune ; il peut seulement créer un compte (toujours avec le rôle analyste) ou se connecter"],
+    ["Visiteur", "Personne non connectée, par exemple le dirigeant d'une PME qui découvre le produit", "Aucune ; il consulte le site public, envoie un message, s'abonne à une formule ou se connecte"],
     ["Analyste", "Employé qui suit l'activité quotidienne", "Tâches, événements du calendrier, demandes d'approbation, décisions, commentaires, notifications, dossiers d'enquête, alertes, incidents ; ajout au journal d'activité"],
     ["Responsable", "Manager qui gère les données métier (hérite de l'analyste)", "En plus : clients, interactions clients, fournisseurs, produits, projets, missions, objectifs stratégiques, commandes, paiements, dépenses, risques, qualité des données, preuves d'enquête"],
-    ["Administrateur", "Gère l'organisation et les accès (hérite du responsable)", "En plus : employés, départements et comptes utilisateurs"]], [16, 30, 54]);
+    ["Administrateur", "Gère l'organisation et les accès de son entreprise (hérite du responsable)", "En plus : employés, départements et comptes utilisateurs de son entreprise"],
+    ["Administrateur de la plateforme", "Membre de l'équipe Mission Control, connecté au back office", "Entreprises, inscriptions, articles du blog, partenaires, clients, messages et administrateurs ; il voit seulement les nombres de comptes et de lignes d'une entreprise"]], [16, 30, 54]);
 H2("2.3 Besoins fonctionnels");
 P(`Les besoins fonctionnels décrivent les services que le système doit rendre à chaque acteur.`);
 H3("2.3.1 Visiteur");
-UL([`<b>Créer un compte</b> avec son nom, son e-mail et un mot de passe d'au moins huit caractères contenant des lettres et des chiffres.`, `<b>Se connecter</b> avec son e-mail et son mot de passe.`]);
+UL([`<b>Découvrir le produit</b> sur le site public : une page par espace et par fonctionnalité, des pages par métier, les tarifs, un guide, un blog, les clients et les partenaires, et une vidéo de démonstration.`,
+    `<b>S'abonner</b> : choisir une formule, saisir son entreprise, son nom, son e-mail et un mot de passe, puis payer par carte ; son espace est créé dès que le paiement est accepté.`,
+    `<b>Envoyer un message</b> à l'équipe depuis le formulaire de contact.`, `<b>Se connecter</b> avec son e-mail et son mot de passe.`]);
 H3("2.3.2 Analyste");
 UL([`<b>Consulter le tableau de bord</b> : bandeau d'indicateurs clés (santé de l'entreprise, alertes ouvertes, incidents actifs, pouls du chiffre d'affaires, fraîcheur des données) et 35 modules d'analyse.`,
     `<b>Filtrer</b> toutes les analyses par période (par exemple les 12 derniers mois) et par département.`,
@@ -208,7 +214,12 @@ UL([`<b>Consulter le tableau de bord</b> : bandeau d'indicateurs clés (santé d
 H3("2.3.3 Responsable");
 UL([`Toutes les fonctionnalités de l'analyste.`, `<b>Gérer les données métier</b> (création, modification, suppression) : clients, produits, fournisseurs, commandes, paiements, dépenses, projets, missions, objectifs, risques.`, `<b>Supprimer</b> une décision ou une demande d'approbation, ce qu'un analyste ne peut pas faire.`]);
 H3("2.3.4 Administrateur");
-UL([`Toutes les fonctionnalités du responsable.`, `<b>Gérer l'organisation</b> : employés et départements.`, `<b>Gérer les comptes</b> : créer un utilisateur, changer son rôle, le supprimer ; le compte de démonstration est protégé et un administrateur ne peut pas se retirer ses propres droits.`]);
+UL([`Toutes les fonctionnalités du responsable.`, `<b>Gérer l'organisation</b> : employés et départements.`, `<b>Gérer les comptes</b> : créer un utilisateur, changer son rôle, le supprimer ; le compte de démonstration est protégé et un administrateur ne peut pas se retirer ses propres droits. Le nombre de comptes est limité par la formule de l'entreprise.`]);
+H3("2.3.5 Administrateur de la plateforme");
+UL([`<b>Suivre les inscriptions</b> et les paiements des abonnements (en attente, payé, échoué).`,
+    `<b>Gérer les entreprises</b> : en créer une avec son premier administrateur, qui reçoit un lien d'activation ; changer la formule ; suspendre, réactiver ou supprimer une entreprise suspendue. L'entreprise de démonstration est protégée.`,
+    `<b>Gérer le contenu du site</b> : articles du blog, partenaires et clients, avec leurs images, sans modifier le code.`,
+    `<b>Traiter les messages</b> reçus par le formulaire de contact.`, `<b>Gérer les administrateurs</b> de la plateforme et consulter le <b>journal</b> de leurs actions.`]);
 H2("2.4 Besoins non fonctionnels");
 TAB("Besoins non fonctionnels", ["Besoin", "Description"], [
     ["Exactitude", "Les indicateurs sont recalculés à partir des données sources et vérifiés par des valeurs de référence : chiffre d'affaires net 13 936 612,92 TND, chiffre d'affaires brut 16 628 482,55 TND, 27 incidents ouverts, 56 alertes ouvertes."],
@@ -218,9 +229,11 @@ TAB("Besoins non fonctionnels", ["Besoin", "Description"], [
     ["Adaptabilité", "Affichage adapté au bureau, à la tablette (≤ 1 024 px) et au téléphone (≤ 640 px)."],
     ["Performance", "Données du tableau de bord mises en cache côté serveur et invalidées seulement après une modification."],
     ["Maintenabilité", "Code typé (PHP 8.5, TypeScript), schéma et énumérations générés depuis une source unique, tests automatisés."],
-    ["Disponibilité", "Application hébergée dans le cloud, accessible à tout moment par une simple adresse web."]], [22, 78]);
+    ["Disponibilité", "Application hébergée dans le cloud, accessible à tout moment par une simple adresse web."],
+    ["Isolation des entreprises", "Chaque requête est limitée à l'entreprise du compte connecté ; les clés composites empêchent une ligne de désigner une ligne d'une autre entreprise."],
+    ["Confidentialité du paiement", "Le mot de passe saisi à l'inscription est haché et le formulaire chiffré jusqu'au paiement ; seuls les quatre derniers chiffres de la carte sont conservés."]], [22, 78]);
 H2("2.5 Diagramme de cas d'utilisation global");
-P(`La Figure ${nextFig()} présente le diagramme de cas d'utilisation global. Il montre la hiérarchie des rôles par la relation de généralisation entre acteurs : le responsable hérite des cas de l'analyste et l'administrateur de ceux du responsable.`);
+P(`La Figure ${nextFig()} présente le diagramme de cas d'utilisation global. Il montre la hiérarchie des rôles par la relation de généralisation entre acteurs : le responsable hérite des cas de l'analyste et l'administrateur de ceux du responsable. L'administrateur de la plateforme, à droite, n'hérite d'aucun rôle d'entreprise.`);
 FIG("d-uc-global.png", "Diagramme de cas d'utilisation global", 520, 760);
 H2("2.6 Diagramme de classes global");
 P(`La Figure ${nextFig()} présente les principales classes du domaine et leurs associations. Pour la lisibilité, seuls les attributs les plus importants sont affichés ; les dictionnaires de données des sprints les détaillent.`);
@@ -252,13 +265,17 @@ const BL = [
     ["US-23", "En tant qu'administrateur, je veux gérer les comptes et leurs rôles.", "Haute", 5, 5], ["US-24", "En tant qu'administrateur, je veux que le compte de démonstration soit protégé.", "Basse", 1, 5],
     ["US-25", "En tant qu'utilisateur, je veux utiliser l'application sur téléphone et tablette.", "Haute", 5, 6], ["US-26", "En tant qu'utilisateur, je veux que chaque page ait sa propre adresse.", "Moyenne", 3, 6],
     ["US-27", "En tant qu'utilisateur, je veux une interface entièrement en français.", "Haute", 5, 6], ["US-28", "En tant que développeur, je veux des tests automatisés qui valident chaque livraison.", "Haute", 5, 6],
-    ["US-29", "En tant que client, je veux que l'application soit déployée en ligne.", "Haute", 3, 6]];
+    ["US-29", "En tant que client, je veux que l'application soit déployée en ligne.", "Haute", 3, 6],
+    ["US-30", "En tant qu'entreprise cliente, je veux que mes données soient séparées de celles des autres entreprises.", "Haute", 8, 7], ["US-31", "En tant que visiteur, je veux découvrir le produit sur un site public (fonctionnalités, tarifs, guide, blog).", "Haute", 8, 7],
+    ["US-32", "En tant que visiteur, je veux choisir une formule, payer en ligne et obtenir mon espace aussitôt.", "Haute", 8, 7], ["US-33", "En tant qu'administrateur de la plateforme, je veux gérer les entreprises et suivre les inscriptions.", "Haute", 5, 7],
+    ["US-34", "En tant qu'administrateur de la plateforme, je veux publier des articles et gérer les partenaires et les clients sans modifier le code.", "Moyenne", 5, 7],
+    ["US-35", "En tant que visiteur, je veux envoyer un message à l'équipe, qui le traite dans le back office.", "Moyenne", 3, 7], ["US-36", "En tant que visiteur, je veux regarder une vidéo de démonstration avant de m'abonner.", "Basse", 1, 7]];
 TAB("Backlog du produit", ["ID", "Récit utilisateur", "Priorité", "Points", "Sprint"], BL.map(r => [r[0], r[1], r[2], r[3], r[4]]), [9, 61, 12, 9, 9]);
 H3("2.8.3 Planification des sprints");
 TAB("Découpage en sprints", ["Sprint", "Objectif", "Récits", "Durée"], [
     ["Sprint 1", "Authentification et comptes", "US-01 à US-04", "2 semaines"], ["Sprint 2", "Base de données et API", "US-05 à US-08", "2 semaines"],
     ["Sprint 3", "Tableau de bord et modules d'analyse", "US-09 à US-14", "2 semaines"], ["Sprint 4", "Gestion des opérations", "US-15 à US-19", "2 semaines"],
-    ["Sprint 5", "Gestion des données et des rôles", "US-20 à US-24", "2 semaines"], ["Sprint 6", "Ergonomie, qualité et déploiement", "US-25 à US-29", "2 semaines"]], [14, 46, 22, 18]);
+    ["Sprint 5", "Gestion des données et des rôles", "US-20 à US-24", "2 semaines"], ["Sprint 6", "Ergonomie, qualité et déploiement", "US-25 à US-29", "2 semaines"], ["Sprint 7", "Plateforme multi-entreprises, inscription payante et site public", "US-30 à US-36", "2 semaines"]], [14, 46, 22, 18]);
 H2("2.9 Environnement de travail");
 H3("2.9.1 Environnement matériel");
 TAB("Environnement matériel", ["Élément", "Caractéristique"], [["Ordinateur", "[Marque et modèle]"], ["Processeur", "[…]"], ["Mémoire vive", "[…] Go"], ["Système d'exploitation", "Windows 11 Pro avec WSL 2 (Ubuntu)"]], [35, 65]);
@@ -271,9 +288,9 @@ TAB("Technologies et outils utilisés", ["Technologie / outil", "Rôle dans le p
     ["Node.js 22", "Environnement d'exécution des outils de construction et des scripts de test"], ["PHPUnit", "Tests fonctionnels de l'API"],
     ["Google Chrome sans interface", "Tests de bout en bout pilotés par le protocole DevTools"], ["Docker", "Image de production reproductible"],
     ["Railway", "Hébergement cloud de l'application et de la base MySQL"], ["Git et GitHub", "Gestion des versions du code source"],
-    ["Visual Studio Code", "Éditeur de code"], ["WSL 2 (Ubuntu)", "Environnement Linux sous Windows pour PHP et MySQL"]], [32, 68]);
+    ["Stripe Checkout (mode test)", "Passerelle de paiement prévue pour la production ; une passerelle de test intégrée sert à la démonstration"], ["Visual Studio Code", "Éditeur de code"], ["WSL 2 (Ubuntu)", "Environnement Linux sous Windows pour PHP et MySQL"]], [32, 68]);
 H2("2.10 Conclusion");
-P(`Ce chapitre a permis de fixer les besoins du système, de présenter sa vue d'ensemble à travers les diagrammes globaux et son architecture, et d'organiser le travail en six sprints à partir du backlog du produit. Les chapitres suivants détaillent la réalisation de chaque sprint, en commençant par l'authentification et la gestion des comptes.`);
+P(`Ce chapitre a permis de fixer les besoins du système, de présenter sa vue d'ensemble à travers les diagrammes globaux et son architecture, et d'organiser le travail en sept sprints à partir du backlog du produit. Les chapitres suivants détaillent la réalisation de chaque sprint, en commençant par l'authentification et la gestion des comptes.`);
 
 // ================================================================== SPRINT 1
 CH("Sprint 1 : Authentification et comptes");
@@ -597,12 +614,12 @@ TAB("Revue du sprint 5", ["ID", "Récit", "État", "Validation"], [["US-20", "Ge
     ["US-22", "Rôles et droits", "Terminé", "Tests « an analyst cannot write business data but a manager can » et « the activity log is append-only »"], ["US-23", "Gestion des comptes", "Terminé", "Tests de gestion des utilisateurs ; test de bout en bout création et suppression d'un analyste"],
     ["US-24", "Compte protégé", "Terminé", "Test de bout en bout « the demo account is protected »"]], [10, 22, 14, 54]);
 H2(`${chap}.10 Conclusion`);
-P(`La plateforme gère maintenant toutes ses données de façon sécurisée et cohérente. Le dernier sprint améliore l'ergonomie, consolide la qualité et met l'application en ligne.`);
+P(`La plateforme gère maintenant toutes ses données de façon sécurisée et cohérente. Le sprint suivant améliore l'ergonomie, consolide la qualité et met l'application en ligne.`);
 
 // ================================================================== SPRINT 6
 CH("Sprint 6 : Ergonomie, qualité et déploiement");
 H2(`${chap}.1 Introduction`);
-P(`Ce dernier sprint rend l'application agréable sur tous les écrans et entièrement en français, donne une adresse à chaque page, automatise les tests et déploie la plateforme sur le cloud.`);
+P(`Ce sixième sprint rend l'application agréable sur tous les écrans et entièrement en français, donne une adresse à chaque page, automatise les tests et déploie la plateforme sur le cloud.`);
 H2(`${chap}.2 Backlog du sprint`);
 TAB("Backlog du sprint 6", ["ID", "Récit utilisateur", "Tâches", "Priorité"], [
     ["US-25", BL[24][1], "Points de rupture 1 024 px et 640 px ; menu en tiroir ; tableaux défilants ; test sur téléphone et tablette", "Haute"],
@@ -673,16 +690,128 @@ H2(`${chap}.7 Revue du sprint`);
 TAB("Revue du sprint 6", ["ID", "Récit", "État", "Validation"], [["US-25", "Téléphone et tablette", "Terminé", "18 vérifications du test mobile"], ["US-26", "Adresse par page", "Terminé", "6 vérifications : adresse, titre, actualisation, Précédent, lien direct, page inconnue"],
     ["US-27", "Interface en français", "Terminé", "Test « messages are in French »"], ["US-28", "Tests automatisés", "Terminé", "Cinq suites exécutées avant chaque livraison"], ["US-29", "Déploiement", "Terminé", "Tests de bout en bout réussis sur l'adresse en ligne"]], [10, 24, 14, 52]);
 H2(`${chap}.8 Conclusion`);
-P(`Ce dernier sprint a livré une application soignée, entièrement en français, utilisable sur tous les écrans, couverte par des tests automatisés et disponible en ligne.`);
+P(`Ce sprint a livré une application soignée, entièrement en français, utilisable sur tous les écrans, couverte par des tests automatisés et disponible en ligne. Le dernier sprint l'ouvre à plusieurs entreprises et lui ajoute un site public.`);
+
+// ================================================================== SPRINT 7
+CH("Sprint 7 : Plateforme SaaS et site public");
+H2(`${chap}.1 Introduction`);
+P(`Jusqu'ici, Mission Control servait une seule entreprise. Ce dernier sprint en fait une plateforme en ligne vendue par abonnement (SaaS) : plusieurs entreprises y travaillent, chacune dans un espace séparé ; un site public présente le produit et permet de s'abonner en payant en ligne ; un back office permet à l'équipe de la plateforme de suivre les inscriptions, de gérer les entreprises et de publier le contenu du site.`,
+  `L'inscription libre du sprint 1, qui créait un compte analyste sans entreprise, est remplacée par cette inscription payante : la personne qui s'abonne devient l'administrateur de sa propre entreprise et invite ensuite ses collègues.`);
+H2(`${chap}.2 Backlog du sprint`);
+TAB("Backlog du sprint 7", ["ID", "Récit utilisateur", "Tâches", "Priorité"], [
+    ["US-30", BL[29][1], "Table companies ; colonne company_id et clés composites sur les tables métier ; classe Tenant ; middleware company ; cache des données par entreprise", "Haute"],
+    ["US-31", BL[30][1], "Site React avec méga-menu ; 7 pages d'espace (35 fonctionnalités), 4 pages de solutions, tarifs, guide, blog, clients, partenaires, contact ; captures d'écran", "Haute"],
+    ["US-32", BL[31][1], "Trois formules ; routes /api/signup et /api/checkout ; passerelle de test ; création de l'entreprise et de son administrateur après paiement ; guide « Démarrer »", "Haute"],
+    ["US-33", BL[32][1], "Garde platform et table platform_admins ; onglets Inscriptions, Entreprises, Administrateurs et Journal ; lien d'activation ; suspension et suppression", "Haute"],
+    ["US-34", BL[33][1], "Tables site_posts, site_partners, site_clients, site_media ; API publique /api/site ; éditeur et envoi d'images dans le back office", "Moyenne"],
+    ["US-35", BL[34][1], "Table site_messages ; champ piège contre les robots ; limite de 5 envois par 10 minutes ; onglet Messages", "Moyenne"],
+    ["US-36", BL[35][1], "Fenêtre de dialogue avec le lecteur vidéo intégré, ouverte par chaque bouton « Voir la démo »", "Basse"]], [9, 36, 43, 12]);
+H2(`${chap}.3 Diagramme de cas d'utilisation`);
+P(`La Figure ${nextFig()} présente les cas d'utilisation du sprint. Le visiteur découvre le produit et s'abonne ; le paiement par carte fait partie de l'inscription. L'administrateur de la plateforme gère tout le reste depuis le back office.`);
+FIG("d-uc-s7.png", "Diagramme de cas d'utilisation du sprint 7", 600);
+UCDESC("Choisir une formule et s'inscrire", [["Acteur", "Visiteur"], ["Pré-condition", "Aucun compte n'existe avec l'e-mail saisi"], ["Post-condition", "L'entreprise et son administrateur sont créés ; le visiteur est connecté à son espace vide"],
+    ["Scénario nominal", "1. Le visiteur choisit une formule sur la page des tarifs.<br>2. Il saisit son entreprise, son nom, son e-mail et un mot de passe.<br>3. Le système valide le formulaire et enregistre un paiement « en attente ».<br>4. Le visiteur saisit une carte et paie.<br>5. Le système crée l'entreprise et son administrateur, marque le paiement « payé » et ouvre l'espace avec le guide « Démarrer »."],
+    ["Scénario alternatif", "3a. E-mail déjà utilisé ou mot de passe trop faible : un message s'affiche sous le champ.<br>4a. Carte refusée ou fonds insuffisants : le paiement passe à « échoué », le motif s'affiche et le visiteur peut essayer une autre carte."]]);
+H2(`${chap}.4 Diagrammes de classes`);
+P(`La Figure ${nextFig()} présente les classes de la plateforme. Une entreprise emploie des utilisateurs et règle des paiements d'abonnement ; la classe Tenant limite chaque requête à l'entreprise courante. La Figure ${chap}.${figN + 2} présente les classes du contenu du site.`);
+FIG("d-class-s7.png", "Diagramme de classes de la plateforme");
+FIG("d-class-s7-site.png", "Diagramme de classes du contenu du site", 420);
+H2(`${chap}.5 Dictionnaire de données`);
+P(`Le sprint ajoute neuf tables : companies, platform_admins, subscription_payments et platform_audit pour la plateforme ; site_posts, site_partners, site_clients, site_media et site_messages pour le site. Les deux tableaux suivants détaillent les plus importantes.`);
+TAB("Dictionnaire de données de la table companies", ["Attribut", "Type", "Contrainte", "Description"], [
+    ["id", "BIGINT", "Clé primaire, auto-incrément", "Identifiant ; l'entreprise n° 1 est l'entreprise de démonstration, protégée"], ["name", "VARCHAR(120)", "Obligatoire", "Raison sociale"],
+    ["slug", "VARCHAR(140)", "Obligatoire, unique", "Nom court, sans espace ni accent"], ["sector / size", "VARCHAR", "Facultatif", "Secteur d'activité et taille de l'entreprise"],
+    ["currency", "CHAR(3)", "TND par défaut", "Devise des montants"], ["plan", "VARCHAR(20)", "Essentiel, Standard ou Pro", "Formule souscrite, qui fixe le nombre de comptes"],
+    ["status", "VARCHAR(20)", "active par défaut", "active ou suspendue ; une entreprise suspendue ne peut plus se connecter"], ["subscription_ends_at", "DATE", "Facultatif", "Fin de la période payée"]], [22, 16, 24, 38]);
+TAB("Dictionnaire de données de la table subscription_payments", ["Attribut", "Type", "Contrainte", "Description"], [
+    ["reference", "VARCHAR(40)", "Obligatoire, unique", "Référence du paiement, présente dans l'adresse de la page de paiement"], ["company_id", "BIGINT", "Clé étrangère, facultative", "Entreprise créée une fois le paiement accepté"],
+    ["company_name / email", "VARCHAR", "Obligatoire", "Entreprise et e-mail saisis à l'inscription"], ["plan / amount / currency", "VARCHAR, DECIMAL(10,2)", "Obligatoire", "Formule, montant et devise"],
+    ["provider / provider_ref", "VARCHAR", "Obligatoire / facultatif", "Passerelle utilisée (test ou Stripe) et sa référence"], ["status", "VARCHAR(20)", "en_attente par défaut", "en_attente, payé ou échoué"],
+    ["card_last4 / failure", "VARCHAR", "Facultatif", "Quatre derniers chiffres de la carte ; motif d'un refus"], ["signup", "TEXT", "Chiffré, effacé après paiement", "Formulaire d'inscription, mot de passe déjà haché"],
+    ["paid_at", "TIMESTAMP", "Facultatif", "Date du paiement accepté"]], [22, 16, 24, 38]);
+P(`Toutes les tables métier reçoivent une colonne <i>company_id</i>. Leur clé primaire devient le couple (company_id, code) et chaque clé étrangère le couple (company_id, colonne) : une ligne ne peut donc désigner qu'une ligne de la même entreprise, et les mêmes codes (EV0001…) peuvent exister dans chaque entreprise. Seule la table calendrier <i>dim_date</i> est partagée.`);
+H2(`${chap}.6 Diagramme de séquence`);
+P(`La Figure ${nextFig()} détaille l'inscription et le paiement. Le formulaire est conservé chiffré dans le paiement en attente ; l'entreprise et son administrateur ne sont créés qu'une fois la carte acceptée, dans une transaction qui verrouille le paiement, afin qu'une double confirmation ne crée jamais deux entreprises.`);
+FIG("d-seq-s7.png", "Diagramme de séquence « S'inscrire et payer »");
+H2(`${chap}.7 Diagramme d'états-transitions`);
+P(`La Figure ${nextFig()} présente le cycle de vie d'un paiement d'abonnement.`);
+FIG("d-state-s7.png", "Diagramme d'états-transitions d'un paiement d'abonnement", 560);
+H2(`${chap}.8 Diagramme d'activité`);
+P(`La Figure ${nextFig()} montre comment chaque requête de l'application est limitée à l'entreprise du compte connecté. L'entreprise vient toujours du compte, jamais de la requête : un utilisateur ne peut pas demander les données d'une autre entreprise.`);
+FIG("d-act-s7.png", "Diagramme d'activité de l'isolation des entreprises", 420, 760);
+H2(`${chap}.9 Réalisation`);
+H3(`${chap}.9.1 Isolation des entreprises`);
+P(`Les contrôleurs de l'API lisent et écrivent les tables métier avec le constructeur de requêtes de Laravel. Ils passent tous par la classe <b>Tenant</b>, qui ajoute la condition sur l'entreprise courante à chaque lecture et la colonne <i>company_id</i> à chaque insertion. Un test automatique échoue si un contrôleur de l'API lit une table sans passer par elle.`);
+CODE("backend/app/Support/Tenant.php (extrait)", `/** A query on one table, limited to the current company's rows (shared tables are not limited). */
+public static function table(string $table, ?string $alias = null): Builder
+{
+    $query = DB::table($alias ? "{$table} as {$alias}" : $table);
+
+    return self::isShared($table) ? $query : $query->where(($alias ?? $table).'.company_id', self::id());
+}
+
+/** Adds the current company to rows about to be inserted into a company table. */
+public static function stamp(string $table, array $row): array
+{
+    return self::isShared($table) ? $row : ['company_id' => self::id()] + $row;
+}`);
+P(`Les données de démonstration appartiennent à l'entreprise n° 1, qui ne peut être ni suspendue ni supprimée. Une nouvelle entreprise commence vide : toutes les pages s'affichent sans données, et un guide « Démarrer » propose d'ajouter dans l'ordre les départements, les employés, les collègues, les clients, les produits et les projets (Figure ${nextFig()}).`);
+FIG("s-app-start.png", "Espace d'une nouvelle entreprise, avec le guide « Démarrer »");
+H3(`${chap}.9.2 Formules, inscription et paiement`);
+TAB("Formules d'abonnement", ["Formule", "Prix mensuel", "Comptes", "Pour qui"], [["Essentiel", "79 TND", "5", "Une petite équipe qui veut piloter au même endroit"], ["Standard", "149 TND", "15", "Une entreprise qui pilote au quotidien"], ["Pro", "390 TND", "Illimités", "Plusieurs sites et une direction exigeante"]], [18, 18, 16, 48]);
+P(`Il n'y a pas d'essai gratuit : le bouton « Choisir » d'une formule ouvre le formulaire d'inscription (Figure ${nextFig()}), puis la page de paiement. La limite de comptes de la formule est vérifiée chaque fois qu'un administrateur ajoute un utilisateur.`);
+FIG("s-signup.png", "Formulaire d'inscription");
+P(`Le paiement passe par une interface commune à deux passerelles. En démonstration, une <b>passerelle de test</b> intégrée accepte seulement des cartes de test : 4242 4242 4242 4242 (paiement accepté), 4000 0000 0000 0002 (carte refusée) et 4000 0000 0000 9995 (fonds insuffisants). Aucune somme n'est prélevée et la page l'indique clairement (Figures ${nextFig()} et ${chap}.${figN + 2}). Un second pilote, <b>Stripe Checkout</b> en mode test, est prêt pour la production ; Stripe n'acceptant pas le dinar, il facture l'équivalent en euros de la formule.`);
+FIG("s-payment.png", "Page de paiement en mode test");
+FIG("s-payment-declined.png", "Carte refusée : le motif s'affiche sous le champ");
+H3(`${chap}.9.3 Back office`);
+P(`Le back office, à l'adresse <i>/admin</i>, a ses propres comptes (table <i>platform_admins</i>) et son propre jeton : un compte d'entreprise ne peut pas y entrer, et un administrateur de la plateforme ne voit jamais les données d'une entreprise, seulement ses nombres de comptes et de lignes. Il s'affiche en thème clair par défaut, avec un thème sombre au choix. Il comporte six onglets :`);
+UL([`<b>Inscriptions</b> : chaque paiement d'abonnement avec son statut (Figure ${nextFig()}) ;`,
+    `<b>Entreprises</b> : créer une entreprise et son premier administrateur, qui reçoit un lien d'activation valable 48 heures ; changer la formule ; suspendre puis supprimer une entreprise (Figure ${chap}.${figN + 2}) ;`,
+    `<b>Contenu du site</b> : articles du blog, partenaires et clients, avec leurs images (Figure ${chap}.${figN + 3}) ;`,
+    `<b>Messages</b> : les messages du formulaire de contact, à marquer lus ou à supprimer ;`,
+    `<b>Administrateurs</b> : ajouter un administrateur, dont le mot de passe provisoire n'est affiché qu'une fois, ou le retirer ;`,
+    `<b>Journal</b> : toutes les actions des administrateurs et les inscriptions payées.`]);
+FIG("s-bo-signups.png", "Back office : inscriptions et paiements");
+FIG("s-bo-companies.png", "Back office : entreprises");
+FIG("s-bo-content.png", "Back office : contenu du site");
+P(`Les e-mails (bienvenue, lien d'activation, nouvelle inscription) sont des notifications Laravel. Tant qu'aucun service d'envoi n'est configuré, le back office affiche les liens à transmettre à la main.`);
+H3(`${chap}.9.4 Site public`);
+P(`Le site public est servi par la même application React que le tableau de bord, en thème clair, avec un dégradé animé, une couleur par espace et des animations qui respectent le réglage « réduire les animations » du système. Son menu principal est un méga-menu (Figure ${chap}.${figN + 2}) qui mène à :`);
+UL([`une page par <b>espace</b> (Pilotage, Opérations, Intelligence, Simulation, Monde, Données, Système), qui présente chacune de ses fonctionnalités avec une capture d'écran de l'application ;`,
+    `quatre pages de <b>solutions</b> par métier (direction, finance, opérations, commercial) ;`,
+    `les <b>tarifs</b>, avec un tableau comparatif et une foire aux questions ;`,
+    `un <b>guide</b> de démarrage en six articles, le <b>blog</b>, les pages <b>clients</b> et <b>partenaires</b>, la page <b>contact</b> et la page « À propos ».`]);
+FIG("s-site-home.png", "Page d'accueil du site public");
+FIG("s-site-mega.png", "Méga-menu « Produit »");
+FIG("s-site-space.png", "Page de l'espace Opérations");
+FIG("s-site-pricing.png", "Page des tarifs : les trois formules");
+P(`Les articles, les partenaires et les clients viennent de la base de données et se gèrent dans le back office. Les images envoyées sont enregistrées dans la base (table <i>site_media</i>), car le disque du serveur Railway n'est pas conservé d'un déploiement à l'autre ; elles sont servies avec une politique de sécurité stricte et les fichiers SVG sont refusés. Au lancement, les partenaires et les clients affichés sont des exemples fictifs, signalés par un badge « Exemple » : le site n'affiche aucun témoignage ni aucun chiffre inventé.`);
+FIG("s-site-blog.png", "Blog");
+P(`Le formulaire de contact (Figure ${nextFig()}) enregistre les messages dans la table <i>site_messages</i>. Un champ invisible piège les robots, et une même adresse ne peut pas envoyer plus de cinq messages en dix minutes. Enfin, chaque bouton « Voir la démo » ouvre une fenêtre avec la vidéo de démonstration du produit (Figure ${chap}.${figN + 2}).`);
+FIG("s-site-contact.png", "Formulaire de contact");
+FIG("s-site-demo.png", "Vidéo de démonstration dans une fenêtre de dialogue");
+H3(`${chap}.9.5 Tests`);
+TAB("Tests ajoutés au sprint 7", ["Suite", "Outil", "Ce qu'elle vérifie", "Résultat"], [
+    ["Tests fonctionnels de l'API", "PHPUnit", "Séparation des entreprises, inscription et paiement de test, limite de comptes, back office, contenu du site, formulaire de contact, page introuvable", "61 tests, 471 assertions réussis"],
+    ["Plateforme et site public", "Chrome sans interface", "Toutes les pages du site et le méga-menu, blog, contact, tarifs, inscription, carte refusée puis acceptée, espace vide de la nouvelle entreprise, back office complet", "55 vérifications réussies"]], [22, 16, 44, 18]);
+P(`Le test de la plateforme crée de vraies entreprises puis les supprime à la fin, de sorte qu'il ne laisse aucune donnée derrière lui.`);
+H2(`${chap}.10 Revue du sprint`);
+TAB("Revue du sprint 7", ["ID", "Récit", "État", "Validation"], [["US-30", "Données séparées par entreprise", "Terminé", "Tests d'isolation ; test qui refuse un accès direct aux tables"], ["US-31", "Site public", "Terminé", "Les pages du site s'ouvrent sans erreur ni débordement"],
+    ["US-32", "Formule, paiement et espace", "Terminé", "Carte refusée puis acceptée ; nouvelle entreprise vide"], ["US-33", "Entreprises et inscriptions", "Terminé", "Création avec lien d'activation, suspension, suppression"],
+    ["US-34", "Contenu du site", "Terminé", "Création, modification et suppression d'articles, partenaires et clients"], ["US-35", "Messages", "Terminé", "Message envoyé, lu puis supprimé dans le back office"], ["US-36", "Vidéo de démonstration", "Terminé", "La fenêtre s'ouvre et se ferme avec Échap"]], [10, 24, 14, 52]);
+H2(`${chap}.11 Conclusion`);
+P(`Ce dernier sprint a transformé l'application en une plateforme commerciale : plusieurs entreprises y travaillent sans jamais voir les données des autres, un site public présente le produit et permet de s'abonner en payant en ligne, et un back office donne à l'équipe de la plateforme les outils pour la faire fonctionner au quotidien.`);
 
 // ================================================================== CONCLUSION
 H1("Conclusion générale");
 P(`Ce projet de fin d'études avait pour objectif de concevoir et de réaliser une plateforme web permettant à une entreprise de piloter son activité et de gérer ses données en un seul endroit, avec des droits adaptés au rôle de chacun.`,
-  `Pour y parvenir, nous avons d'abord étudié le contexte et les solutions existantes, puis spécifié les besoins et conçu l'architecture de la solution. La réalisation a suivi la méthode Scrum en six sprints : authentification et comptes ; base de données et API ; tableau de bord et modules d'analyse ; gestion des opérations ; gestion des données et des rôles ; ergonomie, qualité et déploiement.`,
-  `Le résultat est une application complète et déployée : 32 tables métier reliées par des clés étrangères, 35 modules d'analyse, des écrans de gestion des données générés automatiquement, trois rôles, 67 colonnes contrôlées par des listes de valeurs, une traçabilité de chaque modification, une interface en français adaptée à tous les écrans, et une qualité vérifiée par 32 tests d'API et quatre suites de tests de bout en bout.`,
+  `Pour y parvenir, nous avons d'abord étudié le contexte et les solutions existantes, puis spécifié les besoins et conçu l'architecture de la solution. La réalisation a suivi la méthode Scrum en sept sprints : authentification et comptes ; base de données et API ; tableau de bord et modules d'analyse ; gestion des opérations ; gestion des données et des rôles ; ergonomie, qualité et déploiement ; plateforme multi-entreprises, inscription payante et site public.`,
+  `Le résultat est une application complète et déployée : 32 tables métier reliées par des clés étrangères, 35 modules d'analyse, des écrans de gestion des données générés automatiquement, trois rôles, 67 colonnes contrôlées par des listes de valeurs, une traçabilité de chaque modification, une interface en français adaptée à tous les écrans, une plateforme qui accueille plusieurs entreprises avec inscription et paiement en ligne, un back office et un site public, et une qualité vérifiée par 61 tests d'API et cinq suites de tests de bout en bout.`,
   `Sur le plan personnel, ce projet m'a permis de mettre en pratique et d'approfondir les compétences acquises pendant la Licence DSI : modélisation UML, conception d'une base de données relationnelle, développement d'une API REST sécurisée avec Laravel, développement d'une interface moderne avec React et TypeScript, tests automatisés, conteneurisation avec Docker et déploiement dans le cloud. Il m'a aussi appris à faire évoluer une base de données en production sans perdre de données et à toujours contrôler la sécurité côté serveur.`);
 P(`Plusieurs perspectives d'évolution sont envisageables :`);
-UL([`envoyer des <b>notifications par e-mail</b> pour les alertes critiques et les approbations en attente ;`, `permettre l'<b>import et l'export de fichiers Excel</b> depuis l'écran de gestion des données ;`,
+UL([`activer le <b>paiement réel</b> (Stripe ou une passerelle tunisienne), le <b>renouvellement automatique</b> de l'abonnement et l'émission des <b>factures</b> ;`,
+    `brancher un <b>service d'envoi d'e-mails</b> pour les messages déjà prêts (bienvenue, activation) et pour les alertes critiques et les approbations en attente ;`, `permettre l'<b>import et l'export de fichiers Excel</b> depuis l'écran de gestion des données ;`,
     `conserver l'<b>historique des versions</b> de chaque ligne avec la possibilité de revenir en arrière ;`, `ajouter l'<b>authentification à deux facteurs</b> pour les administrateurs ;`,
     `proposer une <b>application installable</b> (PWA) avec consultation hors ligne ;`, `ajouter des <b>prévisions</b> fondées sur l'apprentissage automatique pour le chiffre d'affaires et les risques.`]);
 
@@ -691,7 +820,7 @@ OL([`Laravel — Documentation officielle : https://laravel.com/docs`, `Laravel 
     `React — Documentation officielle : https://react.dev`, `TypeScript — Documentation : https://www.typescriptlang.org/docs/`, `Vite — Guide : https://vite.dev/guide/`,
     `MySQL 8.0 — Type ENUM : https://dev.mysql.com/doc/refman/8.0/en/enum.html`, `MySQL 8.0 — Clés étrangères : https://dev.mysql.com/doc/refman/8.0/en/create-table-foreign-keys.html`,
     `PHPUnit — Documentation : https://docs.phpunit.de`, `Chrome DevTools Protocol : https://chromedevtools.github.io/devtools-protocol/`, `Docker — Documentation : https://docs.docker.com`,
-    `Railway — Documentation : https://docs.railway.com`, `Scrum Guide : https://scrumguides.org`, `UML — Spécification de l'OMG : https://www.omg.org/spec/UML/`, `Mermaid — Diagrammes : https://mermaid.js.org`]);
+    `Railway — Documentation : https://docs.railway.com`, `Stripe Checkout — Documentation : https://docs.stripe.com/payments/checkout`, `Scrum Guide : https://scrumguides.org`, `UML — Spécification de l'OMG : https://www.omg.org/spec/UML/`, `Mermaid — Diagrammes : https://mermaid.js.org`]);
 
 H1("Annexe : autres écrans de l'application");
 FIG("p-queue.png", "File des missions");

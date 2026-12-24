@@ -349,15 +349,25 @@ export function calendar(c: Ctx, el: HTMLElement): void {
         c.d.incidents.filter(i => day(i.incident_date) === iso && i.severity === "Critique").slice(0, 1).forEach(i => out.push(h("div", { class: "mc-ov mc-ring-inc", title: `Incident critique ${i.incident_id}` }, `! ${i.incident_type}`)));
         return out;
     };
+    // A click on a day (or an hour, or a person's day) opens the create form with it already filled in.
+    const canAdd = c.app.can("calendar_events", "create");
+    const openDay = (iso: string): void => { c.s.m.calDate = iso; c.s.m.calView = "day"; c.rerender(); };
+    const addOn = (cell: HTMLElement, iso: string, preset: Row = {}): void => {
+        if (!canAdd) { return; }
+        cell.classList.add("mc-cal-add"); cell.title = `Nouvel événement le ${fmt.date(iso)}${preset.st ? ` à ${preset.st}` : ""}`;
+        const open = (): void => { c.s.m.calDate = iso; c.s.m.evForm = { mode: "new", preset: { sd: iso, ...preset } }; c.rerender(); };
+        cell.onclick = open;
+        cell.onkeydown = (e: KeyboardEvent): void => { if (e.target === cell && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); } };
+    };
     const main = h("div", "mc-cal-main");
     if (view === "month") {
         const g = h("div", "mc-cal-month"); ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."].forEach(d => g.appendChild(h("div", "mc-cal-dow", d)));
         const lead = (new Date(from + "T00:00:00Z").getUTCDay() + 6) % 7; for (let i = 0; i < lead; i++) { g.appendChild(h("div", "mc-cal-cell mc-cal-out")); }
+        const more = (iso: string, n: number): HTMLElement => { const b = h("button", { class: "mc-cal-more", type: "button", title: `Voir le ${fmt.date(iso)}` }, `+${n} de plus`); b.onclick = (e): void => { e.stopPropagation(); openDay(iso); }; return b; };
         for (let iso = from; iso <= to; iso = addDays(iso, 1)) {
             const list = evs.filter(e => day(e.start) === iso);
-            const cell = h("div", { class: `mc-cal-cell${iso === c.ix.ref ? " mc-today" : ""}`, tabindex: 0, "aria-label": `${fmt.date(iso)}, ${list.length} événements` }, h("div", "mc-cal-num", String(Number(iso.slice(8)))), ...list.slice(0, 3).map(chipEv), list.length > 3 ? h("div", "mc-small mc-muted", `+${list.length - 3} de plus`) : null, ...overlays(iso));
-            cell.ondblclick = (): void => { c.s.m.calDate = iso; c.s.m.calView = "day"; c.rerender(); };
-            dropDay(cell, iso); g.appendChild(cell);
+            const cell = h("div", { class: `mc-cal-cell${iso === c.ix.ref ? " mc-today" : ""}`, tabindex: 0, "aria-label": `${fmt.date(iso)}, ${list.length} événements${canAdd ? ". Entrée : nouvel événement" : ""}` }, h("div", "mc-cal-num", String(Number(iso.slice(8)))), ...list.slice(0, 3).map(chipEv), list.length > 3 ? more(iso, list.length - 3) : null, ...overlays(iso));
+            addOn(cell, iso); dropDay(cell, iso); g.appendChild(cell);
         }
         main.appendChild(g);
     } else if (view === "week" || view === "day") {
@@ -366,7 +376,7 @@ export function calendar(c: Ctx, el: HTMLElement): void {
         g.appendChild(h("div")); days.forEach(d => g.appendChild(h("div", `mc-cal-dow${d === c.ix.ref ? " mc-today" : ""}`, fmt.date(d))));
         for (let hr = 7; hr <= 19; hr++) {
             g.appendChild(h("div", "mc-cal-hour", `${String(hr).padStart(2, "0")}:00`));
-            days.forEach(d => { const slot = h("div", "mc-cal-slot", ...evs.filter(e => day(e.start) === d && Number(e.start.slice(11, 13)) === hr).map(chipEv)); dropDay(slot, d); g.appendChild(slot); });
+            days.forEach(d => { const slot = h("div", "mc-cal-slot", ...evs.filter(e => day(e.start) === d && Number(e.start.slice(11, 13)) === hr).map(chipEv)); addOn(slot, d, { st: `${String(hr).padStart(2, "0")}:00`, et: `${String(hr + 1).padStart(2, "0")}:00` }); dropDay(slot, d); g.appendChild(slot); });
         }
         main.appendChild(g);
         if (view === "day") { main.appendChild(h("div", "mc-cal-overlays", h("b", null, "Superpositions : "), ...overlays(from))); }
@@ -380,7 +390,7 @@ export function calendar(c: Ctx, el: HTMLElement): void {
         const days: string[] = []; for (let iso = from; iso <= to; iso = addDays(iso, 1)) { days.push(iso); }
         const g = h("div", { class: "mc-cal-timeline", style: { gridTemplateColumns: `150px repeat(${days.length}, 1fr)` } });
         g.appendChild(h("div", "mc-cal-dow", "Responsable")); days.forEach(d => g.appendChild(h("div", "mc-cal-dow", d.slice(8))));
-        owners.forEach(o => { g.appendChild(h("div", "mc-cal-owner", c.ix.empName(o))); days.forEach(d => g.appendChild(h("div", "mc-cal-slot", ...evs.filter(e => e.owner === o && day(e.start) === d).map(chipEv)))); });
+        owners.forEach(o => { g.appendChild(h("div", "mc-cal-owner", c.ix.empName(o))); days.forEach(d => { const slot = h("div", "mc-cal-slot", ...evs.filter(e => e.owner === o && day(e.start) === d).map(chipEv)); addOn(slot, d, { owner_employee_id: o, department_id: c.d.employees.find(e => e.employee_id === o)?.department_id ?? c.d.departments[0]?.department_id }); g.appendChild(slot); }); });
         if (!owners.length) { g.appendChild(empty("Aucun événement.")); }
         main.appendChild(g);
     }
@@ -404,20 +414,22 @@ export function calendar(c: Ctx, el: HTMLElement): void {
             h("div", "mc-row-gap", btn("Modifier", { icon: "Pencil", onClick: () => { c.s.m.evForm = { mode: "edit", id: r.event_id }; c.s.m.evOpen = ""; c.rerender(); } }), btn("Supprimer", { icon: "Trash", kind: "danger", onClick: () => { c.store.remove("calendar_events", r.event_id, "Calendrier", `${r.event_id} supprimé`); c.s.m.evOpen = ""; c.toast("Événement supprimé"); c.rerender(); } }))), () => { c.s.m.evOpen = ""; c.s.m.evPair = ""; c.rerender(); }, { icon: "CalendarDays" });
     }
     if (c.s.m.newEvent) { c.s.m.evForm = { mode: "new" }; c.s.m.newEvent = false; }
-    const form = c.s.m.evForm as { mode: string; id?: string; v?: Row; err?: string } | undefined;
+    const form = c.s.m.evForm as { mode: string; id?: string; v?: Row; preset?: Row; focused?: boolean; err?: string } | undefined;
     if (form) {
         const base = form.mode === "edit" ? c.d.calendar_events.find(x => x.event_id === form.id) : undefined;
-        const v = form.v ?? (form.v = base ? { ...base, sd: day(base.start_datetime), st: base.start_datetime.slice(11, 16), et: base.end_datetime.slice(11, 16) } : { event_title: "", event_type: "Réunion", priority: "Moyenne", sd: date, st: "09:00", et: "10:00", owner_employee_id: c.d.employees[0]?.employee_id, department_id: c.d.departments[0]?.department_id, location_or_meeting_link: "En ligne", event_status: "Planifié", recurrence_pattern: "Une fois", reminder_setting: "Aucun rappel", event_description: "" });
+        const v = form.v ?? (form.v = base ? { ...base, sd: day(base.start_datetime), st: base.start_datetime.slice(11, 16), et: base.end_datetime.slice(11, 16) } : { event_title: "", event_type: "Réunion", priority: "Moyenne", sd: date, st: "09:00", et: "10:00", owner_employee_id: c.d.employees[0]?.employee_id, department_id: c.d.departments[0]?.department_id, location_or_meeting_link: "En ligne", event_status: "Planifié", recurrence_pattern: "Une fois", reminder_setting: "Aucun rappel", event_description: "", ...form.preset });
         const close = (): void => { c.s.m.evForm = undefined; c.rerender(); };
         const bind = (k: string): (x: string) => void => (x: string): void => { v[k] = x; };
+        const titleIn = input(v.event_title, bind("event_title"), "Titre de l'événement", "text", "ev-title");
+        if (form.mode === "new" && !form.focused) { form.focused = true; window.setTimeout(() => titleIn.focus(), 0); }
         const body = formGrid([
-            { label: "Titre *", el: input(v.event_title, bind("event_title"), "Titre de l'événement", "text", "ev-title"), wide: true, error: form.err },
+            { label: "Titre *", el: titleIn, wide: true, error: form.err },
             { label: "Type", el: select(opts(uniq(c.d.calendar_events, "event_type")), v.event_type, bind("event_type")) }, { label: "Priorité", el: select(opts(uniq(c.d.calendar_events, "priority")), v.priority, bind("priority")) },
             { label: "Date", el: input(v.sd, bind("sd"), "", "date") }, { label: "Début", el: input(v.st, bind("st"), "", "time") }, { label: "Fin", el: input(v.et, bind("et"), "", "time") },
             { label: "Responsable", el: select(c.d.employees.map(e => ({ value: e.employee_id, label: e.employee_name })), v.owner_employee_id, bind("owner_employee_id")) },
             { label: "Département", el: select(c.d.departments.map(d => ({ value: d.department_id, label: d.department_name })), v.department_id, bind("department_id")) },
             { label: "Lieu / lien", el: input(v.location_or_meeting_link, bind("location_or_meeting_link")) }, { label: "Statut", el: select(opts(uniq(c.d.calendar_events, "event_status")), v.event_status, bind("event_status")) },
-            { label: "Récurrence", el: select(opts(["Une fois", "Quotidienne", "Hebdomadaire", "Mensuelle"]), v.recurrence_pattern, bind("recurrence_pattern")) }, { label: "Rappel", el: select(opts(uniq(c.d.calendar_events, "reminder_setting")), v.reminder_setting, bind("reminder_setting")) },
+            { label: "Récurrence", el: select(opts(["Une fois", "Quotidienne", "Hebdomadaire", "Mensuelle"]), v.recurrence_pattern, bind("recurrence_pattern")) }, { label: "Rappel", el: select(opts(Array.from(new Set(["Aucun rappel", ...uniq(c.d.calendar_events, "reminder_setting")]))), v.reminder_setting, bind("reminder_setting")) },
             { label: "Description", el: input(v.event_description, bind("event_description")), wide: true }]);
         modal(c.overlay, form.mode === "new" ? "Nouvel événement" : `Modifier ${form.id}`, h("div", null, sessionTag(c.persisted), body), [btn("Annuler", { onClick: close }), btn("Enregistrer", { kind: "primary", icon: "Save", onClick: () => {
             if (!String(v.event_title).trim()) { form.err = "Le titre est obligatoire"; c.rerender(); return; }

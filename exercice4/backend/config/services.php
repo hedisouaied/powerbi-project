@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // Payment of the sign-ups: "sandbox" (built-in test checkout, test cards only) or "stripe" (Stripe Checkout,
+    // test mode with an sk_test_ key). Stripe does not take TND: it charges the "eur" price of the plan.
+    'payments' => [
+        'driver' => env('PAYMENT_DRIVER', 'sandbox'),
+        'stripe_secret' => env('STRIPE_SECRET'),
+        'stripe_currency' => env('STRIPE_CURRENCY', 'eur'),
+    ],
+
 ];

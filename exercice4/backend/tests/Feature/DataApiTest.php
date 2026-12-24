@@ -21,6 +21,13 @@ class DataApiTest extends TestCase
         $this->token = User::factory()->create(['name' => 'Test Analyst'])->createToken('dashboard')->plainTextToken;
     }
 
+    public function test_the_calendar_covers_today_and_the_next_years(): void
+    {
+        $this->assertTrue(DB::table('dim_date')->where('date', now()->toDateString())->exists());
+        $this->assertSame('2030-12-31', DB::table('dim_date')->max('date'));
+        $this->assertEquals(['month_name' => 'January', 'week_number' => 53, 'day_name' => 'Friday'], (array) DB::table('dim_date')->where('date', '2027-01-01')->first(['month_name', 'week_number', 'day_name']));
+    }
+
     public function test_import_gives_the_expected_totals(): void
     {
         $this->assertSame(0, Artisan::call('mc:import', ['--check' => true]));

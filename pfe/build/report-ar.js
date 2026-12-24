@@ -6,7 +6,7 @@ const fs = require("fs"), path = require("path");
 const WORD = process.argv.includes("word"), MARKS = process.argv.includes("marks");
 const src = JSON.parse(fs.readFileSync("ar-src.json", "utf8")), map = new Map(), bad = [];
 const tags = s => (s.match(/<\/?(b|i|br)\b/g) || []).sort().join();
-for (const n of [1, 2, 3, 4]) for (const l of fs.readFileSync(`ar/${n}.txt`, "utf8").split(/\r?\n/)) {
+for (const n of [1, 2, 3, 4, 5]) for (const l of fs.readFileSync(`ar/${n}.txt`, "utf8").split(/\r?\n/)) {
     if (!l.trim()) continue; const k = l.indexOf("|"), i = +l.slice(0, k); let t = l.slice(k + 1);
     if (t === "=") t = src[i];
     else {

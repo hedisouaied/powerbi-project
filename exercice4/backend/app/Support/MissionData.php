@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -58,20 +57,21 @@ class MissionData
         return str_ends_with($column, '_id') ? max(32, (int) ceil($longest * 1.5)) : 191;
     }
 
+    /** The current company's data version, raised on every write to its data. */
     public static function version(): int
     {
-        return (int) Cache::get('mc.feeds.version', 1);
+        return (int) Cache::get('mc.feeds.version.'.Tenant::id(), 1);
     }
 
     public static function bump(): void
     {
-        Cache::forever('mc.feeds.version', self::version() + 1);
+        Cache::forever('mc.feeds.version.'.Tenant::id(), self::version() + 1);
     }
 
-    /** All feeds, cached until the next write. */
+    /** All feeds of the current company, cached until its next write. */
     public static function feeds(): array
     {
-        return Cache::rememberForever('mc.feeds.'.self::version(), function () {
+        return Cache::rememberForever('mc.feeds.'.Tenant::id().'.'.self::version(), function () {
             $out = [];
             foreach (self::tables() as $name => $t) {
                 if ($t['feed']) {
@@ -88,7 +88,7 @@ class MissionData
         $t = self::table($name);
         $types = self::types($name);
         $cols = $t['feedColumns'];
-        $rows = DB::table($name)->select($cols)->orderBy($t['primaryKey'])->get();
+        $rows = Tenant::table($name)->select($cols)->orderBy($t['primaryKey'])->get();
         $r = [];
         foreach ($rows as $row) {
             $line = [];

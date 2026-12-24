@@ -1,0 +1,106 @@
+{
+  "title": "Pick a look for Mission Control",
+  "question": "Three looks for the new public site (light, colourful, animated). Pick one, or ask for another hand.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Dinar banknote",
+      "kicker": "THE ROLL",
+      "lineage": "Tunisian dinar notes: guilloché engraving, rainbow split-fountain printing, serial numbers, watermark",
+      "thesis": "Like a freshly printed banknote: white paper, fine coloured line patterns, rainbow ink and numbered serials.",
+      "palette": ["#FBFAF6", "#14201E", "#8C6100", "#0E7C86", "#6A4DB4", "#C2410C"],
+      "materials": ["guilloché line art", "split-fountain rainbow gradients", "intaglio ink type", "serial numbers", "watermark"],
+      "viewport": "The hero is a note: the headline as its title, the real app screenshot in the portrait window, the three plan prices printed as the note's values (79 / 149 / 390 TND) with a working 'Créer mon espace' button, a guilloché rosette turning slowly behind.",
+      "risk": "Can look like a bank or a fintech if the product screenshots are not the hero.",
+      "raised": [
+        {"from": "challenger-glazier", "raise": "Colour is rationed like coloured glass: each of the 7 spaces owns one ink, used only where that space speaks."},
+        {"from": "challenger-teletext", "raise": "Every feature page carries its own address and serial (e.g. MC-PIL-01), and the mega menu is that index."}
+      ]
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Nabeul tiles",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "glazed ceramic tile walls from Nabeul and zellige panels",
+      "thesis": "Like a wall of glazed Tunisian tiles: white glaze, cobalt, saffron and green, each tile one module of the app.",
+      "palette": ["#FFFFFF", "#1D3FA8", "#E0A21B", "#15803D", "#14201E"],
+      "materials": ["glazed tile grid", "hand-painted pattern", "grout lines"],
+      "viewport": "A tile wall where the 35 modules are tiles grouped in 7 colours; the hero tile holds the app screenshot and the sign-up button.",
+      "risk": "Local craft can read as tourism if the tiles are decorative rather than the product's map; also the most familiar local reference."
+    },
+    {
+      "id": "challenger-glazier",
+      "kind": "challenger",
+      "catalogId": "craft-making-glazier-colorfield-partition",
+      "label": "Coloured glass wall",
+      "verdict": "competitive",
+      "lineage": "steel-framed glass office partitions with a few coloured panes",
+      "thesis": "Like an office glass wall: mostly clear panes and black bars, with a few bright coloured panes for what matters.",
+      "palette": ["#F7F9FA", "#111111", "#1F4FD1", "#E0A21B", "#8E1B2C"],
+      "materials": ["clear and frosted glass", "black glazing bars", "backlit colour panes"],
+      "viewport": "A glass wall elevation: each pane a space of the app, the hero pane lit with the screenshot and the sign-up.",
+      "case": "Fuses cleanly: panes map to the 7 spaces and the 35 pages; holds product clarity, weaker on 'this is ours' for Tunisian bosses.",
+      "risk": "Can turn cold and architectural, close to a generic grid.",
+      "hero": "https://impeccable.style/worlds/cards/craft-making-glazier-colorfield-partition-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/craft-making-glazier-colorfield-partition.webp"
+    },
+    {
+      "id": "challenger-teletext",
+      "kind": "challenger",
+      "catalogId": "broadcast-programming-teletext-service",
+      "label": "Teletext",
+      "verdict": "declined",
+      "case": "Black screen breaks the brief (light, clear).",
+      "kept": "Every page has an address: kept as feature page serials and the mega menu index."
+    },
+    {
+      "id": "challenger-specimen",
+      "kind": "challenger",
+      "catalogId": "variable-font-specimen",
+      "label": "Type specimen",
+      "verdict": "declined",
+      "case": "Type play does not explain a business dashboard.",
+      "kept": "Scale contrast: very large numbers against small labels."
+    },
+    {
+      "id": "challenger-neon",
+      "kind": "challenger",
+      "catalogId": "vernacular-ephemera-desert-neon-sign-program",
+      "label": "Desert neon sign",
+      "verdict": "declined",
+      "case": "Night ground breaks the brief; motel tone fits no business buyer.",
+      "kept": "Choreographed motion in a numbered order."
+    },
+    {
+      "id": "challenger-pastel",
+      "kind": "challenger",
+      "catalogId": "pop-culture-shelf-menhera-pastel-grimness",
+      "label": "Pastel mascot",
+      "verdict": "declined",
+      "case": "Wrong audience entirely.",
+      "kept": "A motif repeated in whole units as border furniture."
+    },
+    {
+      "id": "challenger-crease",
+      "kind": "challenger",
+      "catalogId": "paper-folds-pleats-deployable-curved-crease-shell",
+      "label": "Curved paper fold",
+      "verdict": "declined",
+      "case": "Cream and charcoal, no colour: breaks the brief.",
+      "kept": "One precise line drawn with a compass as the structuring gesture."
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The usual",
+    "thesis": "A clean white SaaS site like most software companies: soft gradient blobs, product mockup, logo strip, card grids.",
+    "palette": ["#FFFFFF", "#111827", "#8C6100", "#2563EB"],
+    "materials": ["clean grid", "product screenshots", "soft gradients"],
+    "viewport": "Headline left, app screenshot right, buttons, a row of client logos under it.",
+    "risk": "Looks like every other software site."
+  }
+}

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Support\MissionData;
 use App\Support\TableAccess;
+use App\Support\Tenant;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,16 +23,16 @@ class RecordController extends Controller
         $meta = $this->editable($request, $table, 'create');
         $data = MissionData::toDb($table, $request->validate(MissionData::rules($table, true)));
         if ($table === 'payments' && ! empty($data['order_id'])) {
-            $data['customer_id'] = DB::table('sales_orders')->where('order_id', $data['order_id'])->value('customer_id');
+            $data['customer_id'] = Tenant::table('sales_orders')->where('order_id', $data['order_id'])->value('customer_id');
         }
         if (isset(TableAccess::OWN_ROWS[$table])) {
             $data[TableAccess::OWN_ROWS[$table]] = $request->user()->id;
         }
-        if (DB::table($table)->where($meta['primaryKey'], $data[$meta['primaryKey']])->exists()) {
+        if (Tenant::table($table)->where($meta['primaryKey'], $data[$meta['primaryKey']])->exists()) {
             return response()->json(['message' => "{$data[$meta['primaryKey']]} existe déjà."], 409);
         }
 
-        return $this->write($request, $table, 'Créé', (string) $data[$meta['primaryKey']], fn () => DB::table($table)->insert($data));
+        return $this->write($request, $table, 'Créé', (string) $data[$meta['primaryKey']], fn () => DB::table($table)->insert(Tenant::stamp($table, $data)));
     }
 
     public function update(Request $request, string $table, string $id): JsonResponse
@@ -41,7 +42,7 @@ class RecordController extends Controller
         unset($data[$meta['primaryKey']]);
         $this->authorizeRow($request, $table, $meta['primaryKey'], $id);
 
-        return $this->write($request, $table, 'Mis à jour', $id, fn () => $data ? DB::table($table)->where($meta['primaryKey'], $id)->update($data) : 0);
+        return $this->write($request, $table, 'Mis à jour', $id, fn () => $data ? Tenant::table($table)->where($meta['primaryKey'], $id)->update($data) : 0);
     }
 
     public function destroy(Request $request, string $table, string $id): JsonResponse
@@ -49,7 +50,7 @@ class RecordController extends Controller
         $meta = $this->editable($request, $table, 'delete');
         $this->authorizeRow($request, $table, $meta['primaryKey'], $id);
 
-        return $this->write($request, $table, 'Supprimé', $id, fn () => DB::table($table)->where($meta['primaryKey'], $id)->delete());
+        return $this->write($request, $table, 'Supprimé', $id, fn () => Tenant::table($table)->where($meta['primaryKey'], $id)->delete());
     }
 
     /**
@@ -72,7 +73,7 @@ class RecordController extends Controller
      */
     private function authorizeRow(Request $request, string $table, string $primaryKey, string $id): void
     {
-        $row = DB::table($table)->where($primaryKey, $id)->first();
+        $row = Tenant::table($table)->where($primaryKey, $id)->first();
         abort_if($row === null, 404);
         abort_unless(TableAccess::canTouchRow($request->user(), $table, $row), 403, 'Vous ne pouvez modifier ou supprimer que vos propres commentaires.');
     }
@@ -83,7 +84,7 @@ class RecordController extends Controller
             DB::transaction(function () use ($request, $table, $action, $id, $change): void {
                 $change();
                 if ($table !== 'activity_log') {
-                    DB::table('activity_log')->insert([
+                    DB::table('activity_log')->insert(Tenant::stamp('activity_log', [
                         'activity_id' => 'WEB'.now()->format('ymdHisv').random_int(10, 99),
                         'activity_date' => now()->toDateString(),
                         'employee_id' => null,
@@ -91,7 +92,7 @@ class RecordController extends Controller
                         'module_name' => $table,
                         'result' => 'Succès',
                         'event_details' => "{$id} : {$action} par {$request->user()->name} (application web)",
-                    ]);
+                    ]));
                 }
             });
         } catch (QueryException $e) {
@@ -105,7 +106,10 @@ class RecordController extends Controller
         }
         MissionData::bump();
         $meta = MissionData::table($table);
-        $row = DB::table($table)->where($meta['primaryKey'], $id)->first();
+        $row = Tenant::table($table)->where($meta['primaryKey'], $id)->first();
+        if ($row !== null) {
+            unset($row->company_id);
+        }
 
         return response()->json(['ok' => true, 'version' => MissionData::version(), 'row' => $row], $action === 'Créé' ? 201 : 200);
     }

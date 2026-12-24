@@ -29,7 +29,7 @@ export interface Prefs {
     persistEdits: boolean; motion: "auto" | "reduced"; sidebar: "expanded" | "collapsed";
 }
 export const DEFAULT_PREFS: Prefs = {
-    theme: "dark", accent: "gold", density: "comfortable", fontScale: 1, landing: "command", kpis: ALL_KPIS.slice(0, 4),
+    theme: "light", accent: "gold", density: "comfortable", fontScale: 1, landing: "command", kpis: ALL_KPIS.slice(0, 4),
     widgets: DEFAULT_WIDGETS, watchlist: ["netRevenue", "gm", "collectionRate", "openIncidents"], scenarios: [], persistEdits: false, motion: "auto", sidebar: "expanded"
 };
 

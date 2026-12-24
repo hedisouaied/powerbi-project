@@ -7,11 +7,12 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'role', 'preferences', 'workspace'])]
+#[Fillable(['company_id', 'name', 'email', 'password', 'role', 'preferences', 'workspace'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -34,6 +35,12 @@ class User extends Authenticatable
         ];
     }
 
+    /** @return BelongsTo<Company, $this> */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
     public function hasRole(Role $role): bool
     {
         return ($this->role ?? Role::Analyst)->atLeast($role);
@@ -41,6 +48,6 @@ class User extends Authenticatable
 
     public function isProtectedDemoAccount(): bool
     {
-        return $this->email === (string) config('app.demo_email');
+        return $this->email === (string) config('app.demo_email') && $this->company_id === Company::DEMO_ID;
     }
 }
