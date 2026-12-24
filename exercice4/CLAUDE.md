@@ -146,6 +146,7 @@ The user asked for French everywhere: interface, API messages and the data.
   - Deploy the committed tree: `git archive HEAD:exercice4` into a new `mktemp -d` folder in WSL, then in that folder run `railway link --project 9f47010f-75a6-4d4f-80d0-0ed7a8e42d05 --environment 39039ffa-aa8f-4965-868e-f40b061209ce --service web` and `railway up --service web --ci`.
   - Uploading straight from `/mnt/c/...` fails ("exclude-patterns contains non-printable ASCII characters").
   - Then run `MC_BASE=<url>/app/ node tools/e2e.js` and `tools/e2e-crud.js`.
+- **Rolling demo dates:** `App\Support\DemoClock` moves every date of company 1 forward so its last order is dated today (once a day on the first `/api/feeds`, and `mc:demo-roll` at start). Monthly columns (`kpi_targets.month_start`) move by whole months. `DEMO_ROLLING=false` turns it off (tests, Power BI comparison on a fresh import). The dashboard's "today" is the real date.
 - **Data safety:** never run `migrate:fresh` or a plain `mc:import` on Railway; they wipe users and edits. `start.sh` uses `--if-empty`.
 - **Variables live on the Railway service**, including APP_KEY, the DB references, PLATFORM_ADMIN_EMAIL / PLATFORM_ADMIN_PASSWORD (back office account) and, for Stripe, PAYMENT_DRIVER / STRIPE_SECRET. Don't commit them.
 - **Don't apply a generic IaC template.** `railway config init` produced one that didn't match the project (wrong name, no MySQL), so it was removed.

@@ -89,10 +89,13 @@ export class Index {
         d.sales_orders.forEach(r => this.order.set(r.order_id, r));
         d.sales_order_items.forEach(r => { const l = this.linesByOrder.get(r.order_id); if (l) { l.push(r); } else { this.linesByOrder.set(r.order_id, [r]); } });
         d.payments.forEach(r => this.payByOrder.set(r.order_id, r));
-        let max = "", min = "9999";
-        d.sales_orders.forEach(r => { if (r.order_date > max) { max = r.order_date; } if (r.order_date < min) { min = r.order_date; } });
-        this.ref = max || new Date().toISOString().slice(0, 10);
-        this.first = min === "9999" ? this.ref : min;
+        let min = "9999";
+        d.sales_orders.forEach(r => { if (r.order_date < min) { min = r.order_date; } });
+        // "today" is the real date (local time): deadlines, late tasks and periods count from it. The demonstration
+        // company's data is moved forward by the server every day, so it ends today too.
+        const now = new Date();
+        this.ref = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        this.first = min === "9999" || min > this.ref ? this.ref : min;
     }
 
     public deptName(id: string | null | undefined): string { return (id && this.dept.get(id)?.department_name) || "—"; }

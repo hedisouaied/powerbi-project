@@ -6,7 +6,7 @@
  */
 import type { Ctx } from "../app";
 import { prevKpis } from "../app";
-import { addDays, addMonths, companyHealth, conflicts, day, deptHealth, expandEvents, isOverdueTask, kpis, missionQueue, month, monthLabel, monthRange, revenueByMonth, riskByCategory, sum, whatChanged } from "../core/engine";
+import { addDays, addMonths, companyHealth, healthReasons, healthStatus, conflicts, day, deptHealth, expandEvents, isOverdueTask, kpis, missionQueue, month, monthLabel, monthRange, revenueByMonth, riskByCategory, sum, whatChanged } from "../core/engine";
 import { DEFAULT_WIDGETS, Widget } from "../core/state";
 import { STATUS_TONE } from "../core/theme";
 import { bar, btn, card, chip, empty, fmt, gauge, h, icon, iconBtn, kpiTile, ring, select, sparkline } from "../core/ui";
@@ -81,10 +81,19 @@ const WIDGETS: Record<string, W> = {
     },
     health: (c, el) => {
         const hs = deptHealth(c.ix, c.ec); const score = companyHealth(hs);
-        const { el: cd, body } = card("Santé de l'entreprise", { icon: "Activity", actions: [iconBtn("Info", "Formule : moyenne des scores des départements (100 moins des pénalités pour incidents critiques, tâches en retard, projets à risque, exposition aux risques ouverts)", () => c.go("warroom"))] });
+        const { el: cd, body } = card("Santé de l'entreprise", { icon: "Activity", actions: [iconBtn("Info", "Formule : moyenne des scores des départements. Chaque département part de 100 et perd des points pour ses incidents critiques (6 chacun), ses tâches en retard (2 chacune), ses projets à risque (7 chacun), un grand nombre d'incidents ouverts et une forte exposition aux risques.", () => c.go("warroom"))] });
         if (!hs.length) { body.appendChild(empty("Ajoutez vos départements pour calculer la santé de l'entreprise.", "Activity")); el.appendChild(cd); return; }
-        body.appendChild(gauge(score, 100, `${score} %`, score >= 75 ? "Excellent" : score >= 60 ? "Bon" : score >= 45 ? "Sous surveillance" : "Critique", score >= 60 ? "good" : score >= 45 ? "warn" : "bad"));
-        const trend = monthlyRevenue(c, 12).map(x => x.v); body.appendChild(sparkline(trend, 220, 34, "mc-spark mc-spark-good"));
+        const status = healthStatus(score), crit = sum(hs, x => x.critical), late = sum(hs, x => x.overdueTasks);
+        body.appendChild(gauge(score, 100, `${score} %`, status, status === "Sain" ? "good" : status === "Sous surveillance" ? "warn" : "bad"));
+        body.appendChild(h("div", "mc-small mc-muted mc-center", `${crit} incident${crit > 1 ? "s" : ""} critique${crit > 1 ? "s" : ""} · ${late} tâche${late > 1 ? "s" : ""} en retard`));
+        const why = healthReasons(hs).slice(0, 3);
+        if (why.length) {
+            const list = h("div", "mc-health-why", h("div", "mc-small mc-muted", score < 100 ? "Pourquoi pas 100 % ?" : ""));
+            why.forEach(r => list.appendChild(h("div", "mc-health-why-row", h("span", null, h("b", null, r.label), h("span", "mc-small mc-muted", ` · ${r.depts.length} département${r.depts.length > 1 ? "s" : ""}`)), h("span", "mc-num mc-tone-bad", `−${r.pts.toFixed(1).replace(".", ",")} pts`))));
+            body.appendChild(list);
+        } else {
+            body.appendChild(h("div", "mc-small mc-muted", "Aucune pénalité : aucun incident critique, aucun retard, aucun projet à risque."));
+        }
         el.appendChild(cd);
     },
     assistant: (c, el) => {

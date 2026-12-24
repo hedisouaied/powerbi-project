@@ -148,26 +148,38 @@ export function revenueByMonth(ix: Index, dept = ""): Map<string, { net: number;
 }
 
 // ---------------------------------------------------------------- department health
-export interface DeptHealth { id: string; name: string; score: number; status: "Sain" | "Sous surveillance" | "Critique"; revenue: number; expenses: number; openIncidents: number; critical: number; overdueTasks: number; atRiskProjects: number; openRiskExposure: number; drivers: string[] }
+export interface DeptHealth { id: string; name: string; score: number; status: "Sain" | "Sous surveillance" | "Critique"; revenue: number; expenses: number; openIncidents: number; critical: number; overdueTasks: number; atRiskProjects: number; openRiskExposure: number; drivers: string[]; penalties: Penalty[] }
+/** One reason a department loses points; kind groups the same reason across departments. */
+export interface Penalty { kind: "critical" | "late" | "risk" | "open" | "exposure"; pts: number; why: string }
+export const PENALTY_LABEL: Record<Penalty["kind"], string> = { critical: "Incidents critiques", late: "Tâches en retard", risk: "Projets à risque", open: "Volume d'incidents ouverts", exposure: "Exposition aux risques" };
 export function deptHealth(ix: Index, c: Ctx): DeptHealth[] {
     return ix.d.departments.map(dep => {
         const k = kpis(ix, { p: c.p, dept: dep.department_id });
         const risks = ix.d.risk_register.filter(r => r.department_id === dep.department_id && (r.mitigation_status === "Ouvert" || r.mitigation_status === "En atténuation"));
         const exposure = sum(risks, r => r.estimated_exposure_tnd);
-        const drivers: string[] = [];
+        const drivers: string[] = [], penalties: Penalty[] = [];
         let score = 100;
-        const pen = (cond: boolean, pts: number, why: string): void => { if (cond) { score -= pts; drivers.push(`−${pts} ${why}`); } };
-        pen(k.criticalIncidents > 0, Math.min(25, k.criticalIncidents * 6), `${k.criticalIncidents} incident(s) critique(s) ouvert(s)`);
-        pen(k.openIncidents > 8, 10, `${k.openIncidents} incidents ouverts`);
-        pen(k.overdueTasks > 20, Math.min(20, Math.round(k.overdueTasks / 3)), `${k.overdueTasks} tâches en retard`);
-        pen(k.atRiskProjects > 0, Math.min(20, k.atRiskProjects * 7), `${k.atRiskProjects} projet(s) à risque`);
-        pen(exposure > 500000, 10, `exposition aux risques ouverts ${Math.round(exposure / 1000)} k TND`);
+        const pen = (kind: Penalty["kind"], cond: boolean, pts: number, why: string): void => { if (cond && pts > 0) { score -= pts; drivers.push(`−${pts} ${why}`); penalties.push({ kind, pts, why }); } };
+        pen("critical", k.criticalIncidents > 0, Math.min(25, k.criticalIncidents * 6), `${k.criticalIncidents} incident(s) critique(s) ouvert(s)`);
+        pen("open", k.openIncidents > 8, 10, `${k.openIncidents} incidents ouverts`);
+        // every late task counts (2 points each, 20 at most)
+        pen("late", k.overdueTasks > 0, Math.min(20, k.overdueTasks * 2), `${k.overdueTasks} tâches en retard`);
+        pen("risk", k.atRiskProjects > 0, Math.min(20, k.atRiskProjects * 7), `${k.atRiskProjects} projet(s) à risque`);
+        pen("exposure", exposure > 500000, 10, `exposition aux risques ouverts ${Math.round(exposure / 1000)} k TND`);
         score = Math.max(0, score);
-        return { id: dep.department_id, name: dep.department_name, score, status: score >= 70 ? "Sain" : score >= 45 ? "Sous surveillance" : "Critique", revenue: k.netRevenue, expenses: k.expenses, openIncidents: k.openIncidents, critical: k.criticalIncidents, overdueTasks: k.overdueTasks, atRiskProjects: k.atRiskProjects, openRiskExposure: exposure, drivers };
+        return { id: dep.department_id, name: dep.department_name, score, status: healthStatus(score), revenue: k.netRevenue, expenses: k.expenses, openIncidents: k.openIncidents, critical: k.criticalIncidents, overdueTasks: k.overdueTasks, atRiskProjects: k.atRiskProjects, openRiskExposure: exposure, drivers, penalties };
     });
 }
 /** Company health index: mean of department scores (0-100). */
 export function companyHealth(h: DeptHealth[]): number { return Math.round(mean(h.map(x => x.score))); }
+/** Why the company is not at 100: each reason's share of the lost points (points / departments), largest first. */
+export function healthReasons(h: DeptHealth[]): { kind: Penalty["kind"]; label: string; pts: number; depts: string[] }[] {
+    const by = new Map<Penalty["kind"], { pts: number; depts: string[] }>();
+    h.forEach(d => d.penalties.forEach(p => { const e = by.get(p.kind) ?? { pts: 0, depts: [] }; e.pts += p.pts; e.depts.push(d.name); by.set(p.kind, e); }));
+    return [...by.entries()].map(([kind, e]) => ({ kind, label: PENALTY_LABEL[kind], pts: h.length ? e.pts / h.length : 0, depts: e.depts })).sort((a, b) => b.pts - a.pts);
+}
+/** The plain label of a health score, shared by the company and its departments. */
+export function healthStatus(score: number): "Sain" | "Sous surveillance" | "Critique" { return score >= 70 ? "Sain" : score >= 45 ? "Sous surveillance" : "Critique"; }
 
 // ---------------------------------------------------------------- "what changed" (deterministic rules)
 export interface Change { text: string; tone: "good" | "bad" | "neutral"; metric: string; delta: number | null }

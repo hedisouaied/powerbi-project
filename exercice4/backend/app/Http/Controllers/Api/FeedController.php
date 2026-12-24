@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Company;
+use App\Support\DemoClock;
 use App\Support\MissionData;
 use App\Support\Tenant;
 use Illuminate\Http\JsonResponse;
@@ -15,10 +17,14 @@ class FeedController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        if (Tenant::id() === Company::DEMO_ID) {
+            DemoClock::rollDaily();
+        }
+
         return response()->json([
             'version' => MissionData::version(),
             'company' => ['id' => Tenant::id(), 'name' => $request->user()->company->name, 'currency' => $request->user()->company->currency, 'users' => $request->user()->company->users()->count()],
-            'reference_date' => config('mission_control.reference_date'),
+            'reference_date' => now()->toDateString(),
             'editable' => array_keys(array_filter(MissionData::tables(), fn (array $t): bool => $t['editable'])),
             'feeds' => MissionData::feeds(),
             'comment_authors' => (object) $this->commentAuthors((int) $request->user()->id),
