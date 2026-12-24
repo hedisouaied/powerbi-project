@@ -138,6 +138,18 @@ class PlatformTest extends TestCase
         $this->withToken($platformToken)->getJson('/api/admin/companies')->assertOk();
     }
 
+    public function test_the_back_office_shows_whether_emails_leave_and_linked_accounts(): void
+    {
+        User::factory()->create(['company_id' => 1, 'employee_id' => 'E010']);
+        $api = $this->withToken($this->admin->createToken('platform')->plainTextToken);
+
+        config(['mail.default' => 'log']);
+        $api->getJson('/api/admin/companies')->assertOk()->assertJsonPath('mail.sends', false)->assertJsonPath('mail.driver', 'log')
+            ->assertJsonPath('companies.0.linked', 1)->assertJsonPath('companies.0.reminders_7d', 0);
+        config(['mail.default' => 'brevo', 'services.brevo.key' => 'cle']);
+        $api->getJson('/api/admin/companies')->assertJsonPath('mail.sends', true);
+    }
+
     public function test_platform_sign_in(): void
     {
         $this->postJson('/api/admin/login', ['email' => 'equipe@missioncontrol.local', 'password' => 'faux'])->assertUnprocessable();

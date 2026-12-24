@@ -250,7 +250,7 @@ function Trust(): React.ReactElement {
 
 function Start(): React.ReactElement {
     const steps: Array<[string, string, string]> = [
-        ["Choisissez une formule", "Essentiel, Standard ou Pro : toutes donnent accès aux 35 pages. Seul le nombre de comptes change.", "/tarifs"],
+        ["Choisissez une formule", "Essentiel, Standard ou Pro : toutes donnent accès aux 38 pages. Seul le nombre de comptes change.", "/tarifs"],
         ["Créez votre espace", "Entreprise, devise, votre e-mail et un mot de passe, puis le paiement par carte. L'espace s'ouvre aussitôt.", "/guide/creer-votre-espace"],
         ["Saisissez et invitez", "Le guide « Démarrer » vous dit quoi saisir en premier ; ajoutez ensuite vos collègues et leur rôle.", "/guide/saisir-vos-donnees"]
     ];
@@ -293,7 +293,7 @@ export function Home(): React.ReactElement {
                 <div className="wrap">
                     <Reveal className="sec-head center">
                         <h2>Trois formules, toutes les fonctions</h2>
-                        <p>Prix mensuels en dinars tunisiens. Les 35 pages sont dans chaque formule ; seul le nombre de comptes change.</p>
+                        <p>Prix mensuels en dinars tunisiens. Les 38 pages sont dans chaque formule ; seul le nombre de comptes change.</p>
                     </Reveal>
                     <PlanCards plans={plans} />
                     <p className="center"><A to="/tarifs" className="link-arrow">Comparer les formules en détail<Icon name="ArrowRight" size={16} /></A></p>

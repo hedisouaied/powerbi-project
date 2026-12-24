@@ -46,7 +46,7 @@ function MegaPanel({ menu, close }: { menu: Menu; close: () => void }): React.Re
                 <A to="/fonctionnalites" className="mg-feature" onClick={close}>
                     <img src="/spa/site/shots/command.webp" alt="" loading="lazy" />
                     <b>Toutes les fonctionnalités <Icon name="ArrowRight" size={16} /></b>
-                    <small>35 pages dans 7 espaces, avec leurs écrans.</small>
+                    <small>38 pages dans 7 espaces, avec leurs écrans.</small>
                 </A>
             </div>
         );

@@ -17,17 +17,17 @@ final class Plans
         'Essentiel' => [
             'name' => 'Essentiel', 'price' => 79, 'eur' => 25, 'days' => 30, 'max_users' => 5,
             'text' => 'Pour une petite équipe qui veut piloter au même endroit.',
-            'points' => ['5 comptes', 'Les 35 pages et les 7 espaces', 'Guide de démarrage', 'Assistance par e-mail'],
+            'points' => ['5 comptes', 'Les 38 pages et les 7 espaces', 'Guide de démarrage', 'Assistance par e-mail'],
         ],
         'Standard' => [
             'name' => 'Standard', 'price' => 149, 'eur' => 45, 'days' => 30, 'max_users' => 15,
             'text' => 'Pour une entreprise qui pilote au quotidien.',
-            'points' => ['15 comptes', 'Les 35 pages et les 7 espaces', 'Rôles et droits par équipe', 'Journal d\'audit complet'],
+            'points' => ['15 comptes', 'Les 38 pages et les 7 espaces', 'Rôles et droits par équipe', 'Journal d\'audit complet'],
         ],
         'Pro' => [
             'name' => 'Pro', 'price' => 390, 'eur' => 119, 'days' => 30, 'max_users' => null,
             'text' => 'Pour plusieurs sites et une direction exigeante.',
-            'points' => ['Comptes illimités', 'Les 35 pages et les 7 espaces', 'Accompagnement au démarrage', 'Assistance prioritaire'],
+            'points' => ['Comptes illimités', 'Les 38 pages et les 7 espaces', 'Accompagnement au démarrage', 'Assistance prioritaire'],
         ],
     ];
 

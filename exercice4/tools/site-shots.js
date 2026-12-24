@@ -6,9 +6,9 @@ const { spawn } = require("child_process");
 const fs = require("fs"), path = require("path"), os = require("os");
 const BASE = (process.argv[2] || "http://localhost:8000").replace(/\/$/, ""), PORT = 9361, W = 1440, H = 900;
 const OUT = path.join(__dirname, "..", "frontend", "public", "site", "shots");
-const ROUTES = ["command", "warroom", "terminal", "story", "synthesis", "queue", "missions", "tasks", "projects", "approvals", "calendar", "decisions",
+const ROUTES = ["command", "warroom", "terminal", "cash", "story", "synthesis", "queue", "missions", "tasks", "projects", "team", "approvals", "calendar", "decisions",
     "notifications", "collab", "audit", "assistant", "detective", "network", "risk", "rootcause", "forecast", "profiles", "whatif", "crisis", "sandbox",
-    "timemachine", "compare", "twin", "geo", "explorer", "doctor", "sources", "datamgmt", "settings", "users"];
+    "timemachine", "compare", "twin", "geo", "explorer", "doctor", "sources", "datamgmt", "transfer", "settings", "users"];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(OUT, { recursive: true });
 (async () => {

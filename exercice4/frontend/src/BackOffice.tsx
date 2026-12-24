@@ -12,7 +12,7 @@ interface Pay {
 }
 interface Co {
     id: number; name: string; sector: string | null; size: string | null; currency: string; plan: string; status: string; demo: boolean; users: number;
-    max_users: number | null; admin_email: string | null; ends_at: string | null; rows: number; last_seen: string | null; created_at: string;
+    max_users: number | null; linked: number; reminders_7d: number; admin_email: string | null; ends_at: string | null; rows: number; last_seen: string | null; created_at: string;
 }
 interface Entry { id: number; action: string; target: string; details: string | null; created_at: string; admin: string | null }
 type Theme = "light" | "dark";
@@ -200,12 +200,13 @@ const EMPTY_CO = { name: "", sector: "", size: "", currency: "TND", plan: "Essen
 function Companies(): React.ReactElement {
     const [list, setList] = useState<Co[] | null>(null);
     const [meta, setMeta] = useState<{ plans: string[]; sizes: string[]; currencies: string[] }>({ plans: [], sizes: [], currencies: [] });
+    const [mail, setMail] = useState<{ driver: string; sends: boolean; from: string | null } | null>(null);
     const [error, setError] = useState("");
     const [busyId, setBusyId] = useState<number | null>(null);
     const [panel, setPanel] = useState<null | "new" | { link: string; title: string; email?: string }>(null);
     const load = useCallback(() => {
-        platformApi<{ companies: Co[]; plans: string[]; sizes: string[]; currencies: string[] }>("/companies")
-            .then(r => { setList(r.companies); setMeta({ plans: r.plans, sizes: r.sizes, currencies: r.currencies }); setError(""); })
+        platformApi<{ companies: Co[]; mail: { driver: string; sends: boolean; from: string | null }; plans: string[]; sizes: string[]; currencies: string[] }>("/companies")
+            .then(r => { setList(r.companies); setMail(r.mail); setMeta({ plans: r.plans, sizes: r.sizes, currencies: r.currencies }); setError(""); })
             .catch(e => setError((e as Error).message));
     }, []);
     useEffect(load, [load]);
@@ -233,16 +234,20 @@ function Companies(): React.ReactElement {
                     {list && <p className="bo-muted">{list.length} entreprise(s), {active} active(s), {num(list.reduce((s, c) => s + c.users, 0))} compte(s)</p>}
                     <button type="button" className="bo-btn" onClick={() => setPanel("new")}>Nouvelle entreprise</button>
                 </div>
+                {mail && <p className={`bo-mail ${mail.sends ? "bo-mail-on" : "bo-mail-off"}`} role="status">{mail.sends
+                    ? <>E-mails envoyés par <b>{mail.driver === "brevo" ? "Brevo" : mail.driver.toUpperCase()}</b>{mail.from ? ` depuis ${mail.from}` : ""} : bienvenue, activation, rappels du matin et résumé du lundi.</>
+                    : <>Aucun e-mail ne part : le service d'e-mail n'est pas configuré (<code>MAIL_MAILER={mail.driver}</code>). Les liens d'activation s'affichent ici ; les rappels sont seulement écrits dans le journal. Pour les envoyer : <code>MAIL_MAILER=brevo</code> et <code>BREVO_API_KEY</code>.</>}</p>}
                 {error && <p className="bo-error" role="alert">{error}</p>}
                 {list === null ? <p className="bo-muted">Chargement…</p> : (
                     <div className="bo-scroll"><table className="bo-table">
-                        <thead><tr><th>Entreprise</th><th>Formule</th><th>Échéance</th><th className="bo-num">Comptes</th><th className="bo-num">Lignes</th><th>Dernière activité</th><th>Statut</th><th><span className="bo-sr">Actions</span></th></tr></thead>
+                        <thead><tr><th>Entreprise</th><th>Formule</th><th>Échéance</th><th className="bo-num">Comptes</th><th className="bo-num">Rappels (7 j)</th><th className="bo-num">Lignes</th><th>Dernière activité</th><th>Statut</th><th><span className="bo-sr">Actions</span></th></tr></thead>
                         <tbody>{list.map(c => (
                             <tr key={c.id}>
                                 <td><b>{c.name}</b><small>{[c.demo ? "Démonstration" : null, c.admin_email, c.sector, c.currency].filter(Boolean).join(" · ")}</small></td>
                                 <td><select className="bo-select" value={c.plan} disabled={busyId === c.id} aria-label={`Formule de ${c.name}`} onChange={e => patch(c, { plan: e.target.value })}>{meta.plans.map(p => <option key={p}>{p}</option>)}</select></td>
                                 <td>{c.demo ? "—" : <span className={expired(c) ? "bo-late" : ""}>{day(c.ends_at)}{expired(c) && <small>dépassée</small>}</span>}</td>
-                                <td className="bo-num">{num(c.users)}{c.max_users !== null && <small>sur {c.max_users}</small>}</td>
+                                <td className="bo-num">{num(c.users)}<small>{c.max_users !== null ? `sur ${c.max_users} · ` : ""}{num(c.linked)} lié(s) à un employé</small></td>
+                                <td className="bo-num">{num(c.reminders_7d)}</td>
                                 <td className="bo-num">{num(c.rows)}</td><td>{date(c.last_seen)}</td><td><Status s={c.status} /></td>
                                 <td className="bo-end">{c.demo ? <span className="bo-muted">protégée</span> : (
                                     <span className="bo-row-actions">

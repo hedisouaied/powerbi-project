@@ -1,4 +1,4 @@
-// The public website's fixed content: the seven spaces and their 35 pages (same ids as the app's routes, so each
+// The public website's fixed content: the seven spaces and their 38 pages (same ids as the app's routes, so each
 // module shows its own screenshot from /site/shots/<id>.webp), the solutions by role, the guide and the FAQs.
 // Blog articles, clients and partners come from the API (managed in the back office).
 
@@ -16,9 +16,10 @@ export const SPACES: Space[] = [
         title: "Voir l'état de l'entreprise en un coup d'œil",
         intro: "Chiffre d'affaires, marge, commandes, alertes et incidents sur la période et le département choisis, toujours comparés à la période précédente.",
         modules: [
-            { id: "command", label: "Centre de commande", icon: "LayoutDashboard", text: "La page d'accueil de la direction : les indicateurs clés, la santé de l'entreprise, les ventes, les régions, les risques et l'assistant sur un seul écran.", points: ["CA, marge brute, commandes et panier moyen avec leur évolution", "Note de santé de l'entreprise sur 100", "Tableau personnalisable : chacun range ses blocs"] },
+            { id: "command", label: "Centre de commande", icon: "LayoutDashboard", text: "La page d'accueil de la direction : les indicateurs clés, la santé de l'entreprise, le campus des départements, les ventes, les régions, les risques et l'assistant sur un seul écran.", points: ["CA, marge brute, commandes et panier moyen avec leur évolution", "Note de santé sur 100 et ce qui la fait baisser", "Campus 3D : les départements en difficulté ressortent"] },
             { id: "warroom", label: "Salle de crise de direction", icon: "Siren", text: "Quand quelque chose déraille, la salle de crise réunit incidents critiques, alertes ouvertes et actions en cours pour décider vite.", points: ["Incidents critiques et alertes classés par gravité", "Actions et responsables au même endroit", "Retour direct vers le département concerné"] },
             { id: "terminal", label: "Terminal financier", icon: "ChartCandlestick", text: "Les comptes de l'entreprise en continu : revenus, dépenses, encaissements et marge, mois par mois.", points: ["Revenus, coûts et marge sur la période", "Encaissements et retards de paiement", "Comparaison avec la période précédente"] },
+            { id: "cash", label: "Trésorerie", icon: "Wallet", text: "Qui vous doit de l'argent, depuis combien de temps, et ce qui doit entrer et sortir les trois prochains mois.", points: ["Montant à encaisser et retards par client", "Ancienneté des créances : à échoir, 30, 60, 90 jours et plus", "Les trois prochains mois : encaissements et dépenses attendus"] },
             { id: "story", label: "Récit des données", icon: "BookOpen", text: "Les chiffres racontés en phrases : ce qui monte, ce qui baisse et pourquoi, prêt à lire en réunion.", points: ["Faits marquants rédigés automatiquement", "Chaque phrase renvoie à sa source", "Idéal pour la réunion du lundi"] },
             { id: "synthesis", label: "Synthèse de direction", icon: "FileText", text: "Une page de synthèse à imprimer ou à partager : indicateurs, risques, décisions et prochaines étapes.", points: ["Mise en page prête à imprimer", "Indicateurs, risques et décisions récentes", "Toujours à jour avec les données"] }
         ]
@@ -32,7 +33,8 @@ export const SPACES: Space[] = [
             { id: "queue", label: "File des missions", icon: "ListChecks", text: "Les missions à traiter, triées par priorité et par échéance, pour savoir par quoi commencer ce matin.", points: ["Priorité, échéance et responsable", "Filtre par département et par personne", "Retards signalés tout de suite"] },
             { id: "missions", label: "Missions", icon: "Target", text: "Les grands objectifs de l'entreprise, avec leur avancement, leurs tâches et leurs responsables.", points: ["Avancement calculé à partir des tâches", "Objectifs reliés aux projets", "Création et suivi selon le rôle"] },
             { id: "tasks", label: "Gestionnaire de tâches", icon: "SquareKanban", text: "Un tableau kanban pour toutes les tâches : à faire, en cours, en revue, terminé. On glisse, c'est enregistré.", points: ["Kanban par glisser-déposer", "Échéances, priorités et responsables", "Chaque changement inscrit au journal"] },
-            { id: "projects", label: "Projets", icon: "ChartGantt", text: "Le planning des projets en diagramme de Gantt, avec budget, avancement et tâches en retard.", points: ["Diagramme de Gantt", "Budget prévu et consommé", "Tâches et jalons par projet"] },
+            { id: "projects", label: "Projets", icon: "ChartGantt", text: "Le planning des projets en diagramme de Gantt, avec le budget, les dépenses réelles et l'avancement prévu et réel.", points: ["Gantt avec l'échéance initiale quand la date glisse", "Dépenses réelles et prévision du coût final", "Retard sur le plan, et un motif pour chaque projet à risque ou en pause"] },
+            { id: "team", label: "Charge de l'équipe", icon: "Gauge", text: "Qui est surchargé, qui est disponible et qui est en congé avec des tâches à confier, personne par personne.", points: ["Tâches ouvertes, en retard et à rendre dans la semaine", "Surchargé, disponible ou à réassigner", "Un clic ouvre les tâches de la personne"] },
             { id: "approvals", label: "Approbations", icon: "CheckCheck", text: "Les demandes à valider (achats, dépenses, congés…) avec leur montant, leur demandeur et leur décision.", points: ["Approuver ou refuser en un clic", "Montant, motif et demandeur", "Historique des décisions"] },
             { id: "calendar", label: "Calendrier", icon: "CalendarDays", text: "Échéances, réunions et événements en vue mois, semaine ou par personne. Un clic sur un jour crée un événement.", points: ["Vues mois, semaine et chronologie", "Création au clic sur un jour ou une heure", "Échéances des tâches et des projets"] },
             { id: "decisions", label: "Registre des décisions", icon: "Scale", text: "Les décisions de la direction, avec leur contexte, leur auteur et leur effet, pour ne plus refaire le même débat.", points: ["Contexte, options et décision retenue", "Statut et responsable", "Lien avec les projets et les risques"] },
@@ -75,7 +77,7 @@ export const SPACES: Space[] = [
         title: "L'entreprise en 3D et sur la carte",
         intro: "Le campus de l'entreprise en jumeau numérique 2D/3D, et vos clients et ventes sur la carte de la Tunisie et du monde.",
         modules: [
-            { id: "twin", label: "Jumeau numérique 2D/3D", icon: "Cuboid", text: "Chaque département est un bâtiment : sa hauteur suit l'effectif, sa couleur les incidents. Un clic ouvre le département.", points: ["Vue 3D et vue 2D", "Couleur selon les incidents critiques", "Clic pour ouvrir le détail"] },
+            { id: "twin", label: "Jumeau numérique 2D/3D", icon: "Cuboid", text: "Chaque département est un bâtiment : sa couleur suit les incidents critiques, sa hauteur les incidents et les tâches en retard. Les entrepôts montrent l'état de leur stock.", points: ["Vue 3D et vue 2D", "Entrepôts colorés selon leur stock", "Clic pour ouvrir le détail"] },
             { id: "geo", label: "Intelligence géographique", icon: "Map", text: "Le chiffre d'affaires par région et par ville, pour voir où l'entreprise gagne et où elle recule.", points: ["Carte des ventes par région", "Part du CA par ville", "Évolution par rapport à la période précédente"] }
         ]
     },
@@ -88,7 +90,8 @@ export const SPACES: Space[] = [
             { id: "explorer", label: "Explorateur de données", icon: "Table", text: "Toutes les tables de l'entreprise, filtrables et triables, avec export en un clic.", points: ["Filtres, tri et recherche", "Export CSV", "31 tables reliées entre elles"] },
             { id: "doctor", label: "Docteur des données", icon: "Stethoscope", text: "Un contrôle de qualité : champs vides, doublons, liens cassés et valeurs incohérentes, avec la marche à suivre.", points: ["Note de qualité par table", "Problèmes listés avec leur correction", "Suivi dans le temps"] },
             { id: "sources", label: "Sources de données", icon: "Database", text: "D'où viennent les données, quand elles ont été mises à jour et comment les tables se relient.", points: ["État de chaque source", "Dernière mise à jour", "Carte des relations entre tables"] },
-            { id: "datamgmt", label: "Gestion des données", icon: "Pencil", text: "Ajoutez, modifiez ou supprimez clients, produits, commandes, employés… avec des contrôles à chaque saisie.", points: ["Formulaires avec listes de valeurs", "Liens vérifiés (pas de commande sans client)", "Droits selon le rôle"] }
+            { id: "datamgmt", label: "Gestion des données", icon: "Pencil", text: "Ajoutez, modifiez ou supprimez clients, produits, commandes, employés… avec des contrôles à chaque saisie.", points: ["Formulaires avec listes de valeurs", "Liens vérifiés (pas de commande sans client)", "Droits selon le rôle"] },
+            { id: "transfer", label: "Import et export", icon: "FileSpreadsheet", text: "Chargez un fichier Excel ou CSV entier (clients, produits, tâches…) : chaque ligne est vérifiée avant d'être enregistrée. Exportez n'importe quelle table.", points: ["Modèle Excel avec une feuille d'aide", "Dates, nombres, valeurs et liens vérifiés ligne par ligne", "Tout ou rien : rien n'est enregistré s'il reste une erreur"] }
         ]
     },
     {
@@ -98,7 +101,7 @@ export const SPACES: Space[] = [
         intro: "Chacun règle son affichage ; l'administrateur crée les comptes de l'équipe et choisit le rôle de chacun.",
         modules: [
             { id: "settings", label: "Paramètres et aide", icon: "Settings", text: "Thème clair ou sombre, couleur d'accent, densité et taille du texte, plus l'aide de chaque page.", points: ["Thème clair ou sombre", "Taille du texte de 85 à 125 %", "Aide et raccourcis clavier"] },
-            { id: "users", label: "Utilisateurs et rôles", icon: "Shield", text: "L'administrateur ajoute ses collègues et choisit leur rôle : analyste, responsable ou administrateur.", points: ["Trois rôles aux droits clairs", "Le serveur vérifie chaque action", "Nombre de comptes selon la formule"] }
+            { id: "users", label: "Utilisateurs et rôles", icon: "Shield", text: "L'administrateur ajoute ses collègues, choisit leur rôle, les relie à un employé et peut limiter un compte à son département.", points: ["Trois rôles aux droits clairs", "Espace par département, vérifié par le serveur", "Rappels par e-mail des tâches et des validations"] }
         ]
     }
 ];
@@ -120,14 +123,14 @@ export const SOLUTIONS: Solution[] = [
         title: "Pour le responsable financier et le contrôle de gestion",
         intro: "Revenus, marges, dépenses et encaissements suivis mois par mois, avec des scénarios pour préparer le budget.",
         needs: [["Suivre la marge", "Le terminal financier détaille revenus, coûts et marge."], ["Expliquer un écart", "La cause racine décompose chaque baisse par région, produit ou client."], ["Préparer le budget", "Le bac à sable et les scénarios testent les hypothèses sans risque."]],
-        modules: ["terminal", "rootcause", "whatif", "sandbox", "approvals"]
+        modules: ["terminal", "cash", "rootcause", "whatif", "sandbox", "approvals"]
     },
     {
         slug: "operations", name: "Opérations et projets", icon: "ChartGantt", tone: "blue", line: "Tâches, projets et échéances",
         title: "Pour les chefs de projet et responsables d'équipe",
         intro: "Tâches, projets, calendrier et approbations partagés par toute l'équipe, avec les retards signalés tout de suite.",
         needs: [["Organiser le travail", "Le kanban des tâches et la file des missions disent quoi faire en premier."], ["Tenir les délais", "Le Gantt des projets et le calendrier montrent les échéances."], ["Valider sans attendre", "Les approbations se décident en un clic, avec leur historique."]],
-        modules: ["tasks", "projects", "calendar", "queue", "approvals"]
+        modules: ["tasks", "projects", "team", "calendar", "queue", "approvals"]
     },
     {
         slug: "commercial", name: "Ventes et clients", icon: "Store", tone: "violet", line: "Clients, régions et prévisions",
@@ -151,7 +154,7 @@ export const GUIDE: GuideArticle[] = [
         slug: "creer-votre-espace", title: "Créer l'espace de votre entreprise", icon: "Rocket", tone: "gold", minutes: 3,
         summary: "Choisir une formule, remplir le formulaire, payer et entrer dans votre espace.",
         steps: [
-            { title: "Choisissez une formule", text: "Sur la page Tarifs, comparez Essentiel, Standard et Pro, puis cliquez sur « Choisir ». Toutes les formules donnent accès aux 35 pages ; seul le nombre de comptes change." },
+            { title: "Choisissez une formule", text: "Sur la page Tarifs, comparez Essentiel, Standard et Pro, puis cliquez sur « Choisir ». Toutes les formules donnent accès aux 38 pages ; seul le nombre de comptes change." },
             { title: "Décrivez votre entreprise", text: "Nom de l'entreprise, secteur, taille et devise (le dinar tunisien par défaut). Puis votre nom, votre e-mail et un mot de passe : vous serez l'administrateur de l'espace." },
             { title: "Réglez par carte", text: "Le paiement est aujourd'hui en mode test : utilisez la carte 4242 4242 4242 4242, une date future et n'importe quel code. Aucune somme n'est prélevée." },
             { title: "Entrez dans votre espace", text: "Une fois le paiement accepté, votre espace est créé et vous êtes connecté. Il est vide : le guide « Démarrer » vous indique quoi saisir en premier.", shot: "command" }
@@ -164,6 +167,7 @@ export const GUIDE: GuideArticle[] = [
             { title: "Commencez par les départements", text: "Dans Données › Gestion des données, ouvrez la table Départements et ajoutez-les. Les employés, projets et dépenses s'y rattachent ensuite.", shot: "datamgmt" },
             { title: "Ajoutez employés, clients et produits", text: "Les listes de valeurs (statut, catégorie, région…) sont proposées dans chaque formulaire. Un lien vers une ligne qui n'existe pas est refusé." },
             { title: "Enregistrez les commandes et paiements", text: "Une commande pointe vers un client et un produit déjà saisis. Les indicateurs du centre de commande se mettent à jour à chaque enregistrement." },
+            { title: "Ou importez un fichier Excel", text: "Dans Données › Import et export, téléchargez le modèle de la table, remplissez-le puis déposez-le. Chaque ligne est vérifiée, et rien n'est enregistré tant qu'il reste une erreur.", shot: "transfer" },
             { title: "Contrôlez la qualité", text: "Le docteur des données signale champs vides, doublons et liens cassés, avec la correction à faire.", shot: "doctor" }
         ]
     },
@@ -173,6 +177,7 @@ export const GUIDE: GuideArticle[] = [
         steps: [
             { title: "Ouvrez Utilisateurs et rôles", text: "Dans Système › Utilisateurs et rôles (réservé à l'administrateur), cliquez sur « Ajouter ».", shot: "users" },
             { title: "Choisissez le rôle", text: "Analyste : opérations (tâches, calendrier, approbations, décisions, commentaires, alertes). Responsable : en plus clients, fournisseurs, produits, projets, commandes, paiements, dépenses et risques. Administrateur : en plus employés, départements et comptes." },
+            { title: "Reliez chaque compte à un employé", text: "Choisissez l'employé dans le formulaire : la personne reçoit chaque matin le rappel de ses tâches et de ses validations. Cochez « Ne voit que son département » pour lui ouvrir un espace limité à son service." },
             { title: "Transmettez l'accès", text: "Donnez à votre collègue son e-mail et son mot de passe. Le nombre de comptes dépend de la formule : 5, 15 ou illimité." }
         ]
     },
@@ -209,7 +214,9 @@ export const GUIDE: GuideArticle[] = [
 export const HOME_FAQ: Array<[string, string]> = [
     ["Y a-t-il un essai gratuit ?", "Non. Les trois formules sont payantes, au mois. Pour voir l'application avant de payer, ouvrez l'espace de démonstration : il est rempli avec les données d'une entreprise fictive."],
     ["Mes données sont-elles visibles par d'autres entreprises ?", "Non. Chaque entreprise a son propre espace, et la base de données refuse toute ligne qui pointerait vers une autre entreprise. L'équipe Mission Control ne voit que des nombres de comptes, jamais votre contenu."],
-    ["Toutes les fonctions sont-elles dans chaque formule ?", "Oui. Les 35 pages et les 7 espaces sont dans les trois formules. Ce qui change : le nombre de comptes et le niveau d'assistance."],
+    ["Toutes les fonctions sont-elles dans chaque formule ?", "Oui. Les 38 pages et les 7 espaces sont dans les trois formules. Ce qui change : le nombre de comptes et le niveau d'assistance."],
+    ["L'application envoie-t-elle des e-mails ?", "Oui : un e-mail de bienvenue à chaque nouveau compte, un rappel le matin pour les tâches à rendre ou en retard et les validations en attente, un message au responsable du département après 3 jours de retard, et un résumé chaque lundi. Chacun peut couper ses rappels dans Paramètres."],
+    ["Un employé peut-il voir seulement son département ?", "Oui. L'administrateur coche « Ne voit que son département » : le serveur ne lui envoie que les données de son service et refuse toute modification ailleurs. Un administrateur voit toujours toute l'entreprise."],
     ["Puis-je commencer avec un espace vide ?", "Oui, c'est le cas de toute nouvelle entreprise. Le guide « Démarrer » indique quoi saisir en premier, et chaque page s'affiche même sans données."],
     ["Le paiement est-il réel ?", "Pas encore : le paiement fonctionne en mode test. Utilisez la carte de test 4242 4242 4242 4242 ; aucune somme n'est prélevée."],
     ["Dans quelles devises puis-je travailler ?", "Le dinar tunisien par défaut, ou l'euro, le dollar, le dirham marocain et le dinar algérien, choisis à l'inscription."]
@@ -225,7 +232,10 @@ export const PRICING_FAQ: Array<[string, string]> = [
 /** Rows of the plan comparison table: label, then the value for Essentiel, Standard and Pro. */
 export const COMPARE: Array<[string, string, string, string]> = [
     ["Comptes utilisateurs", "5", "15", "Illimités"],
-    ["Les 35 pages et les 7 espaces", "✓", "✓", "✓"],
+    ["Les 38 pages et les 7 espaces", "✓", "✓", "✓"],
+    ["Import et export Excel ou CSV", "✓", "✓", "✓"],
+    ["Rappels par e-mail et résumé du lundi", "✓", "✓", "✓"],
+    ["Espaces par département", "✓", "✓", "✓"],
     ["Rôles et droits (analyste, responsable, administrateur)", "✓", "✓", "✓"],
     ["Journal d'audit", "✓", "✓", "✓"],
     ["Thèmes clair et sombre", "✓", "✓", "✓"],

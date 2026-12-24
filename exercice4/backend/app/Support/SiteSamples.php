@@ -237,7 +237,7 @@ Depuis la page des tarifs, choisissez une formule, indiquez le nom de votre entr
 - **Standard** : 149 TND par mois, 15 comptes.
 - **Pro** : 390 TND par mois, comptes illimités et accompagnement.
 
-Toutes les formules ouvrent les 35 pages de l'application. Le paiement fonctionne pour l'instant en mode test : aucune somme réelle n'est prélevée.
+Toutes les formules ouvrent les 38 pages de l'application. Le paiement fonctionne pour l'instant en mode test : aucune somme réelle n'est prélevée.
 
 ## Des données séparées
 

@@ -3,14 +3,15 @@ import {
     ArrowRight, ArrowUpRight, Bell, BookOpen, Bot, Brain, Briefcase, ChartCandlestick, ChartGantt, Check, CheckCheck, ChevronDown, CircleCheck, Clock,
     Columns2, Cuboid, Database, FileText, Flame, FlaskConical, GitBranch, Globe, Handshake, IconNode, Landmark, LayoutDashboard, ListChecks, Lock,
     Mail, Map as MapIcon, Menu, MessagesSquare, Network, Newspaper, Pencil, Phone, Play, Radar, Rocket, Scale, ScanSearch, ScrollText, Settings,
-    Shield, ShieldCheck, Siren, SlidersHorizontal, Sparkles, SquareKanban, Stethoscope, Store, Table, Target, Telescope, Users, X, Building2, Calendar, CalendarDays, MapPin, Quote
+    Shield, ShieldCheck, Siren, SlidersHorizontal, Sparkles, SquareKanban, Stethoscope, Store, Table, Target, Telescope, Users, X, Building2, Calendar, CalendarDays, MapPin, Quote,
+    Wallet, Gauge, FileSpreadsheet
 } from "lucide";
 import { api } from "../api";
 
 const ICONS: Record<string, IconNode> = {
     ArrowRight, ArrowUpRight, Bell, BookOpen, Bot, Brain, Briefcase, ChartCandlestick, ChartGantt, Check, CheckCheck, ChevronDown, CircleCheck, Clock,
     Columns2, Cuboid, Database, FileText, Flame, FlaskConical, GitBranch, Globe, Handshake, Landmark, LayoutDashboard, ListChecks, Lock, Mail,
-    Map: MapIcon, Menu, MessagesSquare, Network, Newspaper, Pencil, Phone, Play, Radar, Rocket, Scale, ScanSearch, ScrollText, Settings, Shield,
+    Map: MapIcon, Menu, Wallet, Gauge, FileSpreadsheet, MessagesSquare, Network, Newspaper, Pencil, Phone, Play, Radar, Rocket, Scale, ScanSearch, ScrollText, Settings, Shield,
     ShieldCheck, Siren, SlidersHorizontal, Sparkles, SquareKanban, Stethoscope, Store, Table, Target, Telescope, Users, X, Building2, Calendar, CalendarDays, MapPin, Quote
 };
 
@@ -88,9 +89,9 @@ export interface Plan { id: string; name: string; price: number; currency: strin
 
 /** Same plans as the API (App\Support\Plans), shown before /api/plans answers. */
 export const PLANS_FALLBACK: Plan[] = [
-    { id: "Essentiel", name: "Essentiel", price: 79, currency: "TND", days: 30, max_users: 5, text: "Pour une petite équipe qui veut piloter au même endroit.", points: ["5 comptes", "Les 35 pages et les 7 espaces", "Guide de démarrage", "Assistance par e-mail"] },
-    { id: "Standard", name: "Standard", price: 149, currency: "TND", days: 30, max_users: 15, text: "Pour une entreprise qui pilote au quotidien.", points: ["15 comptes", "Les 35 pages et les 7 espaces", "Rôles et droits par équipe", "Journal d'audit complet"] },
-    { id: "Pro", name: "Pro", price: 390, currency: "TND", days: 30, max_users: null, text: "Pour plusieurs sites et une direction exigeante.", points: ["Comptes illimités", "Les 35 pages et les 7 espaces", "Accompagnement au démarrage", "Assistance prioritaire"] }
+    { id: "Essentiel", name: "Essentiel", price: 79, currency: "TND", days: 30, max_users: 5, text: "Pour une petite équipe qui veut piloter au même endroit.", points: ["5 comptes", "Les 38 pages et les 7 espaces", "Guide de démarrage", "Assistance par e-mail"] },
+    { id: "Standard", name: "Standard", price: 149, currency: "TND", days: 30, max_users: 15, text: "Pour une entreprise qui pilote au quotidien.", points: ["15 comptes", "Les 38 pages et les 7 espaces", "Rôles et droits par équipe", "Journal d'audit complet"] },
+    { id: "Pro", name: "Pro", price: 390, currency: "TND", days: 30, max_users: null, text: "Pour plusieurs sites et une direction exigeante.", points: ["Comptes illimités", "Les 38 pages et les 7 espaces", "Accompagnement au démarrage", "Assistance prioritaire"] }
 ];
 export const FEATURED_PLAN = "Standard";
 

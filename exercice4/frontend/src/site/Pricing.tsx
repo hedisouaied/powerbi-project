@@ -12,7 +12,7 @@ export function Pricing(): React.ReactElement {
     return (
         <>
             <PageHero tone="gold" crumbs={[["/tarifs", "Tarifs"]]} title="Des prix simples, toutes les fonctions incluses"
-                lead="Trois formules mensuelles en dinars tunisiens. Les 35 pages sont dans chacune ; seul le nombre de comptes et le niveau d'assistance changent." />
+                lead="Trois formules mensuelles en dinars tunisiens. Les 38 pages sont dans chacune ; seul le nombre de comptes et le niveau d'assistance changent." />
             <section className="sec sec-pull">
                 <div className="wrap">
                     <PlanCards plans={plans} />

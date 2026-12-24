@@ -63,7 +63,7 @@ const results = []; const ok = (name, cond, info = "") => { results.push(`${cond
         ok("mega menu: the 7 spaces", await waitFor("document.querySelectorAll('.mg-product .mg-item').length === 7"));
         await shot("02-mega-menu.png");
         await click(byText(".mg-item", "Opérations"));
-        ok("mega menu: opens the Opérations page without reloading", await waitFor("location.pathname === '/fonctionnalites/operations' && window.__noReload === 1 && document.querySelectorAll('article.story').length === 10", 30000));
+        ok("mega menu: opens the Opérations page without reloading", await waitFor("location.pathname === '/fonctionnalites/operations' && window.__noReload === 1 && document.querySelectorAll('article.story').length === 11", 30000));
         const pages = ["fonctionnalites", "fonctionnalites/pilotage", "fonctionnalites/intelligence", "fonctionnalites/simulation", "fonctionnalites/monde", "fonctionnalites/donnees", "fonctionnalites/systeme",
             "solutions", "solutions/direction", "solutions/finance", "solutions/operations", "solutions/commercial", "tarifs", "guide", "guide/creer-votre-espace", "blog", "clients", "partenaires", "contact", "a-propos"];
         const bad = [];

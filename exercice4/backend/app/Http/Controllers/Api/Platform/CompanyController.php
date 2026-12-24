@@ -34,6 +34,8 @@ class CompanyController extends Controller
             ->where('tokenable_type', User::class)
             ->selectRaw('users.company_id, max(personal_access_tokens.last_used_at) as seen')
             ->groupBy('users.company_id')->pluck('seen', 'company_id');
+        $linked = User::whereNotNull('employee_id')->selectRaw('company_id, count(*) as n')->groupBy('company_id')->pluck('n', 'company_id');
+        $reminders = DB::table('sent_reminders')->where('sent_on', '>=', now()->subDays(7)->toDateString())->selectRaw('company_id, count(*) as n')->groupBy('company_id')->pluck('n', 'company_id');
         $admins = User::where('role', Role::Admin->value)->orderBy('id')->get(['company_id', 'email'])->groupBy('company_id')->map(fn ($u) => $u->first()->email);
         $companies = Company::withCount('users')->orderBy('id')->get()->map(fn (Company $c): array => [
             'id' => $c->id,
@@ -46,6 +48,8 @@ class CompanyController extends Controller
             'demo' => $c->isDemo(),
             'users' => $c->users_count,
             'max_users' => Plans::maxUsers($c),
+            'linked' => (int) ($linked[$c->id] ?? 0),
+            'reminders_7d' => (int) ($reminders[$c->id] ?? 0),
             'admin_email' => $admins[$c->id] ?? null,
             'ends_at' => $c->subscription_ends_at?->toDateString(),
             'rows' => $rows[$c->id] ?? 0,
@@ -53,10 +57,28 @@ class CompanyController extends Controller
             'created_at' => $c->created_at?->toDateString(),
         ]);
 
-        return response()->json(['companies' => $companies, 'plans' => Company::PLANS, 'sizes' => SignupController::SIZES, 'currencies' => SignupController::CURRENCIES]);
+        return response()->json(['companies' => $companies, 'mail' => self::mailStatus(), 'plans' => Company::PLANS, 'sizes' => SignupController::SIZES, 'currencies' => SignupController::CURRENCIES]);
     }
 
     /** Creates a company and its first administrator, who gets an activation link (valid 48 hours). */
+    /**
+     * Whether e-mails really leave: 'log' only writes them to the log; brevo needs its key; smtp needs a host.
+     *
+     * @return array{driver: string, sends: bool, from: string|null}
+     */
+    public static function mailStatus(): array
+    {
+        $driver = (string) config('mail.default');
+        $sends = match ($driver) {
+            'brevo' => (string) config('services.brevo.key') !== '',
+            'smtp' => ! in_array((string) config('mail.mailers.smtp.host'), ['', '127.0.0.1', 'localhost'], true),
+            'log', 'array' => false,
+            default => true,
+        };
+
+        return ['driver' => $driver, 'sends' => $sends, 'from' => config('mail.from.address')];
+    }
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
