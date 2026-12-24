@@ -47,7 +47,8 @@ export const NAV: Array<{ group: string; items: Array<{ id: string; label: strin
     { group: "Monde", items: [{ id: "twin", label: "Jumeau numérique 2D/3D", icon: "Cuboid", feature: "11·19" }, { id: "geo", label: "Intelligence géographique", icon: "Map", feature: "21" }] },
     { group: "Données", items: [
         { id: "explorer", label: "Explorateur de données", icon: "Table", feature: "5" }, { id: "doctor", label: "Docteur des données", icon: "Stethoscope" },
-        { id: "sources", label: "Sources de données", icon: "Database" }, { id: "datamgmt", label: "Gestion des données", icon: "Pencil" }] },
+        { id: "sources", label: "Sources de données", icon: "Database" }, { id: "datamgmt", label: "Gestion des données", icon: "Pencil" },
+        { id: "transfer", label: "Import et export", icon: "FileSpreadsheet" }] },
     { group: "Système", items: [{ id: "settings", label: "Paramètres et aide", icon: "Settings", feature: "4" }, { id: "users", label: "Utilisateurs et rôles", icon: "Shield", adminOnly: true }] }
 ];
 export const ROUTES = NAV.flatMap(g => g.items.map(i => ({ ...i, group: g.group })));
@@ -78,6 +79,8 @@ export class App {
         return !!t?.can[action] && (action === "create" || id === undefined || !t.ownRowsOnly || !!this.commentAuthors[id]?.mine);
     }
     public api: ApiClient | null = null;
+    /** Web app: fetches the feeds again (after an import) and redraws. */
+    public reloadData: (() => Promise<void>) | null = null;
     /** Web app: the page to open first (from the URL), and a callback on every page change (updates the URL and title). */
     public initialRoute: string | null = null;
     public onRoute: ((route: string) => void) | null = null;

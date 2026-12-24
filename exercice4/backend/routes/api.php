@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FeedController;
+use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\Platform\AdminController;
 use App\Http\Controllers\Api\Platform\AuthController as PlatformAuthController;
 use App\Http\Controllers\Api\Platform\CompanyController;
@@ -78,4 +79,5 @@ Route::middleware(['auth:sanctum', 'company'])->group(function () {
     Route::post('/tables/{table}', [RecordController::class, 'store'])->name('records.store');
     Route::patch('/tables/{table}/{id}', [RecordController::class, 'update'])->name('records.update');
     Route::delete('/tables/{table}/{id}', [RecordController::class, 'destroy'])->name('records.destroy');
+    Route::post('/import/{table}', [ImportController::class, 'store'])->middleware('throttle:30,1')->name('import.store');
 });

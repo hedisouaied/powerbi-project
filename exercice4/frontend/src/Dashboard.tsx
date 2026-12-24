@@ -51,6 +51,14 @@ export function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => vo
         const onPop = (): void => { const r = routeFromUrl() ?? "command"; if (r !== app.s.route) { app.go(r); } };
         window.addEventListener("popstate", onPop);
         app.api = api;
+        app.reloadData = async (): Promise<void> => {
+            const f = await api<FeedsResponse>("/feeds");
+            const d = emptyDataset(); const sizes: Record<string, number> = {};
+            TABLES.forEach(t => { d[t] = decode(f.feeds[t]); sizes[t] = f.feeds[t]?.r?.length ?? 0; });
+            app.feedSizes = sizes; app.commentAuthors = { ...f.comment_authors };
+            app.store.ws = {}; // the saved edits are in the new feeds
+            app.setData(d); app.render();
+        };
         app.exporter = async (fileName: string, text: string): Promise<boolean> => {
             const url = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }));
             const a = document.createElement("a"); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
