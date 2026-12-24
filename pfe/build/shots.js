@@ -12,7 +12,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PAGES = { command: "command", warroom: "warroom", terminal: "terminal", synthesis: "synthesis", risk: "risk", forecast: "forecast", network: "network", geo: "geo", explorer: "explorer",
     doctor: "doctor", tasks: "tasks", calendar: "calendar", approvals: "approvals", projects: "projects", missions: "missions", decisions: "decisions", collab: "collab", audit: "audit",
     datamgmt: "datamgmt", users: "users", settings: "settings", queue: "queue", notifications: "notifications", assistant: "assistant", detective: "detective", rootcause: "rootcause",
-    whatif: "whatif", crisis: "crisis", sandbox: "sandbox", compare: "compare", sources: "sources" };
+    whatif: "whatif", crisis: "crisis", sandbox: "sandbox", compare: "compare", sources: "sources", cash: "cash", team: "team", transfer: "transfer", twin: "twin" };
 const keep = Object.fromEntries(["missions", "projects", "tasks", "decisions", "approval_requests", "collaboration_comments", "customers", "activity_log", "departments", "calendar_events"].map(t => [t, ids(t)]));
 // runs before the page's own scripts
 const inject = theme => `(() => { const keep = ${JSON.stringify(keep)}; const f = window.fetch;
@@ -53,6 +53,10 @@ const inject = theme => `(() => { const keep = ${JSON.stringify(keep)}; const f 
     if (want("f-datamgmt-edit")) { await go("datamgmt"); await clk(".mc-table tbody tr"); await shot("f-datamgmt-edit"); }
     if (want("f-datamgmt-journal")) { await go("datamgmt"); await js("(() => { const s = document.querySelector('.mc-dm-bar select'); s.value = 'activity_log'; s.dispatchEvent(new Event('change')); })()"); await sleep(1200); await shot("f-datamgmt-journal"); }
     if (want("f-users-new")) { await go("users"); await clk(".mc-btn", "Nouvel utilisateur"); await shot("f-users-new"); }
+    if (want("f-twin-3d")) { await go("twin"); await clk("button, .mc-tab, [role=tab]", "Environnement 3D"); await sleep(3500); await shot("f-twin-3d"); }
+    if (want("f-projects-detail")) { await go("projects"); await clk(".mc-table tbody tr, .mc-ledger-row, .mc-row"); await sleep(800); await shot("f-projects-detail"); }
+    if (want("f-import-preview")) { await go("transfer"); await js(`(() => { const s = [...document.querySelectorAll("select")].find(x => [...x.options].some(o => o.value === "customers")); s.value = "customers"; s.dispatchEvent(new Event("change", { bubbles: true })); })()`); await sleep(900);
+        await js(`(() => { const i = document.querySelector(".mc-xfer-input"); const dt = new DataTransfer(); dt.items.add(new File(["customer_id;customer_name;customer_segment;industry;region;acquisition_date;customer_status;annual_contract_value_tnd\\nC9001;Pharmacie Ennour;PME;Santé;Sousse;15/03/2026;Actif;\\\"12 500,50\\\"\\nC9002;Atelier Carthage;Grand compte;Industrie;Tunis;2026-04-02;actif;48000\\nC9003;Boulangerie Yasmine;PME;Commerce;Nabeul;31/02/2026;Inconnu;abc"], "clients.csv", { type: "text/csv" })); i.files = dt.files; i.dispatchEvent(new Event("change")); })()`); await sleep(2000); await js("(() => { const t = [...document.querySelectorAll(\".mc-card, .mc-panel, section\")].find(x => /4\\./.test(x.textContent.slice(0, 40))) || document.querySelector(\".mc-xfer-map\"); t && t.scrollIntoView({ block: \"start\" }); return !!t; })()"); await sleep(700); await shot("f-import-preview"); }
     if (want("f-theme-sombre")) { await theme("dark"); await go("command"); await shot("f-theme-sombre"); await theme("light"); }
     await size(820, 1180, 1.5); if (want("tablet-01-dashboard")) { await go("command"); await shot("tablet-01-dashboard"); }
     await size(390, 844, 2); await go("command"); await shot("phone-01-dashboard"); await clk(".mc-menu-btn"); await shot("phone-02-menu"); await go("tasks"); await shot("phone-03-tasks");

@@ -3,7 +3,7 @@
     "Bonjour à toutes et à tous. Je remercie les membres du jury d'être présents aujourd'hui. Je m'appelle Hedi Souaied, en Licence Développement des Systèmes d'Information à l'ISET de Sousse. J'ai réalisé ce projet au sein de [Entreprise], avec l'encadrement de [Encadrant universitaire] et de [Encadrant professionnel], que je remercie. Je vais vous présenter Mission Control, une plateforme web de pilotage et de gestion d'entreprise."
   ],
   "2": [
-    "Ma présentation suit six parties : le contexte et le problème, l'analyse et la conception, la réalisation, puis la plateforme et son site public, et enfin les tests et la mise en ligne. Je terminerai par une démonstration et un bilan."
+    "Ma présentation suit six parties : le contexte et le problème, l'analyse et la conception, la réalisation, puis la plateforme, son site public et les retours de mon encadrant, et enfin les tests et la mise en ligne. Je terminerai par une démonstration et un bilan."
   ],
   "3": [
     "Dans beaucoup d'entreprises, le suivi de l'activité est réparti entre plusieurs documents et outils, tenus séparément par chaque service. Cela pose six problèmes. Un même chiffre existe en plusieurs versions. Il n'y a pas de droits : un document est modifiable par tous, ou par personne. La saisie est libre, donc un même statut s'écrit de plusieurs façons et fausse les calculs. Les indicateurs sont calculés à la main. On ne sait pas qui a modifié quoi. Et rien n'est confortable sur un téléphone.",
@@ -13,10 +13,10 @@
     "J'ai d'abord étudié les solutions existantes. Les tableurs sont simples, mais sans droits ni validation. Les outils de reporting montrent de beaux graphiques, mais on ne peut pas agir. Les ERP couvrent tout, mais ils sont lourds et coûteux pour ce besoin. Les outils comme Trello gèrent bien les tâches, mais pas les ventes ni les risques. Aucun ne réunit le suivi, l'action et les droits par rôle."
   ],
   "5": [
-    "J'ai donc développé Mission Control. Retenez quatre chiffres : 35 modules d'analyse, 32 tables reliées, 3 rôles et 67 colonnes qui n'acceptent que des valeurs prévues. On consulte, on agit et on contrôle au même endroit. Les données affichées sont de simples données de démonstration."
+    "J'ai donc développé Mission Control. Retenez quatre chiffres : 38 pages, 32 tables reliées, 3 rôles et 67 colonnes qui n'acceptent que des valeurs prévues. On consulte, on agit et on contrôle au même endroit. Les données affichées sont de simples données de démonstration."
   ],
   "6": [
-    "Pour organiser le travail, j'ai choisi la méthode Scrum, car les besoins se sont précisés au fil des démonstrations. Le backlog contient 36 récits utilisateur, répartis en sept sprints de deux semaines : les comptes, les données et l'API, le tableau de bord, les opérations, les rôles, la qualité, et enfin la plateforme. Chaque sprint s'est terminé par une revue. La conception est faite en UML."
+    "Pour organiser le travail, j'ai choisi la méthode Scrum, car les besoins se sont précisés au fil des démonstrations. Le backlog contient 46 récits utilisateur, répartis en huit sprints de deux semaines : les comptes, les données et l'API, le tableau de bord, les opérations, les rôles, la qualité, la plateforme, et enfin les améliorations demandées par mon encadrant. Chaque sprint s'est terminé par une revue. La conception est faite en UML."
   ],
   "7": [
     "L'application distingue trois rôles, comme un escalier. L'analyste gère le quotidien : les tâches, le calendrier, les approbations, les incidents. Le responsable peut faire la même chose, et il gère en plus les clients, les commandes et les projets. L'administrateur ajoute les employés, les départements et les comptes. Deux règles complètent ces droits : un commentaire n'est modifiable que par son auteur ou par l'administrateur, et le journal d'activité ne peut pas être modifié."
@@ -46,7 +46,7 @@
     "Le dernier sprint a transformé l'application en une plateforme vendue par abonnement. Plusieurs entreprises y travaillent, chacune dans son propre espace. Toutes partagent la même base de données, mais chaque ligne porte le numéro de son entreprise. Chaque lecture passe par une classe, Tenant, qui ajoute ce filtre, et les clés composites empêchent une ligne de désigner la ligne d'une autre entreprise. L'entreprise vient toujours du compte connecté, jamais de la requête. Une nouvelle entreprise démarre vide, avec un guide « Démarrer »."
   ],
   "16": [
-    "Pour faire connaître le produit, j'ai créé un site public. Il présente chaque espace et chacune des 35 fonctionnalités avec une capture de l'application, des pages par métier, un guide, un blog, et une vidéo de démonstration. Il y a trois formules payantes, sans essai gratuit : Essentiel à 79 dinars par mois pour 5 comptes, Standard à 149 dinars pour 15 comptes, et Pro à 390 dinars sans limite. Les clients et partenaires affichés sont des exemples, signalés comme tels."
+    "Pour faire connaître le produit, j'ai créé un site public. Il présente chaque espace et chacune des 38 fonctionnalités avec une capture de l'application, des pages par métier, un guide, un blog, et une vidéo de démonstration. Il y a trois formules payantes, sans essai gratuit : Essentiel à 79 dinars par mois pour 5 comptes, Standard à 149 dinars pour 15 comptes, et Pro à 390 dinars sans limite. Les clients et partenaires affichés sont des exemples, signalés comme tels."
   ],
   "17": [
     "L'inscription se fait en trois étapes. On choisit une formule et on remplit le formulaire. On paie par carte : en démonstration, une passerelle de test accepte la carte 4242 et refuse la carte 0002 en affichant le motif. Une fois le paiement accepté, l'entreprise et son administrateur sont créés, et la personne arrive directement dans son espace. Stripe, en mode test, est prêt pour la production."
@@ -55,12 +55,19 @@
     "Enfin, l'équipe de la plateforme dispose d'un back office. Elle y suit les inscriptions et les paiements, crée des entreprises et envoie un lien d'activation, change une formule, suspend une entreprise, publie les articles du blog, gère les partenaires et les clients, et lit les messages du formulaire de contact. Chaque action est inscrite dans un journal. Important : le back office ne voit jamais les données d'une entreprise, seulement ses nombres de comptes et de lignes."
   ],
   "19": [
-    "Pour vérifier la qualité, j'ai mis en place 219 contrôles automatiques, répartis en six suites. La première teste l'API avec PHPUnit : 61 tests et 471 assertions. Les cinq autres pilotent un vrai navigateur Chrome, comme le ferait un utilisateur ; l'une d'elles parcourt tout le site, s'inscrit, paie avec une carte refusée puis acceptée, et teste le back office. Tous ces contrôles réussissent."
+    "Après une première démonstration, mon encadrant a relu chaque page comme le ferait un dirigeant de PME. J'ai retenu onze de ses propositions, réalisées dans un huitième sprint.",
+    "D'abord, chaque chiffre s'explique. Sur le campus, la couleur d'un bâtiment dépend des incidents critiques, rouge dès trois, et sa hauteur ajoute les tâches en retard ; sous la note de santé, un bloc « Pourquoi pas 100 % » donne les points perdus et leur cause. Ensuite, l'argent se suit : la page Trésorerie montre qui doit de l'argent, depuis quand, et les trois prochains mois, et chaque projet est suivi par ses dépenses réelles, avec une prévision du coût à la fin."
   ],
   "20": [
-    "La livraison suit cinq étapes : tester, versionner avec Git, construire l'image Docker, mettre en ligne sur Railway, puis vérifier sur l'adresse publique. Une nouvelle version n'écrase pas les données des utilisateurs. Les mots de passe et les clés ne sont jamais dans le code."
+    "Trois outils du quotidien complètent ce sprint. On peut importer un fichier Excel ou CSV : chaque ligne est vérifiée avant l'envoi, puis par le serveur, et le fichier est enregistré en entier ou pas du tout. Un administrateur peut lier un compte à un employé et le limiter à son département : ce compte ne voit et ne modifie que les données de ce département, et c'est le serveur qui le vérifie. Enfin, chaque matin, l'application envoie par e-mail les échéances du lendemain, les retards et les approbations en attente, prévient le chef de département après trois jours de retard, et envoie un résumé le lundi."
   ],
   "21": [
+    "Pour vérifier la qualité, j'ai mis en place 247 contrôles automatiques, répartis en six suites. La première teste l'API avec PHPUnit : 84 tests et 568 assertions. Les cinq autres pilotent un vrai navigateur Chrome, comme le ferait un utilisateur ; l'une d'elles parcourt tout le site, s'inscrit, paie avec une carte refusée puis acceptée, et teste le back office. Tous ces contrôles réussissent."
+  ],
+  "22": [
+    "La livraison suit cinq étapes : tester, versionner avec Git, construire l'image Docker, mettre en ligne sur Railway, puis vérifier sur l'adresse publique. Une nouvelle version n'écrase pas les données des utilisateurs. Les mots de passe et les clés ne sont jamais dans le code."
+  ],
+  "23": [
     "Je vous propose maintenant de voir l'application en direct.",
     "À dire pendant les six étapes :",
     "1. Filtrer : « Je choisis une autre période, puis un département : tous les chiffres changent. »",
@@ -70,23 +77,23 @@
     "5. Comparer : « Je me connecte maintenant comme analyste : les clients sont en lecture seule. »",
     "6. S'abonner : « Depuis le site, je choisis une formule et je paie avec la carte de test : mon entreprise est créée, vide. Dans le back office, je retrouve l'inscription payée. »"
   ],
-  "22": [
-    "Pour conclure, l'application répond aux problèmes de départ : une source unique, des droits par rôle, des indicateurs automatiques et une trace de chaque modification. Elle accueille plusieurs entreprises, se vend en ligne, et elle est testée et en ligne.",
-    "Ce projet m'a appris à modéliser avec UML, à sécuriser une API, à construire une interface React, à séparer les données de plusieurs clients et à automatiser les tests. Pour la suite, j'aimerais activer le paiement réel et les factures, l'envoi des e-mails, l'import et l'export Excel, et la double authentification."
-  ],
-  "23": [
-    "Je vous remercie de votre attention. Je suis à votre disposition pour répondre à vos questions."
-  ],
   "24": [
-    "Ce diagramme montre les cinq acteurs. Le visiteur consulte le site, s'abonne et se connecte. Le responsable hérite des droits de l'analyste, et l'administrateur hérite de ceux du responsable. L'administrateur de la plateforme gère les entreprises et le site, sans accès à leurs données."
+    "Pour conclure, l'application répond aux problèmes de départ : une source unique, des droits par rôle, des indicateurs automatiques et une trace de chaque modification. Elle accueille plusieurs entreprises, se vend en ligne, et elle est testée et en ligne.",
+    "Ce projet m'a appris à modéliser avec UML, à sécuriser une API, à construire une interface React, à séparer les données de plusieurs clients et à automatiser les tests. Pour la suite, j'aimerais activer le paiement réel et les factures, l'envoi réel des e-mails en ligne, l'import depuis un logiciel de comptabilité, et la double authentification."
   ],
   "25": [
-    "Voici les principales entités. La relation entre la commande et ses lignes est une composition : une ligne n'existe pas sans sa commande."
+    "Je vous remercie de votre attention. Je suis à votre disposition pour répondre à vos questions."
   ],
   "26": [
-    "Ce diagramme détaille l'inscription. Le formulaire est gardé, chiffré, avec le paiement en attente. L'entreprise n'est créée que lorsque la carte est acceptée ; une carte refusée affiche son motif et le visiteur peut réessayer."
+    "Ce diagramme montre les cinq acteurs. Le visiteur consulte le site, s'abonne et se connecte. Le responsable hérite des droits de l'analyste, et l'administrateur hérite de ceux du responsable. L'administrateur de la plateforme gère les entreprises et le site, sans accès à leurs données."
   ],
   "27": [
+    "Voici les principales entités. La relation entre la commande et ses lignes est une composition : une ligne n'existe pas sans sa commande."
+  ],
+  "28": [
+    "Ce diagramme détaille l'inscription. Le formulaire est gardé, chiffré, avec le paiement en attente. L'entreprise n'est créée que lorsque la carte est acceptée ; une carte refusée affiche son motif et le visiteur peut réessayer."
+  ],
+  "29": [
     "Ce diagramme détaille la modification d'un client : le rôle est vérifié, puis la valeur, puis les clés étrangères. Ensuite, la modification est enregistrée et inscrite au journal."
   ]
 }

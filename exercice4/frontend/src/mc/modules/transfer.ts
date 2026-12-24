@@ -164,7 +164,7 @@ export function convert(col: SchemaColumn, raw: Cell): { value?: string | number
         }
         const str = String(s), fr = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?:[ T](\d{1,2}):(\d{2}))?/.exec(str), iso = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(str);
         const parts = fr ? [fr[3], pad(+fr[2]), pad(+fr[1]), fr[4] ? pad(+fr[4]) : "00", fr[5] ?? "00"] : iso ? [iso[1], iso[2], iso[3], iso[4] ?? "00", iso[5] ?? "00"] : null;
-        if (!parts || +parts[1] < 1 || +parts[1] > 12 || +parts[2] < 1 || +parts[2] > 31) { return { error: `« ${str} » n'est pas une date (AAAA-MM-JJ ou JJ/MM/AAAA)` }; }
+        if (!parts || +parts[1] < 1 || +parts[1] > 12 || +parts[2] < 1 || +parts[2] > new Date(Date.UTC(+parts[0], +parts[1], 0)).getUTCDate()) { return { error: `« ${str} » n'est pas une date (AAAA-MM-JJ ou JJ/MM/AAAA)` }; }
         return { value: col.type === "D" ? `${parts[0]}-${parts[1]}-${parts[2]}` : `${parts[0]}-${parts[1]}-${parts[2]} ${parts[3]}:${parts[4]}` };
     }
     if (NUMERIC.includes(col.type)) {

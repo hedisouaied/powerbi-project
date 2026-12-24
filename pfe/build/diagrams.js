@@ -543,6 +543,83 @@ E --> F["Tenant::table() ajoute « company_id = entreprise »"]
 F --> G{"Écriture ?"}
 G -- "Oui" --> H["Tenant::stamp() ajoute company_id à la ligne"] --> I
 G -- "Non" --> I["Réponse limitée aux lignes de l'entreprise"] --> Z(["Fin"])`;
+// ---------------------------------------------------------------- sprint 8
+UC["uc-s8"] = {
+    system: "Sprint 8 — Pilotage fiable, finances, équipe, import et rappels",
+    actors: [{ id: "an", label: "Analyste" }, { id: "ma", label: "Responsable" }, { id: "ad", label: "Administrateur" }, { id: "sy", label: "Planificateur (tâche planifiée)", side: "right" }, { id: "pa", label: "Administrateur de la plateforme", side: "right" }],
+    gen: [["ma", "an"], ["ad", "ma"]],
+    uses: [
+        { id: "why", label: "Comprendre la note de santé" }, { id: "campus", label: "Repérer les problèmes sur le campus" }, { id: "prj", label: "Suivre le coût réel et l'avancement des projets" },
+        { id: "cash", label: "Suivre la trésorerie et les créances" }, { id: "team", label: "Suivre la charge de l'équipe" }, { id: "imp", label: "Importer un fichier Excel ou CSV" },
+        { id: "chk", label: "Vérifier chaque ligne" }, { id: "exp", label: "Exporter une table" }, { id: "link", label: "Lier un compte à un employé et à son département" },
+        { id: "mail", label: "Envoyer les rappels et le résumé du lundi", col: 1 }, { id: "esc", label: "Prévenir le chef de département", col: 1 }, { id: "bo", label: "Voir si les e-mails partent", col: 1 }
+    ],
+    links: [["an", "why"], ["an", "campus"], ["an", "team"], ["an", "exp"], ["ma", "prj"], ["ma", "cash"], ["ma", "imp"], ["ad", "link"], ["sy", "mail"], ["pa", "bo"]],
+    rels: [{ from: "imp", to: "chk", type: "include" }, { from: "esc", to: "mail", type: "extend" }]
+};
+M["class-s8"] = `classDiagram
+direction LR
+class User { +id: bigint +company_id: bigint +role: Role +employee_id: string +department_only: bool +email_reminders: bool }
+class Employee { +employee_id: string +employee_name: string +department_id: string +job_title: string }
+class Department { +department_id: string +department_name: string }
+class SentReminder { +user_id: bigint +kind: string +ref: string +sent_on: date }
+class Project { +project_id: string +approved_budget_tnd: decimal +completion_percent: decimal +planned_end_date: date +original_end_date: date +status_reason: string }
+class Expense { +expense_id: string +amount_tnd: decimal +department_id: string +project_id: string }
+class DepartmentScope { +for(user) string +filterFeeds(feeds) array +authorizeWrite(user, table, row) }
+User "0..1" -- "0..1" Employee : est lié à
+Employee "*" -- "1" Department : appartient à
+User "1" -- "*" SentReminder : a reçu
+Project "1" -- "*" Expense : dépenses réelles
+DepartmentScope ..> User
+DepartmentScope ..> Department`;
+M["seq-s8"] = `sequenceDiagram
+autonumber
+actor R as Responsable
+participant UI as Import et export (React)
+participant API as ImportController
+participant DB as MySQL
+R->>UI: Choisit la table, le mode et dépose le fichier
+UI->>UI: Lit le classeur Excel ou le CSV, fait correspondre les colonnes
+UI->>UI: Convertit et vérifie chaque ligne (dates, nombres, valeurs permises, références)
+alt Une ligne au moins est fausse
+  UI-->>R: Lignes à corriger, bouton désactivé
+else Toutes les lignes sont justes
+  R->>UI: Importer
+  UI->>API: POST /api/import/{table} (mode, lignes)
+  API->>API: Mêmes règles qu'un enregistrement, droits et département
+  alt Erreur sur une ligne
+    API-->>UI: 422 et la liste des lignes fausses
+  else Fichier correct
+    API->>DB: Transaction : INSERT ou UPDATE de toutes les lignes
+    API->>DB: Une ligne dans activity_log
+    API-->>UI: N créées, M mises à jour
+    UI->>API: GET /api/feeds (données à jour)
+  end
+end`;
+M["state-s8"] = `stateDiagram-v2
+direction LR
+[*] --> Prevue : tâche ouverte
+Prevue: Prévue
+Demain: Échéance demain
+Retard: En retard
+Escalade: Signalée au chef de département
+Prevue --> Demain : la veille, rappel au responsable de la tâche
+Demain --> Retard : échéance dépassée, rappel
+Retard --> Escalade : 3 jours de retard, e-mail au chef
+Demain --> [*] : tâche terminée
+Retard --> [*] : tâche terminée
+Escalade --> [*] : tâche terminée`;
+M["act-s8"] = `flowchart TD
+A(["Requête d'un compte connecté"]) --> B{"Administrateur ?"}
+B -- "Oui" --> W["Toutes les lignes de l'entreprise"] --> Z
+B -- "Non" --> C{"Espace département et employé lié ?"}
+C -- "Non" --> W
+C -- "Oui" --> D["Département de l'employé lié"]
+D --> E{"Lecture ou écriture ?"}
+E -- "Lecture" --> F["Flux filtrés : seules les lignes de son département dans les tables qui ont un département"] --> Z
+E -- "Écriture" --> G{"La ligne est-elle dans son département ?"}
+G -- "Non" --> X["403 : votre compte ne peut modifier que les données de votre département"] --> Z
+G -- "Oui" --> H["Enregistrement et journal d'activité"] --> Z(["Fin"])`;
 M["deploy"] = `flowchart LR
 subgraph G["GitHub"]
   RP["Dépôt Git<br/>branche du projet"]
