@@ -3,7 +3,7 @@
 /** Right-side inspector: details, linked records, timeline and next steps for any selected entity or KPI. */
 import type { Ctx } from "../app";
 import { Row } from "../core/data";
-import { day, isOverdueTask, isRevenue, kpis, monthRange, month, sum, addDays, addMonths, monthLabel, OPEN_INCIDENT } from "../core/engine";
+import { day, isOverdueTask, projectView, isRevenue, kpis, monthRange, month, sum, addDays, addMonths, monthLabel, OPEN_INCIDENT } from "../core/engine";
 import { STATUS_TONE } from "../core/theme";
 import { btn, chip, drawer, fmt, h, icon } from "../core/ui";
 
@@ -112,8 +112,15 @@ export function inspector(c: Ctx, host: HTMLElement, sel: { type: string; id: st
     } else if (sel.type === "project") {
         const p = ix.proj.get(sel.id); title = p?.project_name ?? sel.id; ic = "ChartGantt";
         const tk = d.tasks.filter(t => t.project_id === sel.id);
-        section("Projet", kv([["Thème", p?.strategic_theme], ["Département", ix.deptName(p?.department_id)], ["Responsable", ix.empName(p?.project_owner_id)], ["Statut", st(p?.project_status)], ["Début", fmt.date(p?.start_date)], ["Fin prévue", fmt.date(p?.planned_end_date)], ["Budget", fmt.money(p?.approved_budget_tnd)], ["Avancement", fmt.pct(p?.completion_percent, 0)]]));
-        section("Tâches", list(tk, t => t.task_title, t => `${t.task_status} · ${t.priority}${isOverdueTask(t, ix.ref) ? " · OVERDUE" : ""}`, t => c.select("task", t.task_id)));
+        section("Projet", kv([["Thème", p?.strategic_theme], ["Département", ix.deptName(p?.department_id)], ["Responsable", ix.empName(p?.project_owner_id)], ["Statut", st(p?.project_status)], ["Début", fmt.date(p?.start_date)], ["Fin prévue", fmt.date(p?.planned_end_date)], ...(p?.original_end_date ? [["Échéance initiale", fmt.date(p.original_end_date)] as [string, string]] : []), ["Budget", fmt.money(p?.approved_budget_tnd)], ["Avancement", fmt.pct(p?.completion_percent, 0)]]));
+        if (p) {
+            const v = projectView(ix, p);
+            section("Coûts et plan", kv([["Dépensé", `${fmt.money(v.spent)}${v.spentShare === null ? "" : ` (${fmt.pct(v.spentShare, 0)} du budget)`}`], ["Prévision à la fin", v.forecast === null ? "—" : fmt.money(v.forecast)], ["Prévu à ce jour", v.planned === null ? "—" : fmt.pct(v.planned, 0)], ...(p.status_reason ? [["Raison", p.status_reason] as [string, string]] : [])]));
+            if (v.signals.length) { section("Signaux", h("div", "mc-row-gap mc-wrap", ...v.signals.map(s2 => chip(s2.text, s2.tone, s2.why)))); }
+            const ex = d.expenses.filter(e => e.project_id === p.project_id).sort((a, b) => String(b.expense_date).localeCompare(String(a.expense_date)));
+            if (ex.length) { section("Dépenses du projet", list(ex, e => `${e.expense_category} · ${fmt.money(e.amount_tnd)}`, e => `${fmt.date(e.expense_date)} · ${e.approval_status}`)); }
+        }
+        section("Tâches", list(tk, t => t.task_title, t => `${t.task_status} · ${t.priority}${isOverdueTask(t, ix.ref) ? " · en retard" : ""}`, t => c.select("task", t.task_id)));
         if (p && c.app.can("projects", "update")) { section("Actions", h("div", "mc-row-gap", btn("Modifier le projet", { small: true, icon: "Pencil", onClick: () => { c.s.selection = null; c.s.m["crud:projects"] = { id: sel.id, v: {}, init: {}, err: {} }; c.go("projects"); } }))); }
         section("Événements liés", list(d.calendar_events.filter(ev => ev.related_project_id === sel.id), ev => ev.event_title, ev => fmt.date(ev.start_datetime)));
     } else if (sel.type === "task") {

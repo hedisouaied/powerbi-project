@@ -6,7 +6,7 @@
  */
 import type { Ctx } from "../app";
 import { Row } from "../core/data";
-import { addDays, addMonths, CalEvent, conflicts, day, daysBetween, expandEvents, groupBy, isAtRiskProject, isOverdueTask, missionQueue, month, monthLabel, QueueItem } from "../core/engine";
+import { addDays, addMonths, CalEvent, conflicts, day, daysBetween, expandEvents, groupBy, isAtRiskProject, isOverdueTask, missionQueue, month, monthLabel, NEEDS_REASON, projectView, QueueItem } from "../core/engine";
 import { STATUS_TONE } from "../core/theme";
 import { askDelete, CrudSpec, deleteModal, formModal, openForm, readOnlyHint, rowActions } from "./crud";
 import { bar, btn, card, chip, dataTable, drawer, empty, fmt, formGrid, h, icon, iconBtn, input, named, modal, newTableState, ring, select, sessionTag, tabs, TableState } from "../core/ui";
@@ -202,7 +202,15 @@ function projectSpec(c: Ctx): CrudSpec {
             { key: "department_id", label: "Département", kind: "list", options: c.d.departments.map(d => ({ value: d.department_id, label: d.department_name })) },
             { key: "project_owner_id", label: "Responsable", kind: "list", options: c.d.employees.map(e => ({ value: e.employee_id, label: e.employee_name })) },
             { key: "start_date", label: "Début", kind: "date" }, { key: "planned_end_date", label: "Fin prévue", kind: "date" },
-            { key: "approved_budget_tnd", label: "Budget approuvé (TND)", kind: "number" }, { key: "completion_percent", label: "Avancement (%)", kind: "percent" }]
+            { key: "approved_budget_tnd", label: "Budget approuvé (TND)", kind: "number" }, { key: "completion_percent", label: "Avancement (%)", kind: "percent" },
+            { key: "original_end_date", label: "Échéance initiale (remplie seule quand la fin prévue recule)", kind: "date", optional: true },
+            { key: "status_reason", label: "Raison (obligatoire si à risque ou en pause)", kind: "text", wide: true, optional: true }],
+        check: v => (NEEDS_REASON.has(v.project_status) && !v.status_reason.trim() ? { status_reason: "Indiquez pourquoi le projet est à risque ou en pause" } : {}),
+        // the first deadline is kept the first time the planned end moves later
+        finish: (values, row) => {
+            const before = row?.planned_end_date ? day(row.planned_end_date) : "";
+            if (row && values.planned_end_date && before && String(values.planned_end_date) > before && !row.original_end_date && !values.original_end_date) { values.original_end_date = before; }
+        }
     };
 }
 /** A project that still has tasks cannot be deleted (foreign key): say so and offer to open those tasks. */
@@ -217,6 +225,19 @@ export function projects(c: Ctx, el: HTMLElement): void {
     const rows = c.d.projects.filter(p => !c.ec.dept || p.department_id === c.ec.dept);
     title(el, "Portefeuille de projets", "Diagramme de Gantt, budget, avancement, responsables et signaux de risque (statut À risque, ou fin prévue dépassée sans être terminé).", sessionTag(c.persisted), c.app.can("projects", "create") ? btn("Nouveau projet", { icon: "Plus", kind: "primary", onClick: () => openForm(c, "projects") }) : null);
     const ro = readOnlyHint(c, "projects"); if (ro) { el.appendChild(ro); }
+    // portfolio summary: budget, real spending, projects behind, money at risk, paused projects
+    const views = new Map(rows.map(p => [p.project_id, projectView(c.ix, p)]));
+    const vs = Array.from(views.values()), budget = vs.reduce((a, v) => a + (v.p.approved_budget_tnd || 0), 0), spent = vs.reduce((a, v) => a + v.spent, 0);
+    const behind = vs.filter(v => isAtRiskProject(v.p, c.ix.ref) || v.signals.some(s2 => s2.text === "En retard sur le plan"));
+    const atRisk = vs.reduce((a, v) => a + (v.cost ? Math.max(0, (v.forecast ?? v.spent) - (v.p.approved_budget_tnd || 0)) : 0), 0);
+    const paused = vs.filter(v => v.paused);
+    const stat = (value: string, label: string, sub: string, toneC = ""): HTMLElement => h("div", "mc-stat-card", h("b", toneC ? `mc-tone-${toneC}` : null, value), h("span", null, label), h("span", "mc-small mc-muted", sub));
+    el.appendChild(h("div", "mc-strip",
+        stat(fmt.compact(budget), "Budget total", `${rows.length} projets`),
+        stat(fmt.compact(spent), "Dépensé", budget ? `${fmt.pct(spent / budget, 0)} du budget · dépenses rattachées aux projets` : "dépenses rattachées aux projets"),
+        stat(String(behind.length), "En retard", behind.map(v => v.p.project_name).slice(0, 2).join(" · ") || "aucun", behind.length ? "bad" : ""),
+        stat(fmt.compact(atRisk), "Dépassement prévu", atRisk ? "au rythme actuel des dépenses" : "aucun dépassement prévu", atRisk ? "bad" : ""),
+        stat(String(paused.length), "En pause", paused.map(v => v.p.project_name).join(" · ") || "aucun", paused.length ? "warn" : "")));
     const min = rows.reduce((m, p) => (p.start_date < m ? p.start_date : m), "9999"), max = rows.reduce((m, p) => (p.planned_end_date > m ? p.planned_end_date : m), c.ix.ref);
     const span = Math.max(1, daysBetween(min, max));
     const pos = (iso: string): number => (daysBetween(min, iso) / span) * 100;
@@ -225,25 +246,30 @@ export function projects(c: Ctx, el: HTMLElement): void {
     const axis = h("div", "mc-gantt-axis"); const all = months.length ? monthRangeSafe(months[0], months[months.length - 1]) : []; const every = Math.max(1, Math.ceil(all.length / (window.innerWidth > 1700 ? 8 : 5))); all.filter((_, i) => i % every === 0).forEach(m => { const x = pos(m + "-01"); if (x >= 0 && x <= 100) { axis.appendChild(h("span", { style: { left: `${x}%` } }, monthLabel(m))); } });
     const gantt = h("div", "mc-gantt", axis);
     rows.slice().sort((a, b) => a.start_date.localeCompare(b.start_date)).forEach(p => {
-        const risk = isAtRiskProject(p, c.ix.ref), tasks = c.d.tasks.filter(t => t.project_id === p.project_id), inc = c.d.incidents.filter(i => i.department_id === p.department_id && (i.incident_status === "Ouvert" || i.incident_status === "En investigation"));
+        const v = views.get(p.project_id)!, risk = isAtRiskProject(p, c.ix.ref), tasks = c.d.tasks.filter(t => t.project_id === p.project_id), inc = c.d.incidents.filter(i => i.department_id === p.department_id && (i.incident_status === "Ouvert" || i.incident_status === "En investigation"));
         const row = h("div", { class: "mc-gantt-row mc-click", tabindex: 0 },
             h("div", "mc-gantt-label", h("b", null, p.project_name), h("span", "mc-small mc-muted", `${c.ix.empName(p.project_owner_id)} · ${tasks.length} tâches · ${inc.length} incidents du département`)),
-            h("div", "mc-gantt-track", h("div", { class: `mc-gantt-bar mc-tone-${risk ? "bad" : tone(p.project_status)}`, style: { left: `${pos(p.start_date)}%`, width: `${Math.max(1, pos(p.planned_end_date) - pos(p.start_date))}%` }, title: `${p.project_status} · ${fmt.pct(p.completion_percent, 0)}` }, h("div", { class: "mc-gantt-fill", style: { width: `${p.completion_percent * 100}%` } }), h("span", null, `${fmt.pct(p.completion_percent, 0)}`)), h("div", { class: "mc-gantt-today", style: { left: `${pos(c.ix.ref)}%` } }), h("div", { class: "mc-gantt-milestone", style: { left: `${pos(p.planned_end_date)}%` }, title: `Jalon : fin prévue le ${fmt.date(p.planned_end_date)}` })),
-            h("div", "mc-gantt-meta", h("div", "mc-gantt-state", chip(p.project_status, tone(p.project_status)), risk && p.project_status !== "À risque" ? chip("Fin prévue dépassée", "bad", "La fin prévue est antérieure à la date de référence et le projet n'est pas terminé") : null), h("span", "mc-small", fmt.compact(p.approved_budget_tnd))));
+            h("div", "mc-gantt-track", h("div", { class: `mc-gantt-bar mc-tone-${risk ? "bad" : tone(p.project_status)}`, style: { left: `${pos(p.start_date)}%`, width: `${Math.max(1, pos(p.planned_end_date) - pos(p.start_date))}%` }, title: `${p.project_status} · ${fmt.pct(p.completion_percent, 0)}` }, h("div", { class: "mc-gantt-fill", style: { width: `${p.completion_percent * 100}%` } }), h("span", null, `${fmt.pct(p.completion_percent, 0)}`)), h("div", { class: "mc-gantt-today", style: { left: `${pos(c.ix.ref)}%` } }), h("div", { class: "mc-gantt-milestone", style: { left: `${pos(p.planned_end_date)}%` }, title: `Jalon : fin prévue le ${fmt.date(p.planned_end_date)}` }),
+                // planned progress (where the fill should be today) and the first deadline when the date moved
+                v.planned !== null && p.project_status !== "Terminé" && p.project_status !== "Non démarré" ? h("div", { class: "mc-gantt-plan", style: { left: `${pos(p.start_date) + (pos(p.planned_end_date) - pos(p.start_date)) * v.planned}%` }, title: `Prévu à ce jour : ${fmt.pct(v.planned, 0)}` }) : null,
+                v.movedDays ? h("div", { class: "mc-gantt-first", style: { left: `${pos(p.original_end_date)}%` }, title: `Échéance initiale : ${fmt.date(p.original_end_date)}` }) : null),
+            h("div", "mc-gantt-meta", h("div", "mc-gantt-state", chip(p.project_status, tone(p.project_status), p.status_reason || undefined), risk && p.project_status !== "À risque" ? chip("Fin prévue dépassée", "bad", "La fin prévue est antérieure à la date de référence et le projet n'est pas terminé") : null, ...v.signals.filter(s2 => s2.text !== "En pause").slice(0, 1).map((s2, _i, top) => chip(v.signals.filter(x => x.text !== "En pause").length > 1 ? `${s2.text} +${v.signals.filter(x => x.text !== "En pause").length - 1}` : s2.text, s2.tone, v.signals.map(x => `${x.text} : ${x.why}`).join("\n")))), h("span", "mc-small", `${fmt.compact(v.spent)} / ${fmt.compact(p.approved_budget_tnd)}`)));
         row.onclick = (): void => c.select("project", p.project_id);
         gantt.appendChild(row);
     });
     g.body.appendChild(gantt); el.appendChild(g.el);
     const ts = c.m<TableState>("projTable", () => newTableState("approved_budget_tnd", true, 10));
-    const t = card("Tableau du portefeuille", { icon: "Table", sub: "Budget vs avancement estimé : dépensé ≈ budget × avancement (pas de colonne de coût réel dans les données)" });
+    const t = card("Tableau du portefeuille", { icon: "Table", sub: "Dépensé = dépenses rattachées au projet (hors rejetées) · prévu = part de la période déjà écoulée · prévision = dépensé ÷ avancement" });
+    const pv = (r: Row): ReturnType<typeof projectView> => views.get(r.project_id) ?? projectView(c.ix, r);
     t.body.appendChild(dataTable<Row>([
-        { key: "project_name", label: "Projet", get: r => r.project_name }, { key: "dept", label: "Dépt", get: r => c.ix.deptName(r.department_id) }, { key: "owner", label: "Responsable", get: r => c.ix.empName(r.project_owner_id) },
+        { key: "project_name", label: "Projet", get: r => r.project_name, render: r => h("div", null, h("span", null, r.project_name), r.status_reason ? h("div", "mc-small mc-muted mc-proj-why", r.status_reason) : null) }, { key: "dept", label: "Dépt", get: r => c.ix.deptName(r.department_id) }, { key: "owner", label: "Responsable", get: r => c.ix.empName(r.project_owner_id) },
         { key: "project_status", label: "Statut", get: r => r.project_status, render: r => chip(r.project_status, tone(r.project_status)) },
+        { key: "completion_percent", label: "Fait / prévu", get: r => r.completion_percent, num: true, render: r => { const v = pv(r); return h("span", v.gap !== null && v.gap <= -0.1 && r.project_status !== "Terminé" ? "mc-tone-bad" : null, `${fmt.pct(r.completion_percent, 0)} / ${v.planned === null ? "—" : fmt.pct(v.planned, 0)}`); } },
         { key: "approved_budget_tnd", label: "Budget", get: r => r.approved_budget_tnd, num: true, render: r => fmt.compact(r.approved_budget_tnd) },
-        { key: "completion_percent", label: "Terminé", get: r => r.completion_percent, num: true, render: r => fmt.pct(r.completion_percent, 0) },
-        { key: "proxy", label: "Budget × avancement", get: r => r.approved_budget_tnd * r.completion_percent, num: true, render: r => fmt.compact(r.approved_budget_tnd * r.completion_percent) },
-        { key: "planned_end_date", label: "Fin prévue", get: r => r.planned_end_date, render: r => fmt.date(r.planned_end_date) },
-        { key: "risk", label: "Signal", get: r => (isAtRiskProject(r, c.ix.ref) ? "À risque" : ""), render: r => (isAtRiskProject(r, c.ix.ref) ? chip("À risque", "bad") : "") },
+        { key: "spent", label: "Dépensé", get: r => pv(r).spent, num: true, render: r => { const v = pv(r); return h("span", v.cost === "over" ? "mc-tone-bad" : v.cost === "risk" ? "mc-tone-warn" : null, `${fmt.compact(v.spent)}${v.spentShare === null ? "" : ` · ${fmt.pct(v.spentShare, 0)}`}`); } },
+        { key: "forecast", label: "Prévision à la fin", get: r => pv(r).forecast ?? 0, num: true, render: r => { const v = pv(r); return v.forecast === null ? h("span", "mc-muted", "—") : h("span", v.cost ? "mc-tone-bad" : null, fmt.compact(v.forecast)); } },
+        { key: "planned_end_date", label: "Fin prévue", get: r => r.planned_end_date, render: r => h("div", null, fmt.date(r.planned_end_date), r.original_end_date && day(r.original_end_date) < day(r.planned_end_date) ? h("div", "mc-small mc-muted", `initiale : ${fmt.date(r.original_end_date)}`) : null) },
+        { key: "risk", label: "Signaux", get: r => pv(r).signals.length + (isAtRiskProject(r, c.ix.ref) ? 1 : 0), render: r => h("div", "mc-row-gap mc-wrap", isAtRiskProject(r, c.ix.ref) ? chip("À risque", "bad") : null, ...pv(r).signals.map(s2 => chip(s2.text, s2.tone, s2.why))) },
         ...(c.app.can("projects", "update") ? [{ key: "act", label: "Actions", get: () => "", render: (r: Row) => rowActions(c, "projects", r.project_id, () => openForm(c, "projects", r.project_id), () => askDeleteProject(c, r)) }] : [])
     ], rows, ts, () => c.rerender(), { onRow: r => c.select("project", r.project_id), id: "proj" }));
     el.appendChild(t.el);

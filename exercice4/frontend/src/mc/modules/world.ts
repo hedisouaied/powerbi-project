@@ -5,52 +5,101 @@
  *  Geographical Intelligence (21): schematic tile map of the 7 Tunisian regions present in the data — no fabricated coordinates. */
 import type { Ctx } from "../app";
 import { Row } from "../core/data";
-import { day, isRevenue, kpis, OPEN_INCIDENT, sum } from "../core/engine";
+import { critTone, day, deptProblems, isRevenue, kpis, OPEN_INCIDENT, sum, warehouseHealth } from "../core/engine";
 import { bar, btn, card, chip, fmt, h, icon, iconBtn, s, select, tabs } from "../core/ui";
 
 function title(el: HTMLElement, t: string, sub: string, ...extra: Node[]): void { el.appendChild(h("div", "mc-page-title", h("h1", null, t), h("span", "mc-muted", sub), h("div", "mc-row-gap mc-push", ...extra))); }
 
 // ------------------------------------------------------------------ 3D campus (CSS 3D)
-interface Block { id: string; kind: "Département" | "Warehouse"; label: string; x: number; y: number; w: number; d: number; hgt: number; tone: string; metric: string; onClick: () => void }
+interface Block { id: string; kind: "Département" | "Entrepôt"; label: string; line: string; sentence: string; x: number; y: number; w: number; d: number; hgt: number; tone: string; onClick: () => void }
+/** Departments: colour = open critical incidents (red from 3), height = critical incidents + late tasks.
+ *  Warehouses: colour = stock health (see warehouseHealth). */
 function blocks(c: Ctx): Block[] {
     const out: Block[] = [];
-    const deps = c.d.departments;
-    const maxEmp = Math.max(1, ...deps.map(d => c.d.employees.filter(e => e.department_id === d.department_id).length));
+    const deps = deptProblems(c.ix);
+    const maxP = Math.max(1, ...deps.map(d => d.crit + d.late));
     deps.forEach((d, i) => {
-        const emp = c.d.employees.filter(e => e.department_id === d.department_id).length;
-        const crit = c.d.incidents.filter(x => x.department_id === d.department_id && OPEN_INCIDENT.has(x.incident_status) && x.severity === "Critique").length;
-        out.push({ id: d.department_id, kind: "Département", label: d.department_name, x: (i % 4) * 92 - 138, y: Math.floor(i / 4) * 96 - 96, w: 64, d: 64, hgt: 40 + 120 * (emp / maxEmp), tone: crit > 3 ? "bad" : crit > 0 ? "warn" : "accent", metric: `${emp} personnes · ${crit} incidents critiques`, onClick: () => c.select("department", d.department_id) });
+        out.push({ id: d.id, kind: "Département", label: d.name, line: d.line, sentence: d.sentence, x: (i % 4) * 100 - 170, y: Math.floor(i / 4) * 110 - 120, w: 62, d: 62, hgt: 24 + 136 * ((d.crit + d.late) / maxP), tone: d.tone, onClick: () => c.select("department", d.id) });
     });
-    const wh = Array.from(new Set(c.d.inventory_snapshots.map(i => i.warehouse))).sort();
-    wh.forEach((w, i) => {
-        const latest = new Map<string, Row>(); c.d.inventory_snapshots.filter(x => x.warehouse === w).sort((a, b) => a.snapshot_date.localeCompare(b.snapshot_date)).forEach(x => latest.set(x.product_id, x));
-        const low = Array.from(latest.values()).filter(x => x.quantity_on_hand < x.reorder_point).length;
-        out.push({ id: w, kind: "Warehouse", label: w, x: i * 128 - 128, y: 120, w: 100, d: 50, hgt: 34, tone: low > 5 ? "warn" : "teal", metric: `${latest.size} produits · ${low} sous le point de commande`, onClick: () => { c.s.m.twinSel = `wh:${w}`; c.rerender(); } });
+    warehouseHealth(c.ix).forEach((w, i) => {
+        out.push({ id: w.name, kind: "Entrepôt", label: w.name, line: w.line, sentence: w.sentence, x: i * 128 - 150, y: 130, w: 96, d: 48, hgt: 30, tone: w.tone, onClick: () => { c.s.m.twinSel = `wh:${w.name}`; c.go("twin"); } });
     });
     return out;
+}
+/** The building that needs attention first, in one sentence (red before orange, then the most problems). */
+export function campusHeadline(c: Ctx): string {
+    const rank = (t: string): number => (t === "bad" ? 2 : t === "warn" ? 1 : 0);
+    const deps = deptProblems(c.ix).sort((a, b) => rank(b.tone) - rank(a.tone) || (b.crit + b.late) - (a.crit + a.late));
+    const top = deps[0];
+    if (!top || top.crit + top.late === 0) { return "Aucun département n'a d'incident critique ni de tâche en retard."; }
+    return `Le plus urgent — ${top.sentence}`;
+}
+/** Flat labels drawn over the scene: each sits above its roof; when it would cover another one it moves to the nearest
+ *  free place (up first, then sideways), inside the scene, with a line down to the roof. Compact labels (home page)
+ *  show the name only; the sentence is in the building's tooltip and under the campus. */
+function placeTags(scene: HTMLElement, layer: HTMLElement, tags: Array<{ b: Block; top: HTMLElement }>, compact: boolean): void {
+    if (!scene.isConnected) { return; }
+    layer.textContent = "";
+    const sr = scene.getBoundingClientRect();
+    const items = tags.map(t => { const r = t.top.getBoundingClientRect(); return { t, x: r.left + r.width / 2 - sr.left, y: r.top + r.height / 2 - sr.top }; }).sort((a, b) => b.y - a.y);
+    const placed: Array<{ l: number; r: number; t: number; b: number }> = [];
+    const free = (q: { l: number; r: number; t: number; b: number }): boolean => q.t >= 2 && q.l >= 2 && q.r <= sr.width - 2 && !placed.some(p => q.l < p.r + 4 && q.r > p.l - 4 && q.t < p.b + 3 && q.b > p.t - 3);
+    items.forEach(({ t, x, y }) => {
+        const name = compact && t.b.kind === "Entrepôt" ? t.b.label.replace(/^Entrepôt (de |d')?/i, "") : t.b.label;
+        const tag = h("div", `mc-tag mc-block-${t.b.tone}${compact ? " mc-tag-compact" : ""}`, h("b", null, h("i"), name), compact ? "" : h("span", null, t.b.line));
+        const stem = h("div", "mc-tag-stem");
+        layer.append(stem, tag);
+        const w = tag.offsetWidth, ht = tag.offsetHeight;
+        const at = (dx: number, dy: number): { l: number; r: number; t: number; b: number } => ({ l: x - w / 2 + dx, r: x + w / 2 + dx, t: y - 8 - ht + dy, b: y - 8 + dy });
+        let box = at(0, 0);
+        search: for (let d = 0; d <= 320; d += 6) {
+            for (const [dx, dy] of [[0, -d], [-d, -d / 3], [d, -d / 3], [-d, 0], [d, 0], [-d, d / 3], [d, d / 3], [0, d / 2]]) {
+                const q = at(dx, dy);
+                if (free(q)) { box = q; break search; }
+            }
+        }
+        placed.push(box);
+        tag.style.left = `${box.l}px`; tag.style.top = `${box.t}px`;
+        // the line runs from the roof to the label's nearest edge
+        const sx = Math.max(box.l + 4, Math.min(box.r - 4, x)), len = Math.hypot(sx - x, box.b - y);
+        stem.style.left = `${x}px`; stem.style.top = `${y}px`; stem.style.height = `${len}px`;
+        stem.style.transform = `rotate(${Math.atan2(-(sx - x), box.b - y)}rad)`;
+    });
+}
+function setView(world: HTMLElement, v: { rx: number; rz: number; zoom: number; px: number; py: number }, scale: number): void {
+    world.style.transform = `translate(${v.px}px, ${v.py}px) scale(${scale}) rotateX(${v.rx}deg) rotateZ(${v.rz}deg)`;
+    // the labels turn the other way so that they always face the screen
+    world.style.setProperty("--mc-rx", `${-v.rx}deg`); world.style.setProperty("--mc-rz", `${-v.rz}deg`);
 }
 export function campus(c: Ctx, host: HTMLElement, opts: { mini?: boolean } = {}): void {
     const view = c.m<{ rx: number; rz: number; zoom: number; px: number; py: number }>("campusView", () => ({ rx: 58, rz: -38, zoom: 1, px: 0, py: 0 }));
     const scene = h("div", { class: `mc-scene${opts.mini ? " mc-scene-mini" : ""}`, role: "group", "aria-label": "Campus 3D : départements et entrepôts" });
-    const world = h("div", "mc-world"); world.style.transform = `translate(${view.px}px, ${view.py}px) scale(${opts.mini ? 0.62 : view.zoom}) rotateX(${view.rx}deg) rotateZ(${view.rz}deg)`;
+    const world = h("div", "mc-world"); setView(world, opts.mini ? { rx: 58, rz: -38, zoom: 1, px: 0, py: 0 } : view, opts.mini ? 0.62 : view.zoom);
     world.appendChild(h("div", "mc-ground"));
     world.appendChild(h("div", "mc-ground-ring"));
+    const tags: Array<{ b: Block; top: HTMLElement }> = [];
+    const layer = h("div", "mc-tags");
     blocks(c).forEach(b => {
-        const el = h("button", { class: `mc-block mc-block-${b.tone}${b.kind === "Warehouse" ? " mc-block-wh" : ""}`, type: "button", style: { width: `${b.w}px`, height: `${b.d}px`, transform: `translate3d(${b.x}px, ${b.y}px, 0)` }, "aria-label": `${b.kind} ${b.label}: ${b.metric}`, title: `${b.label} · ${b.metric}` });
+        const el = h("button", { class: `mc-block mc-block-${b.tone}${b.kind === "Entrepôt" ? " mc-block-wh" : ""}`, type: "button", style: { width: `${b.w}px`, height: `${b.d}px`, transform: `translate3d(${b.x}px, ${b.y}px, 0)` }, "aria-label": b.sentence, title: b.sentence });
         const z = b.hgt;
-        el.appendChild(h("div", { class: "mc-face mc-top", style: { transform: `translateZ(${z}px)` } }, h("span", null, b.label)));
+        const top = h("div", { class: "mc-face mc-top", style: { transform: `translateZ(${z}px)` } }); el.appendChild(top);
+        tags.push({ b, top });
         [0, b.d].forEach(y => el.appendChild(h("div", { class: "mc-face mc-front", style: { height: `${z}px`, transform: "rotateX(90deg)", transformOrigin: "top", top: `${y}px` } })));
         [0, b.w].forEach(x => el.appendChild(h("div", { class: "mc-face mc-wall", style: { width: `${z}px`, transform: "rotateY(-90deg)", transformOrigin: "left", left: `${x}px` } })));
         el.onclick = (e): void => { e.stopPropagation(); b.onClick(); };
         world.appendChild(el);
     });
-    scene.appendChild(world);
+    scene.appendChild(world); scene.appendChild(layer);
+    const relayout = (): void => placeTags(scene, layer, tags, !!opts.mini);
+    window.requestAnimationFrame(relayout);
+    world.addEventListener("transitionend", relayout);
+    window.addEventListener("resize", relayout);
     if (!opts.mini) {
         let drag: { x: number; y: number; rz: number; rx: number } | null = null;
         scene.onmousedown = (e: MouseEvent): void => { drag = { x: e.clientX, y: e.clientY, rz: view.rz, rx: view.rx }; };
-        scene.onmousemove = (e: MouseEvent): void => { if (!drag) { return; } view.rz = drag.rz + (e.clientX - drag.x) * 0.4; view.rx = Math.max(20, Math.min(80, drag.rx - (e.clientY - drag.y) * 0.3)); world.style.transform = `translate(${view.px}px, ${view.py}px) scale(${view.zoom}) rotateX(${view.rx}deg) rotateZ(${view.rz}deg)`; };
+        scene.onmousemove = (e: MouseEvent): void => { if (!drag) { return; } view.rz = drag.rz + (e.clientX - drag.x) * 0.4; view.rx = Math.max(20, Math.min(80, drag.rx - (e.clientY - drag.y) * 0.3)); setView(world, view, view.zoom); relayout(); };
         scene.onmouseup = scene.onmouseleave = (): void => { drag = null; };
-        scene.onwheel = (e: WheelEvent): void => { e.preventDefault(); view.zoom = Math.max(0.5, Math.min(2.2, view.zoom - e.deltaY * 0.001)); world.style.transform = `translate(${view.px}px, ${view.py}px) scale(${view.zoom}) rotateX(${view.rx}deg) rotateZ(${view.rz}deg)`; };
+        scene.onwheel = (e: WheelEvent): void => { e.preventDefault(); view.zoom = Math.max(0.5, Math.min(2.2, view.zoom - e.deltaY * 0.001)); setView(world, view, view.zoom); relayout(); };
     }
     host.appendChild(scene);
 }
@@ -63,7 +112,7 @@ export function twin(c: Ctx, el: HTMLElement): void {
         tabs([{ id: "2d", label: "Carte des opérations 2D", icon: "Network" }, { id: "3d", label: "Environnement 3D", icon: "Cuboid" }], mode, v => { c.s.m.twinMode = v; c.rerender(); }));
     const g = h("div", "mc-grid mc-g-graph"); el.appendChild(g);
     if (mode === "3d") {
-        const cd = card("Campus 3D", { icon: "Rotate3d", sub: "Glissez pour pivoter · molette pour zoomer · cliquez sur un bâtiment · hauteur = effectif, couleur = incidents critiques, entrepôts = stock bas", actions: [
+        const cd = card("Campus 3D", { icon: "Rotate3d", sub: "Glissez pour pivoter · molette pour zoomer · cliquez sur un bâtiment · couleur = incidents critiques (rouge dès 3), hauteur = incidents critiques + tâches en retard, entrepôts = santé du stock", actions: [
             iconBtn("RotateCcw", "Pivoter à gauche", () => { view.rz -= 20; c.rerender(); }), iconBtn("RefreshCw", "Pivoter à droite", () => { view.rz += 20; c.rerender(); }),
             iconBtn("Plus", "Zoom avant", () => { view.zoom = Math.min(2.2, view.zoom + 0.15); c.rerender(); }), iconBtn("Minus", "Zoom arrière", () => { view.zoom = Math.max(0.5, view.zoom - 0.15); c.rerender(); }),
             iconBtn("ArrowLeft", "Déplacer à gauche", () => { view.px -= 40; c.rerender(); }), iconBtn("ArrowRight", "Déplacer à droite", () => { view.px += 40; c.rerender(); }),
@@ -92,8 +141,9 @@ export function twin(c: Ctx, el: HTMLElement): void {
         const node = (pos: { x: number; y: number } | undefined, label: string, kind: string, toneC: string, onClick: () => void, sub = ""): void => { if (!pos) { return; } const gg = s("g", { class: `mc-twin-node mc-fill-${toneC}`, transform: `translate(${pos.x},${pos.y})`, tabindex: "0", role: "button", "aria-label": `${kind} ${label} ${sub}` }); gg.appendChild(s("rect", { x: "-62", y: "-13", width: "124", height: "26", rx: "7" })); const t = s("text", { x: "0", y: "4", "text-anchor": "middle" }); t.textContent = label.length > 18 ? label.slice(0, 17) + "…" : label; gg.appendChild(t); const tt = s("title", {}); tt.textContent = `${kind}: ${label} ${sub}`; gg.appendChild(tt); gg.addEventListener("click", onClick); gg.addEventListener("keydown", (e: Event) => { if ((e as KeyboardEvent).key === "Enter") { onClick(); } }); svg.appendChild(gg); };
         ["Fournisseurs", "Entrepôts", "Départements", "Projets", "Régions clients"].forEach((l, i) => { const t = s("text", { x: String([70, 250, 450, 640, 820][i]), y: "20", "text-anchor": "middle", class: "mc-twin-col" }); t.textContent = l; svg.appendChild(t); });
         suppliers.forEach(sp => node(P.s.get(sp.supplier_id), sp.supplier_name, "Fournisseur", sp.risk_level === "Élevée" ? "bad" : sp.risk_level === "Moyenne" ? "warn" : "good", () => c.select("supplier", sp.supplier_id), `risque ${sp.risk_level}`));
-        whs.forEach(w => node(P.w.get(w), w, "Warehouse", "teal", () => { c.s.m.twinSel = `wh:${w}`; c.rerender(); }));
-        c.d.departments.forEach(d => { const crit = c.d.incidents.filter(x => x.department_id === d.department_id && OPEN_INCIDENT.has(x.incident_status) && x.severity === "Critique").length; node(P.d.get(d.department_id), d.department_name, "Département", crit > 3 ? "bad" : crit ? "warn" : "accent", () => c.select("department", d.department_id), `${crit} incidents critiques`); });
+        const whTone = new Map(warehouseHealth(c.ix).map(x => [x.name, x.tone]));
+        whs.forEach(w => node(P.w.get(w), w, "Entrepôt", whTone.get(w) ?? "good", () => { c.s.m.twinSel = `wh:${w}`; c.rerender(); }));
+        c.d.departments.forEach(d => { const crit = c.d.incidents.filter(x => x.department_id === d.department_id && OPEN_INCIDENT.has(x.incident_status) && x.severity === "Critique").length; node(P.d.get(d.department_id), d.department_name, "Département", critTone(crit), () => c.select("department", d.department_id), `${crit} incidents critiques`); });
         projects.forEach(pj => node(P.p.get(pj.project_id), pj.project_name, "Projet", pj.project_status === "À risque" ? "bad" : pj.project_status === "Terminé" ? "good" : "info", () => c.select("project", pj.project_id), pj.project_status));
         regions.forEach(r => node(P.r.get(r), r, "Région", "violet", () => { c.s.m.geoSel = r; c.go("geo"); }));
         cd.body.appendChild(svg);
@@ -106,7 +156,8 @@ export function twin(c: Ctx, el: HTMLElement): void {
     if (sel?.startsWith("wh:")) {
         const w = sel.slice(3); const latest = new Map<string, Row>(); c.d.inventory_snapshots.filter(x => x.warehouse === w).sort((a, b) => a.snapshot_date.localeCompare(b.snapshot_date)).forEach(x => latest.set(x.product_id, x));
         const rows = Array.from(latest.values()); const low = rows.filter(x => x.quantity_on_hand < x.reorder_point);
-        side.body.append(h("b", null, w), h("div", "mc-small mc-muted", `${rows.length} produits au dernier relevé · ${low.length} sous le point de commande · ${rows.reduce((a, x) => a + x.quantity_on_hand, 0)} unités`));
+        const wh = warehouseHealth(c.ix).find(x => x.name === w);
+        side.body.append(h("b", null, w), wh ? h("div", `mc-small mc-tone-${wh.tone}`, wh.sentence) : "", h("div", "mc-small mc-muted", `${rows.length} produits au dernier relevé · ${low.length} sous le point de commande · ${rows.reduce((a, x) => a + x.quantity_on_hand, 0)} unités`));
         low.slice(0, 10).forEach(x => { const r = h("div", "mc-ins-row mc-click", h("span", null, c.ix.prodName(x.product_id)), h("span", "mc-tone-warn mc-small", `${x.quantity_on_hand} < ${x.reorder_point}`)); r.onclick = (): void => c.select("product", x.product_id); side.body.appendChild(r); });
     } else {
         side.body.appendChild(h("div", "mc-muted", "Cliquez sur un département, un entrepôt, un fournisseur, un projet ou une région. Départements, fournisseurs et projets ouvrent la fiche complète."));

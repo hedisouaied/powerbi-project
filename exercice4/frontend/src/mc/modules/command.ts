@@ -11,7 +11,7 @@ import { DEFAULT_WIDGETS, Widget } from "../core/state";
 import { STATUS_TONE } from "../core/theme";
 import { bar, btn, card, chip, empty, fmt, gauge, h, icon, iconBtn, kpiTile, ring, select, sparkline } from "../core/ui";
 import { KPI_DEFS } from "./inspector";
-import { campus } from "./world";
+import { campus, campusHeadline } from "./world";
 
 const WIDGET_NAMES: Record<string, string> = {
     kpis: "Cartes KPI", hero: "Accueil et campus 3D", health: "Santé de l'entreprise", assistant: "Assistant IA", sales: "Aperçu des ventes", geo: "Performance régionale",
@@ -73,10 +73,11 @@ const WIDGETS: Record<string, W> = {
         el.appendChild(row);
     },
     hero: (c, el) => {
-        const { el: cd, body } = card("Campus de l'entreprise", { cls: "mc-hero", sub: "Hauteur = effectif, couleur = incidents critiques. Cliquez sur un bâtiment pour ouvrir le département.", actions: [btn("Voir le détail", { icon: "ArrowRight", kind: "ghost", small: true, onClick: () => c.go("twin") }), btn("Salle de crise", { icon: "Siren", kind: "ghost", small: true, onClick: () => c.go("warroom") })] });
-        body.appendChild(h("div", "mc-legend mc-hero-legend", ...([["bad", "plus de 3 critiques"], ["warn", "1 à 3 critiques"], ["accent", "aucun critique"], ["teal", "entrepôt"]] as Array<[string, string]>).map(([t, l]) => h("span", null, h("i", `mc-dot-legend mc-bg-${t}`), l))));
+        const { el: cd, body } = card("Campus de l'entreprise", { cls: "mc-hero", sub: "Couleur = incidents critiques, hauteur = incidents critiques + tâches en retard. Cliquez sur un bâtiment pour le détail.", actions: [btn("Voir le détail", { icon: "ArrowRight", kind: "ghost", small: true, onClick: () => c.go("twin") }), btn("Salle de crise", { icon: "Siren", kind: "ghost", small: true, onClick: () => c.go("warroom") })] });
+        body.appendChild(h("div", "mc-legend mc-hero-legend", ...([["bad", "Critique (3 et plus)"], ["warn", "À surveiller"], ["good", "Sain"]] as Array<[string, string]>).map(([t, l]) => h("span", null, h("i", `mc-dot-legend mc-bg-${t}`), l))));
         const stage = h("div", "mc-hero-stage"); body.appendChild(stage);
         campus(c, stage, { mini: true });
+        body.appendChild(h("div", "mc-hero-headline", campusHeadline(c)));
         el.appendChild(cd);
     },
     health: (c, el) => {

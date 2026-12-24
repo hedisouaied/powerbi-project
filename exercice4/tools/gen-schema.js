@@ -20,6 +20,14 @@ const EDITABLE = ["tasks", "calendar_events", "approval_requests", "decisions", 
     "customers", "customer_interactions", "suppliers", "products", "projects", "missions", "strategic_goals", "sales_orders", "payments", "expenses", "risk_register",
     "data_quality_issues", "investigation_evidence", "employees", "departments"];
 
+// Web-only columns, not in Power BI (exercice3): the project's original deadline and the reason for a risk or a pause,
+// and the project an expense is charged to (real project costs). Their relationships come after Power BI's, whose
+// foreign keys are named by position (fk_mc_NN).
+const EXTRA = { projects: [{ name: "original_end_date", type: "D" }, { name: "status_reason", type: "S" }], expenses: [{ name: "project_id", type: "S" }] };
+const EXTRA_RELS = [{ table: "expenses", column: "project_id", refTable: "projects", refColumn: "project_id", activeInPowerBI: false }];
+Object.entries(EXTRA).forEach(([t, cols]) => { schema[t].push(...cols); });
+rels.push(...EXTRA_RELS);
+
 function parseCsv(text) {
     const rows = []; let row = [], cell = "", q = false;
     for (let i = 0; i < text.length; i++) { const ch = text[i];

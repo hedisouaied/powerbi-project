@@ -58,7 +58,7 @@
 .mc-dragging { opacity: 0.45; }
 .mc-drop { outline: 2px solid var(--mc-accent) !important; outline-offset: -1px; }
 
-.mc-hero { overflow: hidden; min-height: 330px;
+.mc-hero { overflow: hidden; min-height: 380px;
     .mc-card-head { position: relative; z-index: 2; pointer-events: none; .mc-btn { pointer-events: auto; } }
     .mc-card-body { position: static; }
     .mc-card-sub { padding-right: calc(100% - 28ch); flex-basis: 100%; order: 3; } }
@@ -281,8 +281,8 @@ dl.mc-kv { display: grid; grid-template-columns: 13em 1fr; gap: 0 12px; dt, dd {
 .mc-gantt-fill { height: 100%; background: currentColor; }
 .mc-gantt-milestone { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4px; transform: rotate(45deg); background: var(--mc-text); box-shadow: 0 0 0 2px var(--mc-panel); }
 .mc-gantt-today { position: absolute; top: 0; bottom: -1px; width: 1px; background: var(--mc-accent); }
-.mc-gantt-meta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding-left: 20px; .mc-small { text-align: right; white-space: nowrap; } }
-.mc-gantt-state { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.35; }
+.mc-gantt-meta { display: flex; flex-direction: column; gap: 2px; justify-content: center; padding-left: 20px; min-width: 0; .mc-small { white-space: nowrap; color: var(--mc-muted); } .mc-chip { white-space: normal; } }
+.mc-gantt-state { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; line-height: 1.35; }
 
 // calendar
 .mc-cal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 21em; gap: 24px; align-items: start; }
@@ -458,3 +458,20 @@ button.mc-ev { display: block; width: 100%; text-align: left; border-radius: 3px
 .mc-health-why { display: grid; gap: 4px; margin-top: 10px; }
 .mc-health-why-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 0; border-top: 1px solid var(--mc-line); font-size: 12px; }
 .mc-center { text-align: center; }
+
+// campus: green buildings, flat labels that face the screen, "most urgent" sentence
+.mc-block-good { --mc-blk: var(--mc-good); }
+.mc-tags { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.mc-tag { position: absolute; white-space: nowrap; display: flex; flex-direction: column; gap: 1px; padding: 3px 8px 4px; border-radius: 6px; font-size: 10.5px; line-height: 1.25;
+    background: var(--mc-panel); border: 1px solid var(--mc-line); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1); color: var(--mc-muted);
+    b { display: flex; align-items: center; gap: 5px; font-weight: 650; color: var(--mc-text); }
+    i { width: 7px; height: 7px; border-radius: 50%; background: var(--mc-blk); flex: none; } }
+.mc-tag.mc-block-bad { border-color: color-mix(in srgb, var(--mc-bad) 70%, var(--mc-line)); }
+.mc-tag-compact { padding: 2px 7px 3px; font-size: 11px; }
+.mc-tag-stem { position: absolute; width: 1px; transform-origin: 0 0; background: var(--mc-muted); opacity: 0.55; }
+.mc-hero-headline { position: absolute; z-index: 2; left: var(--mc-pad); bottom: 44px; max-width: 26ch; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--mc-text); pointer-events: none; }
+
+// projects: planned progress tick, first deadline, reason under the status
+.mc-gantt-plan { position: absolute; top: 50%; height: 16px; margin-top: -8px; width: 2px; margin-left: -1px; background: var(--mc-text); border-radius: 1px; opacity: 0.75; }
+.mc-gantt-first { position: absolute; top: 50%; height: 14px; margin-top: -7px; width: 0; border-left: 1.5px dashed var(--mc-muted); }
+.mc-proj-why { max-width: 48ch; white-space: normal; margin-top: 3px; line-height: 1.3; }

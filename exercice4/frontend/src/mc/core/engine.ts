@@ -514,3 +514,68 @@ export const KPI_DEPS: Array<{ id: string; label: string; formula: string; input
     { id: "opprofit", label: "Résultat d'exploitation", formula: "marge brute − dépenses", inputs: ["margin", "expenses"] },
     { id: "expenses", label: "Dépenses", formula: "Σ dépenses (hors Rejeté)", inputs: [] }
 ];
+
+// ---------------------------------------------------------------- campus: departments and warehouses
+/** Campus colour rule: red from 3 open critical incidents, orange from 1, green otherwise. */
+export function critTone(crit: number): "bad" | "warn" | "good" { return crit >= 3 ? "bad" : crit > 0 ? "warn" : "good"; }
+export interface DeptProblems { id: string; name: string; crit: number; late: number; tone: "bad" | "warn" | "good"; line: string; sentence: string }
+/** Each department's open critical incidents and late tasks (the campus height is their sum). */
+export function deptProblems(ix: Index): DeptProblems[] {
+    return ix.d.departments.map(d => {
+        const crit = ix.d.incidents.filter(x => x.department_id === d.department_id && OPEN_INCIDENT.has(x.incident_status) && x.severity === "Critique").length;
+        const late = ix.d.tasks.filter(t => t.department_id === d.department_id && isOverdueTask(t, ix.ref)).length;
+        const parts = [crit ? `${crit} critique${crit > 1 ? "s" : ""}` : "", late ? `${late} retard${late > 1 ? "s" : ""}` : ""].filter(Boolean);
+        const said = [crit ? `${crit} incident${crit > 1 ? "s" : ""} critique${crit > 1 ? "s" : ""} ouvert${crit > 1 ? "s" : ""}` : "", late ? `${late} tâche${late > 1 ? "s" : ""} en retard` : ""].filter(Boolean);
+        return { id: d.department_id, name: d.department_name, crit, late, tone: critTone(crit), line: parts.join(" · ") || "Rien à signaler", sentence: said.length ? `${d.department_name} : ${said.join(" et ")}.` : `${d.department_name} : rien à signaler.` };
+    });
+}
+export interface WarehouseHealth { name: string; products: number; units: number; target: number; level: number | null; short: Row[]; stale: number; tone: "bad" | "warn" | "good"; line: string; sentence: string }
+/** Warehouse health from each product's latest stock count: red when a product is below its reorder point, orange
+ *  when stock is far from target (under 80 % or over 150 %) or a count is older than 60 days, green otherwise. */
+export function warehouseHealth(ix: Index): WarehouseHealth[] {
+    const names = Array.from(new Set(ix.d.inventory_snapshots.map(i => i.warehouse))).sort();
+    return names.map(name => {
+        const latest = new Map<string, Row>();
+        ix.d.inventory_snapshots.filter(x => x.warehouse === name).sort((a, b) => a.snapshot_date.localeCompare(b.snapshot_date)).forEach(x => latest.set(x.product_id, x));
+        const rows = Array.from(latest.values());
+        const units = sum(rows, r => r.quantity_on_hand), target = sum(rows, r => r.target_stock);
+        const level = target ? units / target : null;
+        const short = rows.filter(r => r.quantity_on_hand < r.reorder_point);
+        const stale = rows.filter(r => daysBetween(r.snapshot_date, ix.ref) > 60).length;
+        const off = level !== null && (level < 0.8 || level > 1.5);
+        const tone = short.length ? "bad" : off || stale ? "warn" : "good";
+        const lvl = level === null ? "" : `stock à ${Math.round(level * 100)} % de la cible`;
+        const parts = [short.length ? `${short.length} sous le seuil` : "", lvl].filter(Boolean);
+        const said = [short.length ? `${short.length} produit${short.length > 1 ? "s" : ""} sous le point de commande` : "", lvl, stale ? `${stale} relevé${stale > 1 ? "s" : ""} de plus de 60 jours` : ""].filter(Boolean);
+        return { name, products: rows.length, units, target, level, short, stale, tone, line: parts.join(" · ") || "Rien à signaler", sentence: `${name} : ${said.join(", ") || "rien à signaler"}.` };
+    });
+}
+
+// ---------------------------------------------------------------- projects: real spending, planned progress, signals
+export interface ProjectView {
+    p: Row; spent: number; spentShare: number | null; planned: number | null; gap: number | null; forecast: number | null;
+    cost: "over" | "risk" | null; movedDays: number | null; paused: boolean; signals: Array<{ tone: "bad" | "warn"; text: string; why: string }>;
+}
+/** Spending = the project's expenses (all but rejected ones). Planned progress = share of the planned period already
+ *  elapsed. Forecast = spending ÷ progress (cost at completion if the pace stays the same). Cost alert from 90 % of the
+ *  budget spent, or a forecast more than 5 % over budget. */
+export function projectView(ix: Index, p: Row): ProjectView {
+    const spent = sum(ix.d.expenses.filter(e => e.project_id === p.project_id && e.approval_status !== "Rejeté"), e => e.amount_tnd);
+    const budget = p.approved_budget_tnd || 0, done = p.project_status === "Terminé";
+    const span = daysBetween(p.start_date, p.planned_end_date);
+    const planned = done ? 1 : span > 0 ? Math.max(0, Math.min(1, daysBetween(p.start_date, ix.ref) / span)) : null;
+    const gap = planned === null ? null : (p.completion_percent ?? 0) - planned;
+    const forecast = done ? spent : (p.completion_percent ?? 0) >= 0.05 ? spent / p.completion_percent : null;
+    const cost = budget && spent > budget ? "over" : budget && !done && (spent >= 0.9 * budget || (forecast !== null && forecast > budget * 1.05)) ? "risk" : null;
+    const movedDays = p.original_end_date ? daysBetween(p.original_end_date, p.planned_end_date) : null;
+    const paused = p.project_status === "En pause";
+    const signals: ProjectView["signals"] = [];
+    if (cost === "over") { signals.push({ tone: "bad", text: "Budget dépassé", why: `${Math.round((spent / budget) * 100)} % du budget dépensé` }); }
+    if (cost === "risk") { signals.push({ tone: "warn", text: "Dépassement probable", why: forecast !== null && forecast > budget * 1.05 ? `au rythme actuel, environ ${Math.round((forecast / budget) * 100)} % du budget à la fin` : `${Math.round((spent / budget) * 100)} % du budget déjà dépensé` }); }
+    if (!done && gap !== null && gap <= -0.1) { signals.push({ tone: gap <= -0.25 ? "bad" : "warn", text: "En retard sur le plan", why: `${Math.round((p.completion_percent ?? 0) * 100)} % fait, ${Math.round(planned! * 100)} % prévu à ce jour` }); }
+    if (paused) { signals.push({ tone: "warn", text: "En pause", why: p.status_reason || "aucune raison indiquée" }); }
+    if (movedDays !== null && movedDays > 0) { signals.push({ tone: "warn", text: `Échéance repoussée de ${movedDays} j`, why: `prévue d'abord le ${p.original_end_date}` }); }
+    return { p, spent, spentShare: budget ? spent / budget : null, planned, gap, forecast, cost, movedDays, paused, signals };
+}
+/** Statuses that need a reason (the form asks for one). */
+export const NEEDS_REASON = new Set(["À risque", "En pause"]);

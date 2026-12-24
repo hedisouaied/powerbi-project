@@ -104,6 +104,22 @@ N.projects.forEach((p, k) => {
     });
 });
 projects.forEach(p => { delete p.task_type; });
+// web-only columns: the first deadline when the date moved, the reason for a risk or a pause, and the spending recorded
+// on each project (expenses.project_id), so the app shows real costs against the budget
+const MOVED = { PR003: ["2026-09-30", "Reprise des données plus longue que prévu ; le prestataire a ajouté six semaines de tests"], PR004: ["2026-11-30", ""], PR006: ["2026-09-30", "Rayonnages livrés en retard par le fournisseur ; budget presque consommé"], PR008: ["", "En pause : l'auditeur externe n'est disponible qu'en janvier"] };
+projects.forEach(p => { const [first, why] = MOVED[p.project_id] ?? ["", ""]; p.original_end_date = first; p.status_reason = why; });
+expenses.forEach(e => { e.project_id = ""; });
+head.projects.push("original_end_date", "status_reason"); head.expenses.push("project_id");
+[["PR001", "2026-06-15", "Equipment", 24800], ["PR001", "2026-08-04", "Cloud & Software", 9600], ["PR001", "2026-09-21", "Equipment", 14200], ["PR001", "2026-11-02", "Facilities", 8900],
+    ["PR002", "2026-02-10", "Cloud & Software", 18500], ["PR002", "2026-04-14", "Marketing", 21300], ["PR002", "2026-06-22", "Cloud & Software", 16900], ["PR002", "2026-07-28", "Marketing", 7800],
+    ["PR003", "2026-02-20", "Cloud & Software", 62000], ["PR003", "2026-05-11", "Training", 18400], ["PR003", "2026-07-06", "Cloud & Software", 41500], ["PR003", "2026-09-14", "Cloud & Software", 23600], ["PR003", "2026-11-09", "Training", 9800],
+    ["PR004", "2026-05-18", "Facilities", 46000], ["PR004", "2026-07-20", "Equipment", 31500], ["PR004", "2026-09-28", "Marketing", 14200], ["PR004", "2026-11-16", "Travel", 6400],
+    ["PR005", "2026-08-24", "Marketing", 9800], ["PR005", "2026-10-12", "Cloud & Software", 8200], ["PR005", "2026-11-18", "Marketing", 4600],
+    ["PR006", "2026-04-20", "Equipment", 28500], ["PR006", "2026-06-29", "Logistics", 17400], ["PR006", "2026-09-07", "Equipment", 15300], ["PR006", "2026-11-10", "Logistics", 5200],
+    ["PR008", "2026-03-23", "Training", 7400], ["PR008", "2026-06-08", "Travel", 4100], ["PR008", "2026-08-31", "Training", 5600]].forEach(([pid, d, cat, amt], k) => {
+    const p = projects.find(x => x.project_id === pid);
+    expenses.push({ expense_id: `EX${pad(expenses.length + 1, 5)}`, expense_date: d, department_id: p.department_id, expense_category: cat, amount_tnd: amt.toFixed(2), approval_status: "Approved", submitted_by_employee_id: p.project_owner_id, reference_code: `PRJ-${pid.slice(2)}-${pad(k + 1, 2)}`, project_id: pid });
+});
 take("missions"); const missions = N.missions.map((m, i) => ({ mission_id: `MIS${pad(i + 1, 3)}`, ...m }));
 take("strategic_goals"); const goals = N.goals.map((g, i) => ({ goal_id: `GOAL${pad(i + 1, 3)}`, ...g }));
 
