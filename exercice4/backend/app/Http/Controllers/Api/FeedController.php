@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Support\DemoClock;
+use App\Support\DepartmentScope;
 use App\Support\MissionData;
 use App\Support\Tenant;
 use Illuminate\Http\JsonResponse;
@@ -21,12 +22,19 @@ class FeedController extends Controller
             DemoClock::rollDaily();
         }
 
+        $department = DepartmentScope::for($request->user());
+        $feeds = MissionData::feeds();
+        if ($department !== null) {
+            $feeds = DepartmentScope::filterFeeds($feeds, $department);
+        }
+
         return response()->json([
             'version' => MissionData::version(),
             'company' => ['id' => Tenant::id(), 'name' => $request->user()->company->name, 'currency' => $request->user()->company->currency, 'users' => $request->user()->company->users()->count()],
             'reference_date' => now()->toDateString(),
             'editable' => array_keys(array_filter(MissionData::tables(), fn (array $t): bool => $t['editable'])),
-            'feeds' => MissionData::feeds(),
+            'feeds' => $feeds,
+            'scope' => $department === null ? null : ['department_id' => $department, 'department_name' => Tenant::table('departments')->where('department_id', $department)->value('department_name')],
             'comment_authors' => (object) $this->commentAuthors((int) $request->user()->id),
         ]);
     }

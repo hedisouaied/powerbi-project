@@ -199,6 +199,22 @@ export function settings(c: Ctx, el: HTMLElement): void {
         b.body.append(select(ROUTES.map(r => ({ value: r.id, label: `${r.group} › ${r.label}` })), p.landing, v => { p.landing = v; save("Page d'accueil enregistrée"); }, "Page d'accueil après connexion"),
             h("div", "mc-field-label", "Barre latérale"), seg([["expanded", "Dépliée"], ["collapsed", "Icônes seules"]], p.sidebar, v => { p.sidebar = v as any; save(); }));
         g.appendChild(b.el);
+        const api = c.app.api, me = c.app.user;
+        if (api) {
+            const m = card("E-mails", { icon: "Mail", sub: me.employeeId ? `Compte lié à ${c.ix.empName(me.employeeId)}` : "Aucun employé lié à votre compte" });
+            const cb = h("input", { type: "checkbox", "aria-label": "Rappels par e-mail" }) as HTMLInputElement;
+            cb.checked = me.reminders !== false; cb.disabled = !me.employeeId && me.role !== "administrateur";
+            cb.onchange = (): void => {
+                api<{ email_reminders: boolean }>("/me/reminders", { method: "PUT", body: { email_reminders: cb.checked } })
+                    .then(r => { me.reminders = r.email_reminders; c.toast(r.email_reminders ? "Rappels par e-mail activés" : "Rappels par e-mail coupés", "good"); })
+                    .catch((e: Error) => { cb.checked = !cb.checked; c.toast(`Non enregistré : ${e.message}`, "bad"); });
+            };
+            m.body.append(h("label", "mc-check", cb, "Rappels du matin et résumé du lundi"),
+                h("div", "mc-hint", icon("Info", 14), me.employeeId
+                    ? "Chaque matin : vos tâches à rendre demain ou passées en retard, les demandes à valider depuis 3 jours ; pour un responsable, ce qui est en retard de plus de 3 jours dans son département. Chaque lundi : le résumé de votre semaine."
+                    : "Les rappels concernent les tâches et validations d'un employé : un administrateur peut lier votre compte à un employé dans Utilisateurs et rôles."));
+            g.appendChild(m.el);
+        }
     } else if (tab === "layout") {
         const a = card("KPI du centre de commande", { icon: "Gauge", sub: "Choisissez jusqu'à 6 cartes KPI" });
         ALL_KPIS.forEach(k => { const cb = h("input", { type: "checkbox" }) as HTMLInputElement; cb.checked = p.kpis.includes(k); cb.onchange = (): void => { p.kpis = cb.checked ? Array.from(new Set(p.kpis.concat(k))).slice(0, 6) : p.kpis.filter(x => x !== k); save(); }; a.body.appendChild(h("label", "mc-check", cb, KPI_DEFS[k]?.label ?? k)); });

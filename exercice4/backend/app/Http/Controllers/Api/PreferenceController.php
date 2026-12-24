@@ -29,4 +29,13 @@ class PreferenceController extends Controller
 
         return response()->json(['ok' => true]);
     }
+
+    /** The signed-in user turns reminder e-mails and the Monday summary on or off. */
+    public function reminders(Request $request): JsonResponse
+    {
+        $data = $request->validate(['email_reminders' => ['required', 'boolean']]);
+        $request->user()->fill($data)->save();
+
+        return response()->json(['email_reminders' => $request->user()->email_reminders]);
+    }
 }

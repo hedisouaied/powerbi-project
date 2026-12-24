@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\DepartmentScope;
 use App\Support\MissionData;
 use App\Support\TableAccess;
 use App\Support\Tenant;
@@ -28,6 +29,7 @@ class RecordController extends Controller
         if (isset(TableAccess::OWN_ROWS[$table])) {
             $data[TableAccess::OWN_ROWS[$table]] = $request->user()->id;
         }
+        DepartmentScope::authorizeWrite($request->user(), $table, null, $data);
         if (Tenant::table($table)->where($meta['primaryKey'], $data[$meta['primaryKey']])->exists()) {
             return response()->json(['message' => "{$data[$meta['primaryKey']]} existe déjà."], 409);
         }
@@ -40,7 +42,8 @@ class RecordController extends Controller
         $meta = $this->editable($request, $table, 'update');
         $data = MissionData::toDb($table, $request->validate(MissionData::rules($table, false)));
         unset($data[$meta['primaryKey']]);
-        $this->authorizeRow($request, $table, $meta['primaryKey'], $id);
+        $row = $this->authorizeRow($request, $table, $meta['primaryKey'], $id);
+        DepartmentScope::authorizeWrite($request->user(), $table, $row, $data);
 
         return $this->write($request, $table, 'Mis à jour', $id, fn () => $data ? Tenant::table($table)->where($meta['primaryKey'], $id)->update($data) : 0);
     }
@@ -48,7 +51,7 @@ class RecordController extends Controller
     public function destroy(Request $request, string $table, string $id): JsonResponse
     {
         $meta = $this->editable($request, $table, 'delete');
-        $this->authorizeRow($request, $table, $meta['primaryKey'], $id);
+        DepartmentScope::authorizeWrite($request->user(), $table, $this->authorizeRow($request, $table, $meta['primaryKey'], $id));
 
         return $this->write($request, $table, 'Supprimé', $id, fn () => Tenant::table($table)->where($meta['primaryKey'], $id)->delete());
     }
@@ -69,13 +72,15 @@ class RecordController extends Controller
     }
 
     /**
-     * Stops with 404 when the row does not exist and 403 when it belongs to someone else (comments).
+     * The row, once it is known to exist (404) and not to belong to someone else (403, comments).
      */
-    private function authorizeRow(Request $request, string $table, string $primaryKey, string $id): void
+    private function authorizeRow(Request $request, string $table, string $primaryKey, string $id): object
     {
         $row = Tenant::table($table)->where($primaryKey, $id)->first();
         abort_if($row === null, 404);
         abort_unless(TableAccess::canTouchRow($request->user(), $table, $row), 403, 'Vous ne pouvez modifier ou supprimer que vos propres commentaires.');
+
+        return $row;
     }
 
     private function write(Request $request, string $table, string $action, string $id, callable $change): JsonResponse

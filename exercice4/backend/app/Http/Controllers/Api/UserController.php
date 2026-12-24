@@ -7,10 +7,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
+use App\Notifications\AccountCreated;
 use App\Support\Plans;
+use App\Support\Tenant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 /**
  * User management (administrators): list, create, edit (name, e-mail, role, password) and delete accounts.
@@ -29,7 +32,10 @@ class UserController extends Controller
         $company = $request->user()->company;
         $max = Plans::maxUsers($company);
         abort_if($max !== null && $company->users()->count() >= $max, 422, "La formule {$company->plan} permet {$max} comptes. Passez à une formule supérieure pour en ajouter.");
-        $user = User::create($request->validated() + ['company_id' => $company->id]);
+        $data = $request->validated();
+        $this->checkEmployee($data, null);
+        $user = User::create($data + ['company_id' => $company->id]);
+        $user->notify(new AccountCreated($company->name, $request->user()->name, url('/app/')));
 
         return response()->json(['user' => $this->present($user)], 201);
     }
@@ -43,6 +49,7 @@ class UserController extends Controller
         if ($user->is($request->user())) {
             unset($data['role']);
         }
+        $this->checkEmployee($data, $user);
         $user->update($data);
 
         return response()->json(['user' => $this->present($user->refresh())]);
@@ -58,7 +65,30 @@ class UserController extends Controller
     }
 
     /**
-     * @return array{id: int, name: string, email: string, role: string, role_label: string, protected: bool, created_at: string|null}
+     * The linked employee must exist in the company and belong to no other account.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function checkEmployee(array &$data, ?User $user): void
+    {
+        if (! array_key_exists('employee_id', $data)) {
+            return;
+        }
+        $data['employee_id'] = $data['employee_id'] === '' ? null : $data['employee_id'];
+        if ($data['employee_id'] === null) {
+            return;
+        }
+        if (! Tenant::table('employees')->where('employee_id', $data['employee_id'])->exists()) {
+            throw ValidationException::withMessages(['employee_id' => "L'employé {$data['employee_id']} n'existe pas."]);
+        }
+        $other = User::where('company_id', Tenant::id())->where('employee_id', $data['employee_id'])->when($user, fn ($q) => $q->where('id', '!=', $user->id))->first();
+        if ($other) {
+            throw ValidationException::withMessages(['employee_id' => "Cet employé est déjà lié au compte de {$other->name}."]);
+        }
+    }
+
+    /**
+     * @return array{id: int, name: string, email: string, role: string, role_label: string, protected: bool, created_at: string|null, employee_id: string|null, department_only: bool, email_reminders: bool}
      */
     private function present(User $user): array
     {
@@ -72,6 +102,9 @@ class UserController extends Controller
             'role_label' => $role->label(),
             'protected' => $user->isProtectedDemoAccount(),
             'created_at' => $user->created_at?->toDateString(),
+            'employee_id' => $user->employee_id,
+            'department_only' => (bool) $user->department_only,
+            'email_reminders' => (bool) ($user->email_reminders ?? true),
         ];
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Mail\BrevoTransport;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Mail::extend('brevo', fn (): BrevoTransport => new BrevoTransport((string) config('services.brevo.key')));
     }
 }

@@ -181,8 +181,8 @@ function formModal(c: Ctx, tbl: string, meta: SchemaTable, rows: Row[], form: Dm
 }
 
 // ======================================================================== Utilisateurs et rôles
-interface UserRow { id: number; name: string; email: string; role: string; role_label: string; protected: boolean; created_at: string | null }
-interface UserForm { mode: "new" | "edit"; id?: number; name: string; email: string; role: string; password: string; err: Record<string, string>; busy?: boolean; confirmDelete?: boolean }
+interface UserRow { id: number; name: string; email: string; role: string; role_label: string; protected: boolean; created_at: string | null; employee_id: string | null; department_only: boolean; email_reminders: boolean }
+interface UserForm { mode: "new" | "edit"; id?: number; name: string; email: string; role: string; password: string; employee_id: string; department_only: boolean; email_reminders: boolean; err: Record<string, string>; busy?: boolean; confirmDelete?: boolean }
 interface UserState { list: UserRow[] | null; loading: boolean; error: string }
 
 export function users(c: Ctx, el: HTMLElement): void {
@@ -211,13 +211,16 @@ export function users(c: Ctx, el: HTMLElement): void {
 
     if (state.error) { el.appendChild(h("div", "mc-hint", icon("TriangleAlert", 14), `Impossible de charger les utilisateurs : ${state.error}`)); }
     const open = (u?: UserRow): void => {
-        c.s.m.userForm = { mode: u ? "edit" : "new", id: u?.id, name: u?.name ?? "", email: u?.email ?? "", role: u?.role ?? "analyst", password: "", err: {} } as UserForm;
+        c.s.m.userForm = { mode: u ? "edit" : "new", id: u?.id, name: u?.name ?? "", email: u?.email ?? "", role: u?.role ?? "analyst", password: "", employee_id: u?.employee_id ?? "", department_only: u?.department_only ?? false, email_reminders: u?.email_reminders ?? true, err: {} } as UserForm;
         c.rerender();
     };
     const cols: Array<Col<UserRow>> = [
         { key: "name", label: "Nom", get: u => u.name },
         { key: "email", label: "E-mail", get: u => u.email },
         { key: "role", label: "Rôle", get: u => u.role_label, render: u => chip(u.role_label, ROLE_TONE[u.role] ?? "muted") },
+        { key: "employee", label: "Employé lié", get: u => (u.employee_id ? c.ix.empName(u.employee_id) : ""), render: u => (u.employee_id ? h("div", null, h("div", null, c.ix.empName(u.employee_id)), h("div", "mc-small mc-muted", c.ix.deptName(c.ix.emp.get(u.employee_id)?.department_id))) : h("span", "mc-muted", "—")) },
+        { key: "space", label: "Espace", get: u => (u.department_only && u.employee_id && u.role !== "admin" ? "Son département" : "Toute l'entreprise"), render: u => (u.department_only && u.employee_id && u.role !== "admin" ? chip(`${c.ix.deptName(c.ix.emp.get(u.employee_id)?.department_id)} seulement`, "info") : chip("Toute l'entreprise", "muted")) },
+        { key: "mail", label: "Rappels", get: u => (u.email_reminders && u.employee_id ? 1 : 0), render: u => (u.employee_id ? chip(u.email_reminders ? "Actifs" : "Coupés", u.email_reminders ? "good" : "muted") : h("span", "mc-muted mc-small", "pas d'employé lié")) },
         { key: "created_at", label: "Créé le", get: u => u.created_at ?? "" },
         { key: "protected", label: "", get: u => (u.protected ? "Compte de démonstration" : ""), render: u => (u.protected ? chip("Compte de démonstration (protégé)", "muted") : "") }
     ];
@@ -244,7 +247,7 @@ export function users(c: Ctx, el: HTMLElement): void {
     const save = (): void => {
         if (form.busy) { return; }
         form.busy = true;
-        const body: Record<string, string> = { name: form.name.trim(), email: form.email.trim(), role: form.role };
+        const body: Record<string, string | boolean | null> = { name: form.name.trim(), email: form.email.trim(), role: form.role, employee_id: form.employee_id || null, department_only: form.department_only, email_reminders: form.email_reminders };
         if (form.password || form.mode === "new") { body.password = form.password; }
         const req = form.mode === "new" ? api("/users", { method: "POST", body }) : api(`/users/${form.id}`, { method: "PATCH", body });
         req.then(() => { c.toast(form.mode === "new" ? `Utilisateur ${body.name} créé` : `Utilisateur ${body.name} enregistré`, "good"); c.s.m.userForm = undefined; load(); }).catch(fail);
@@ -253,7 +256,7 @@ export function users(c: Ctx, el: HTMLElement): void {
         if (!form.confirmDelete) { form.confirmDelete = true; c.rerender(); return; }
         api(`/users/${form.id}`, { method: "DELETE" }).then(() => { c.toast(`Utilisateur ${form.name} supprimé`, "good"); c.s.m.userForm = undefined; load(); }).catch(fail);
     };
-    const roleSelect = select(sc.roles.map(r => ({ value: r.value, label: r.label })), form.role, bind("role"));
+    const roleSelect = select(sc.roles.map(r => ({ value: r.value, label: r.label })), form.role, v => { form.role = v; c.rerender(); });
     if (isSelf || locked) { (roleSelect as HTMLSelectElement).disabled = true; }
     const fields = formGrid([
         { label: "Nom *", el: input(form.name, bind("name"), "Prénom Nom"), error: form.err.name },
@@ -261,6 +264,19 @@ export function users(c: Ctx, el: HTMLElement): void {
         { label: "Rôle", el: roleSelect, error: form.err.role },
         { label: form.mode === "new" ? "Mot de passe *" : "Nouveau mot de passe", el: input(form.password, bind("password"), form.mode === "new" ? "8 caractères, lettres et chiffres" : "Laisser vide pour le conserver", "password"), error: form.err.password }
     ]);
+    const taken = new Set((state.list ?? []).filter(u => u.id !== form.id && u.employee_id).map(u => u.employee_id as string));
+    const empSelect = select(c.d.employees.filter(e => !taken.has(String(e.employee_id))).map(e => ({ value: String(e.employee_id), label: `${e.employee_name} · ${c.ix.deptName(e.department_id)}` })).sort((a, b) => a.label.localeCompare(b.label, "fr")),
+        form.employee_id, v => { form.employee_id = v; c.rerender(); }, undefined, "— aucun —");
+    const check = (label: string, value: boolean, set: (v: boolean) => void, disabled = false): HTMLElement => {
+        const cb = h("input", { type: "checkbox", "aria-label": label }) as HTMLInputElement; cb.checked = value; cb.disabled = disabled; cb.onchange = (): void => { set(cb.checked); c.rerender(); };
+        return h("label", "mc-check", cb, label);
+    };
+    const dept = form.employee_id ? c.ix.deptName(c.ix.emp.get(form.employee_id)?.department_id) : "";
+    fields.appendChild(h("div", "mc-user-people",
+        h("label", "mc-field", h("span", "mc-field-label", "Employé lié"), empSelect, form.err.employee_id ? h("span", "mc-error", form.err.employee_id) : h("span", "mc-small mc-muted", "Ses tâches et ses validations lui sont rappelées par e-mail.")),
+        check(form.employee_id ? `Ne voit et ne modifie que son département (${dept})` : "Ne voit que son département (liez d'abord un employé)", form.department_only, v => { form.department_only = v; }, !form.employee_id || form.role === "admin"),
+        form.role === "admin" ? h("div", "mc-small mc-muted", "Un administrateur voit toujours toute l'entreprise.") : null,
+        check("Rappels par e-mail et résumé du lundi", form.email_reminders, v => { form.email_reminders = v; }, !form.employee_id && form.role !== "admin")));
     if (locked) { fields.querySelectorAll("input, select").forEach(x => { (x as HTMLInputElement).disabled = true; }); }
     const actions: Node[] = [];
     if (form.mode === "edit" && !locked && !isSelf) { actions.push(btn(form.confirmDelete ? "Confirmer la suppression" : "Supprimer", { icon: "Trash", kind: "danger", onClick: del })); }

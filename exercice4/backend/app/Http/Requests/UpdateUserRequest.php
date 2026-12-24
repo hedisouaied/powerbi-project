@@ -30,6 +30,9 @@ class UpdateUserRequest extends FormRequest
             'email' => ['sometimes', 'required', 'string', 'email', 'max:190', Rule::unique('users', 'email')->ignore($target->id)],
             'role' => ['sometimes', 'required', Rule::enum(Role::class)],
             'password' => ['sometimes', 'nullable', 'string', Password::min(8)->letters()->numbers()],
+            'employee_id' => ['sometimes', 'nullable', 'string', 'max:20'],
+            'department_only' => ['sometimes', 'boolean'],
+            'email_reminders' => ['sometimes', 'boolean'],
         ];
     }
 

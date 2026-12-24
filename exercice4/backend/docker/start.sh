@@ -10,4 +10,6 @@ if [ -n "$MC_REPLACE_DATA" ]; then php artisan mc:import --replace="$MC_REPLACE_
 php artisan mc:demo-roll --no-interaction
 php artisan mc:demo-user --no-interaction
 php artisan mc:platform-admin --no-interaction
+# reminder e-mails: the Laravel scheduler runs beside the web server
+php artisan schedule:work >/dev/null 2>&1 &
 exec php artisan serve --host=0.0.0.0 --port="${PORT:-8080}" --no-reload

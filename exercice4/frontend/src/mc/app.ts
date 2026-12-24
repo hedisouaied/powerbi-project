@@ -66,7 +66,7 @@ export class App {
     /** Feeds that arrived empty or could not be decoded (set by visual.ts) — shown as a banner so missing data is never silent. */
     public feedIssues: string[] = [];
     /** Signed-in user and sign-out (set by the React shell). */
-    public user: { name: string; email: string; role: string } = { name: "Analyste", email: "", role: "analyst" };
+    public user: { name: string; email: string; role: string; employeeId?: string | null; reminders?: boolean } = { name: "Analyste", email: "", role: "analyst" };
     /** Web app: the signed-in user's company (several companies share the application, each with its own data). */
     public company: { name: string; demo: boolean } | null = null;
     public companyUsers = 0;
@@ -81,6 +81,8 @@ export class App {
     public api: ApiClient | null = null;
     /** Web app: fetches the feeds again (after an import) and redraws. */
     public reloadData: (() => Promise<void>) | null = null;
+    /** Web app: the department this account is limited to (department space), or null when it sees the whole company. */
+    public scope: { department_id: string; department_name: string } | null = null;
     /** Web app: the page to open first (from the URL), and a callback on every page change (updates the URL and title). */
     public initialRoute: string | null = null;
     public onRoute: ((route: string) => void) | null = null;
@@ -135,6 +137,7 @@ export class App {
         this.ix = new Index(d);
         this.ch.dispose(); this.ch.t = t; this.ch.reduced = this.reduced;
         const p = period(this.s.periodKey, this.ix.ref, this.ix.first);
+        if (this.scope) { this.s.dept = this.scope.department_id; }
         const ec: ECtx = { p, dept: this.s.dept };
         const focusKey = (document.activeElement as HTMLElement | null)?.getAttribute?.("data-focus") ?? null;
         const caret = (document.activeElement as HTMLInputElement | null)?.selectionStart ?? null;
@@ -265,7 +268,8 @@ export class App {
             h("div", "mc-rib-spacer"),
             h("span", "mc-crumb-period", `${fmt.date(c.ec.p.from)} – ${fmt.date(c.ec.p.to)}`),
             select(PERIODS.map(p => ({ value: p.key, label: p.label })), this.s.periodKey, v => { this.s.periodKey = v as PeriodKey; this.animateNext = true; this.render(); }, undefined),
-            select(c.d.departments.map(dp => ({ value: dp.department_id, label: dp.department_name })), this.s.dept, v => { this.s.dept = v; this.animateNext = true; this.render(); }, undefined, "Tous les départements"));
+            this.scope ? h("span", { class: "mc-scope", title: "Votre compte ne voit et ne modifie que les données de ce département. Un administrateur peut changer cela dans Utilisateurs et rôles." }, icon("Lock", 13), `Espace ${this.scope.department_name}`)
+                : select(c.d.departments.map(dp => ({ value: dp.department_id, label: dp.department_name })), this.s.dept, v => { this.s.dept = v; this.animateNext = true; this.render(); }, undefined, "Tous les départements"));
     }
 
     private sidebar(c: Ctx): HTMLElement {

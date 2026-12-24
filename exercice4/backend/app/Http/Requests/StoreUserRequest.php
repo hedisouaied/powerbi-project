@@ -26,6 +26,9 @@ class StoreUserRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:190', 'unique:users,email'],
             'role' => ['required', Rule::enum(Role::class)],
             'password' => ['required', 'string', Password::min(8)->letters()->numbers()],
+            'employee_id' => ['sometimes', 'nullable', 'string', 'max:20'],
+            'department_only' => ['sometimes', 'boolean'],
+            'email_reminders' => ['sometimes', 'boolean'],
         ];
     }
 }

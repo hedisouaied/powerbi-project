@@ -73,7 +73,7 @@ class AuthController extends Controller
     }
 
     /**
-     * @return array{id: int, name: string, email: string, role: string, company: array{id: int, name: string, currency: string}}
+     * @return array{id: int, name: string, email: string, role: string, employee_id: string|null, email_reminders: bool, company: array{id: int, name: string, currency: string}}
      */
     private function profile(User $user): array
     {
@@ -82,6 +82,8 @@ class AuthController extends Controller
             'name' => $user->name,
             'email' => $user->email,
             'role' => ($user->role ?? Role::Analyst)->value,
+            'employee_id' => $user->employee_id,
+            'email_reminders' => (bool) ($user->email_reminders ?? true),
             'company' => ['id' => (int) $user->company_id, 'name' => (string) $user->company?->name, 'currency' => (string) $user->company?->currency],
         ];
     }

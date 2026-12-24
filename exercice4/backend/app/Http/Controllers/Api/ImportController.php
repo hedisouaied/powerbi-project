@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\DepartmentScope;
 use App\Support\MissionData;
 use App\Support\TableAccess;
 use App\Support\Tenant;
@@ -45,6 +46,8 @@ class ImportController extends Controller
         }
 
         $existing = array_flip(array_map('strval', Tenant::table($table)->pluck($pk)->all()));
+        $department = in_array($table, DepartmentScope::tables(), true) ? DepartmentScope::for($user) : null;
+        $rowDepartments = $department === null ? [] : Tenant::table($table)->pluck('department_id', $pk)->all();
         $refs = $this->references($table);
         $known = [];
         $seen = [];
@@ -88,6 +91,9 @@ class ImportController extends Controller
                 if (! isset($known[$ref][(string) $value]) && ! ($ref === $table && isset($seen[(string) $value]))) {
                     $messages[] = "{$column} : {$value} n'existe pas (".(TableAccess::LABELS[$ref] ?? $ref).').';
                 }
+            }
+            if ($department !== null && ! $messages && (($exists && ($rowDepartments[$id] ?? null) !== $department) || (array_key_exists('department_id', $data) ? $data['department_id'] : ($exists ? $rowDepartments[$id] ?? null : null)) !== $department)) {
+                $messages[] = "Votre compte ne peut importer que des lignes de votre département ({$department}).";
             }
             if ($messages) {
                 $errors[] = ['row' => $line, 'messages' => $messages];

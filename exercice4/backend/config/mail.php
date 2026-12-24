@@ -37,6 +37,11 @@ return [
 
     'mailers' => [
 
+        // HTTPS API, for hosts that block SMTP (Railway): MAIL_MAILER=brevo + BREVO_API_KEY
+        'brevo' => [
+            'transport' => 'brevo',
+        ],
+
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),

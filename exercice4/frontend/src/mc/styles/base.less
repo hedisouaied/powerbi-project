@@ -274,3 +274,6 @@ button.mc-stat:hover span { color: var(--mc-text); text-decoration: underline; t
     .tones(@list, (@i + 1));
 }
 :where(.mc-app) { .tones(accent good warn bad info teal violet muted soft); }
+
+// department space: the department filter is replaced by the account's department
+.mc-scope { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; padding: 0 4px; svg { color: var(--mc-muted); } }

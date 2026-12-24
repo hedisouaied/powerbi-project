@@ -5,7 +5,7 @@
 const TOKEN_KEY = "mc.token", PLATFORM_KEY = "mc.platform.token";
 
 export interface Company { id: number; name: string; currency: string }
-export interface User { id: number; name: string; email: string; role: string; company: Company }
+export interface User { id: number; name: string; email: string; role: string; company: Company; employee_id?: string | null; email_reminders?: boolean }
 export class ApiError extends Error {
     constructor(public status: number, message: string, public fields: Record<string, string[]> = {}) { super(message); }
 }

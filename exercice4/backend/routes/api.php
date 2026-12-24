@@ -74,6 +74,7 @@ Route::middleware(['auth:sanctum', 'company'])->group(function () {
     Route::get('/feeds', [FeedController::class, 'index'])->name('feeds');
     Route::get('/me/preferences', [PreferenceController::class, 'show'])->name('preferences.show');
     Route::put('/me/preferences', [PreferenceController::class, 'update'])->name('preferences.update');
+    Route::put('/me/reminders', [PreferenceController::class, 'reminders'])->name('preferences.reminders');
     Route::get('/schema', [SchemaController::class, 'index'])->name('schema');
     Route::apiResource('users', UserController::class)->except('show');
     Route::post('/tables/{table}', [RecordController::class, 'store'])->name('records.store');
